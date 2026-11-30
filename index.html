@@ -217,6 +217,18 @@
       background: transparent;
     }
 
+    .preview-stage.is-tako {
+      aspect-ratio: 1 / 1;
+      max-width: 40rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .preview-stage.is-tako iframe {
+      width: 800px;
+      height: 800px;
+    }
+
     .url-out {
       margin-top: 0.6rem;
     }
@@ -239,6 +251,32 @@
       color: var(--muted);
     }
 
+    .builder-warn {
+      margin: 0.4rem 0 0;
+      padding: 0.45rem 0.55rem;
+      border: 0.12rem solid #8a5a00;
+      background: #fff3cd;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #6b4600;
+    }
+
+    .builder-warn[hidden] {
+      display: none;
+    }
+
+    .field.is-unsupported label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .field.is-unsupported input,
+    .field.is-unsupported select {
+      border-style: dashed;
+      opacity: 0.55;
+    }
+
     .fields {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -255,6 +293,41 @@
 
     .field.span-2 {
       grid-column: span 2;
+    }
+
+    .field.span-full {
+      grid-column: 1 / -1;
+    }
+
+    .tako-fields {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 0.12rem dashed rgba(17, 17, 17, 0.25);
+    }
+
+    .tako-fields[hidden] {
+      display: none;
+    }
+
+    .tako-intro {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .tako-group {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .tako-group[hidden] {
+      display: none;
     }
 
     .field label {
@@ -296,6 +369,14 @@
     .search input:focus {
       outline: 0.14rem solid var(--blue);
       outline-offset: 0.1rem;
+    }
+
+    .fields[hidden] {
+      display: none;
+    }
+
+    .preset-row[hidden] {
+      display: none;
     }
 
     .preset-row {
@@ -451,6 +532,28 @@
       box-shadow: 0.22rem 0.22rem 0 var(--blue);
     }
 
+    .card--action {
+      font-family: inherit;
+      font-size: inherit;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .card-preview {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .card--action:hover .card-preview {
+      color: var(--pink);
+    }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -542,11 +645,14 @@
     }
 
     @media (max-width: 46rem) {
-      .fields {
+      .fields,
+      .tako-fields,
+      .tako-group {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .field.span-2 {
+      .field.span-2,
+      .field.span-full {
         grid-column: span 2;
       }
 
@@ -560,11 +666,14 @@
     }
 
     @media (max-width: 26rem) {
-      .fields {
+      .fields,
+      .tako-fields,
+      .tako-group {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      .field.span-2 {
+      .field.span-2,
+      .field.span-full {
         grid-column: span 1;
       }
     }
@@ -583,14 +692,22 @@
 
     <h2>Params Builder</h2>
     <p class="sub builder-intro">
-      Pilih tema dan scene, rakit parameter, lalu lihat hasilnya langsung di preview
-      1920&times;1080. Nama parameter mengikuti aturan baku di <code>AGENTS.md</code>;
-      parameter yang tidak dipakai sebuah scene akan diabaikan.
+      Pilih mode, tema, dan scene, rakit parameter, lalu lihat hasilnya langsung di preview
+      1920&times;1080. Mode <strong>Tako overlay (dummy)</strong> mengganti placeholder
+      <code>{{...}}</code> dengan data contoh pada kanvas 800&times;800. Nama parameter mengikuti
+      aturan baku di <code>AGENTS.md</code>; parameter yang tidak dipakai sebuah scene akan diabaikan.
     </p>
 
     <section class="builder">
       <div class="builder-bar">
         <div class="pickers">
+          <label class="picker">
+            <span>Mode</span>
+            <select id="b-mode">
+              <option value="scene">Scene overlay</option>
+              <option value="tako">Tako overlay (dummy)</option>
+            </select>
+          </label>
           <label class="picker">
             <span>Tema / folder</span>
             <select id="b-folder"></select>
@@ -621,6 +738,7 @@
       </div>
 
       <p class="builder-note" id="builder-note"></p>
+      <p class="builder-warn" id="builder-warn" hidden></p>
 
       <div class="fields">
         <div class="field">
@@ -700,12 +818,62 @@
         </div>
       </div>
 
+      <div class="tako-fields" id="tako-fields" hidden>
+        <p class="tako-intro">
+          Preview overlay Tako memakai data dummy. Placeholder <code>{{...}}</code> diganti otomatis
+          saat render, jadi tidak perlu copy ke dashboard Tako.
+        </p>
+
+        <div class="tako-group" id="tako-alert-fields">
+          <div class="field span-2">
+            <label for="t-name">Gifter name</label>
+            <input id="t-name" type="text" value="Budi Santoso" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="t-amount">Nominal</label>
+            <input id="t-amount" type="text" value="Rp 50.000" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="t-duration">Durasi media (detik)</label>
+            <input id="t-duration" type="number" min="0" step="1" value="8" />
+          </div>
+          <div class="field span-full">
+            <label for="t-message">Pesan</label>
+            <input id="t-message" type="text" value="Semangat terus! Karyanya keren." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="tako-group" id="tako-song-fields" hidden>
+          <div class="field span-2">
+            <label for="t-song-title">Judul lagu</label>
+            <input id="t-song-title" type="text" value="Midnight City" autocomplete="off" />
+          </div>
+          <div class="field span-2">
+            <label for="t-song-artist">Artis</label>
+            <input id="t-song-artist" type="text" value="M83" autocomplete="off" />
+          </div>
+          <div class="field span-2">
+            <label for="t-song-requester">Requester</label>
+            <input id="t-song-requester" type="text" value="Budi Santoso" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="t-song-duration">Durasi lagu (detik)</label>
+            <input id="t-song-duration" type="number" min="1" step="1" value="244" />
+          </div>
+          <div class="field">
+            <label for="t-song-progress">Progress (%)</label>
+            <input id="t-song-progress" type="number" min="0" max="100" step="1" value="34" />
+          </div>
+        </div>
+      </div>
+
       <div class="preset-row">
         <span class="preset-label">Preset</span>
         <button class="btn" type="button" data-preset="countdown">Countdown + sosial</button>
         <button class="btn" type="button" data-preset="cutout">Chat cutout</button>
         <button class="btn" type="button" data-preset="youtube">YouTube chat + crop</button>
         <button class="btn" type="button" data-preset="outtro">Ending gelap</button>
+        <button class="btn" type="button" data-preset="tako">Tako alert (dummy)</button>
       </div>
 
       <p class="builder-hint">
@@ -740,8 +908,9 @@
     <div class="note">
       <strong>Catatan:</strong> stylesheet tambahan (misalnya untuk YouTube live chat) dipasang di
       tab CSS browser source, bukan dibuka sebagai halaman.
-      Overlay Tako tidak di-preview karena masih berisi placeholder <code>{{...}}</code> yang hanya
-      diisi oleh Tako — copy isi file-nya ke dashboard Tako.
+      Tako Alert dan Song Share bisa di-preview lewat mode <strong>Tako (dummy)</strong> —
+      placeholder <code>{{...}}</code> diganti data contoh otomatis, kanvas 800&times;800.
+      Milestone tetap harus dicopy ke dashboard Tako karena bergantung pada event Tako.
     </div>
 
     <footer>
@@ -866,7 +1035,64 @@
 
       const GITHUB_BLOB = "https://github.com/ardyhim/streamoverlay/blob/main/";
 
+      const TAKO_ALERT = "tako/alert.html";
+      const TAKO_SONG = "tako/songshare.html";
+      const TAKO_OVERLAYS = [
+        { file: TAKO_ALERT, label: "Alert" },
+        { file: TAKO_SONG, label: "Song Share" }
+      ];
+      const TAKO_DUMMY = {
+        gifterName: "Budi Santoso",
+        gifterPicture: "https://i.pravatar.cc/160?img=12",
+        formattedAmount: "Rp 50.000",
+        amount: "50000",
+        gifterBadges: "Tako Verified Creator, VTuber",
+        isGifterVerified: "true",
+        mediaDuration: "8",
+        message: "Semangat terus! Karyanya keren.",
+        showTimestamp: "true",
+        timestamp: "20:41",
+        songTitle: "Midnight City",
+        songArtist: "M83",
+        songCoverArtUrl: "https://picsum.photos/seed/tako-song/160/160",
+        requesterName: "Budi Santoso",
+        requesterPicture: "https://i.pravatar.cc/160?img=12",
+        requesterBadges: "Tako Verified Creator, VTuber",
+        songDuration: "244",
+        songProgress: "34",
+        queue: [
+          { title: "Levitating", artist: "Dua Lipa", senderName: "Rina", senderBadges: "VTuber", duration: 203, formattedDuration: "03:23" },
+          { title: "Blinding Lights", artist: "The Weeknd", senderName: "Asep", duration: 200, formattedDuration: "03:20" },
+          { title: "Sunflower", artist: "Post Malone", senderName: "Tami", senderBadges: "Tako Verified Creator", duration: 158, formattedDuration: "02:38" }
+        ]
+      };
+
       // ---------- Helpers ----------
+
+      function themeTakoOverlays(theme) {
+        return TAKO_OVERLAYS.filter(function (overlay) {
+          return (theme.extras || []).some(function (extra) {
+            return extra.kind === "source" && extra.file === overlay.file;
+          });
+        });
+      }
+
+      function themeHasTako(theme) {
+        return themeTakoOverlays(theme).length > 0;
+      }
+
+      function isTakoOverlayFile(file) {
+        return TAKO_OVERLAYS.some(function (overlay) {
+          return overlay.file === file;
+        });
+      }
+
+      function firstTakoTheme() {
+        for (let i = 0; i < THEMES.length; i++) {
+          if (themeHasTako(THEMES[i])) return THEMES[i];
+        }
+        return THEMES[0];
+      }
 
       function itemsOf(theme) {
         const items = theme.scenes.map(function (scene) {
@@ -934,11 +1160,16 @@
       }
 
       function buildCard(theme, item) {
-        const card = document.createElement("a");
-        card.className = "card";
-        card.href = item.href;
-        card.target = "_blank";
-        card.rel = "noopener";
+        const isTakoPreview = item.kind === "source" && isTakoOverlayFile(item.file);
+        const card = document.createElement(isTakoPreview ? "button" : "a");
+        card.className = "card" + (isTakoPreview ? " card--action" : "");
+        if (isTakoPreview) {
+          card.type = "button";
+        } else {
+          card.href = item.href;
+          card.target = "_blank";
+          card.rel = "noopener";
+        }
         card.title = item.desc || item.file;
         card.setAttribute("data-folder", theme.id);
         card.setAttribute("data-search", [theme.id, item.label, item.file, item.desc].join(" ").toLowerCase());
@@ -965,6 +1196,18 @@
         card.appendChild(top);
         card.appendChild(name);
         card.appendChild(file);
+
+        if (isTakoPreview) {
+          const action = document.createElement("span");
+          action.className = "card-preview";
+          action.textContent = "Preview dummy →";
+          card.appendChild(action);
+          card.addEventListener("click", function () {
+            applyMode("tako", theme.id, item.file);
+            builderEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+
         return card;
       }
 
@@ -1015,6 +1258,24 @@
         "chat", "chatId", "chatBg", "chatCrop", "media", "minus"
       ];
 
+      const PARAM_ALIASES = {
+        streamer: ["streamer", "name", "user"],
+        ig: ["ig", "instagram"],
+        tt: ["tt", "tiktok"],
+        yt: ["yt", "youtube"],
+        title: ["title"],
+        theme: ["theme"],
+        bg: ["bg", "transparent"],
+        chat: ["chat", "chatMode", "chatmode", "showChat", "chatbox"],
+        chatId: ["chatId", "v"],
+        chatBg: ["chatBg", "chatmode"],
+        chatCrop: ["chatCrop"],
+        media: ["media", "img", "video"],
+        minus: ["minus", "minutes", "min", "seconds", "sec"]
+      };
+
+      const PARAM_READERS = /^(get|getParam|cleanParam|readValue|param|params|pick|flag|number|has|queryParam|searchParam|paramValue|readParam)$/i;
+
       const FIELD_IDS = {
         streamer: "p-streamer",
         ig: "p-ig",
@@ -1040,19 +1301,65 @@
       const stage = document.getElementById("preview-stage");
       const urlEl = document.getElementById("builder-url");
       const noteEl = document.getElementById("builder-note");
+      const warnEl = document.getElementById("builder-warn");
       const openLink = document.getElementById("btn-open");
       const copyBtn = document.getElementById("btn-copy");
       const folderSelect = document.getElementById("b-folder");
       const sceneSelect = document.getElementById("b-scene");
+      const modeSelect = document.getElementById("b-mode");
+      const builderEl = document.querySelector(".builder");
+      const fieldsEl = document.querySelector(".fields");
+      const presetRowEl = document.querySelector(".preset-row");
+      const hintEl = document.querySelector(".builder-hint");
+      const takoFieldsEl = document.getElementById("tako-fields");
+      const takoInputs = {
+        name: document.getElementById("t-name"),
+        amount: document.getElementById("t-amount"),
+        duration: document.getElementById("t-duration"),
+        message: document.getElementById("t-message"),
+        songTitle: document.getElementById("t-song-title"),
+        songArtist: document.getElementById("t-song-artist"),
+        songRequester: document.getElementById("t-song-requester"),
+        songDuration: document.getElementById("t-song-duration"),
+        songProgress: document.getElementById("t-song-progress")
+      };
       const presetButtons = Array.prototype.slice.call(document.querySelectorAll("[data-preset]"));
 
       let activeScene = "jadenbahtera/starting.html";
+      let previewMode = "scene";
       let previewTimer = null;
       let lastPreviewUrl = "";
+      let takoToken = 0;
+      let takoBlobUrl = null;
+      let lastTakoHtml = "";
+
+      function applyMode(mode, themeId, takoFile) {
+        previewMode = mode === "tako" ? "tako" : "scene";
+        modeSelect.value = previewMode;
+        copyBtn.textContent = copyLabel();
+        const isTako = previewMode === "tako";
+        fieldsEl.hidden = isTako;
+        presetRowEl.hidden = isTako;
+        hintEl.hidden = isTako;
+        takoFieldsEl.hidden = !isTako;
+        stage.classList.toggle("is-tako", isTako);
+        populateFolders();
+
+        const wanted = findTheme(themeId || folderSelect.value);
+        if (isTako) {
+          const theme = themeHasTako(wanted) ? wanted : firstTakoTheme();
+          setScene(theme.id, takoFile || TAKO_ALERT, { immediate: true });
+        } else {
+          setScene(wanted.id, "", { immediate: true });
+        }
+
+        fitPreview();
+      }
 
       function populateFolders() {
         folderSelect.innerHTML = "";
-        THEMES.forEach(function (theme) {
+        const list = previewMode === "tako" ? THEMES.filter(themeHasTako) : THEMES;
+        list.forEach(function (theme) {
           const option = document.createElement("option");
           option.value = theme.id;
           option.textContent = theme.id + "/";
@@ -1061,8 +1368,23 @@
       }
 
       function populateScenes(themeId, selectedFile) {
-        const theme = findTheme(themeId);
         sceneSelect.innerHTML = "";
+        sceneSelect.disabled = false;
+
+        if (previewMode === "tako") {
+          const overlays = themeTakoOverlays(findTheme(themeId));
+          overlays.forEach(function (overlay) {
+            const option = document.createElement("option");
+            option.value = overlay.file;
+            option.textContent = overlay.label + " — " + overlay.file;
+            sceneSelect.appendChild(option);
+          });
+          const match = overlays.some(function (overlay) { return overlay.file === selectedFile; });
+          sceneSelect.value = match ? selectedFile : (overlays[0] ? overlays[0].file : TAKO_ALERT);
+          return;
+        }
+
+        const theme = findTheme(themeId);
         theme.scenes.forEach(function (scene) {
           const option = document.createElement("option");
           option.value = scene.file;
@@ -1070,6 +1392,12 @@
           sceneSelect.appendChild(option);
         });
         if (selectedFile) sceneSelect.value = selectedFile;
+      }
+
+      function syncTakoFields(file) {
+        const isSong = file === TAKO_SONG;
+        document.getElementById("tako-alert-fields").hidden = isSong;
+        document.getElementById("tako-song-fields").hidden = !isSong;
       }
 
       function currentSceneMeta() {
@@ -1151,6 +1479,118 @@
         noteEl.textContent = notes.join(" ");
       }
 
+      // ---------- Peringatan parameter per overlay ----------
+      // Deteksi dari isi file: parameter baku mana yang benar-benar dibaca overlay.
+      // Hasil di-cache per path; false berarti file tidak bisa dibaca.
+
+      const PARAM_SUPPORT = {};
+      let supportPending = "";
+
+      function detectParamSupport(html) {
+        const blocks = html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi);
+        const scripts = [];
+        let block = blocks.next();
+        while (!block.done) {
+          scripts.push(block.value[1]);
+          block = blocks.next();
+        }
+        const source = scripts.join("\n");
+
+        return PARAMS.filter(function (key) {
+          return PARAM_ALIASES[key].some(function (name) {
+            const re = new RegExp(
+              "([A-Za-z_$][A-Za-z0-9_$]*)\\s*\\(\\s*\\[?\\s*[\"']" + name + "[\"']",
+              "g"
+            );
+            let match = re.exec(source);
+            while (match) {
+              if (PARAM_READERS.test(match[1])) return true;
+              match = re.exec(source);
+            }
+            return false;
+          });
+        });
+      }
+
+      function markUnsupportedFields(missing) {
+        PARAMS.forEach(function (key) {
+          const field = inputs[key].closest(".field");
+          if (!field) return;
+          const off = missing.indexOf(key) !== -1;
+          field.classList.toggle("is-unsupported", off);
+          inputs[key].title = off ? "Overlay ini tidak membaca parameter " + key + "." : "";
+        });
+      }
+
+      function renderSupportWarn(supported) {
+        const missing = PARAMS.filter(function (key) {
+          return supported.indexOf(key) === -1;
+        });
+        markUnsupportedFields(missing);
+
+        if (!missing.length) {
+          warnEl.hidden = true;
+          warnEl.textContent = "";
+          return;
+        }
+
+        const filled = missing.filter(function (key) {
+          return readValue(key);
+        });
+        let text =
+          "Overlay ini membaca " + supported.length + "/" + PARAMS.length + " parameter baku. " +
+          "Tidak dipakai: " + missing.join(", ") + " — field bergaris putus-putus diabaikan.";
+        if (filled.length) {
+          text += " Nilai yang sudah kamu isi (" + filled.join(", ") + ") tidak berpengaruh di overlay ini.";
+        }
+        warnEl.hidden = false;
+        warnEl.textContent = text;
+      }
+
+      function showSupportReadError(path) {
+        markUnsupportedFields([]);
+        warnEl.hidden = false;
+        warnEl.textContent =
+          "Peringatan parameter tidak aktif: " + path + " tidak bisa dibaca. " +
+          "Jalankan halaman lewat server lokal agar builder bisa memeriksa parameter yang dipakai overlay.";
+      }
+
+      function updateSupportWarn() {
+        if (previewMode === "tako") {
+          warnEl.hidden = true;
+          return;
+        }
+
+        const path = activeScene;
+        if (path in PARAM_SUPPORT) {
+          if (PARAM_SUPPORT[path]) renderSupportWarn(PARAM_SUPPORT[path]);
+          else showSupportReadError(path);
+          return;
+        }
+        if (supportPending === path) return;
+
+        supportPending = path;
+        warnEl.hidden = true;
+
+        fetch(path, { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (html) {
+            PARAM_SUPPORT[path] = detectParamSupport(html);
+            if (supportPending === path) supportPending = "";
+            if (activeScene === path && previewMode === "scene") {
+              renderSupportWarn(PARAM_SUPPORT[path]);
+            }
+          })
+          .catch(function () {
+            PARAM_SUPPORT[path] = false;
+            if (supportPending === path) supportPending = "";
+            if (activeScene === path && previewMode === "scene") showSupportReadError(path);
+          });
+      }
+
       function absoluteUrl(relative) {
         try {
           return new URL(relative, window.location.href).href;
@@ -1159,17 +1599,222 @@
         }
       }
 
+      function copyLabel() {
+        return previewMode === "tako" ? "Copy template" : "Copy URL";
+      }
+
+      // ---------- Tako alert (dummy data) ----------
+
+      function escapeJs(value) {
+        return String(value)
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"')
+          .replace(/\r/g, "\\r")
+          .replace(/\n/g, "\\n")
+          .replace(/\u2028/g, "\\u2028")
+          .replace(/\u2029/g, "\\u2029")
+          .replace(/<\/script/gi, "<\\/script");
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function replaceTokens(text, values, escape) {
+        return text.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, function (match, key) {
+          if (!Object.prototype.hasOwnProperty.call(values, key)) return "";
+          return key === "queue" ? values[key] : escape(values[key]);
+        });
+      }
+
+      function fillTako(html, values) {
+        let out = "";
+        let index = 0;
+        const scriptRe = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
+        let match = scriptRe.exec(html);
+
+        while (match) {
+          out += replaceTokens(html.slice(index, match.index), values, escapeHtml);
+          const block = match[0];
+          const openEnd = block.indexOf(">") + 1;
+          const closeStart = block.toLowerCase().lastIndexOf("<\/script>");
+          out += block.slice(0, openEnd);
+          out += replaceTokens(block.slice(openEnd, closeStart), values, escapeJs);
+          out += block.slice(closeStart);
+          index = match.index + block.length;
+          match = scriptRe.exec(html);
+        }
+
+        out += replaceTokens(html.slice(index), values, escapeHtml);
+        return out;
+      }
+
+      function withBase(html, baseHref) {
+        if (/<base\b/i.test(html)) return html;
+        const tag = '<base href="' + escapeHtml(baseHref) + '" />';
+        if (/<head\b[^>]*>/i.test(html)) {
+          return html.replace(/<head\b[^>]*>/i, function (match) {
+            return match + "\n  " + tag;
+          });
+        }
+        return tag + "\n" + html;
+      }
+
+      function formatClock(seconds) {
+        const total = Math.max(0, Math.floor(Number(seconds) || 0));
+        const minutes = Math.floor(total / 60);
+        const rest = total % 60;
+        return (minutes < 10 ? "0" : "") + minutes + ":" + (rest < 10 ? "0" : "") + rest;
+      }
+
+      function takoValues() {
+        const name = (takoInputs.name.value || "").trim();
+        const amountText = (takoInputs.amount.value || "").trim();
+        const duration = (takoInputs.duration.value || "").trim();
+        const message = (takoInputs.message.value || "").trim();
+        const digits = amountText.replace(/[^\d]/g, "");
+
+        const songTitle = (takoInputs.songTitle.value || "").trim();
+        const songArtist = (takoInputs.songArtist.value || "").trim();
+        const requester = (takoInputs.songRequester.value || "").trim();
+
+        const rawSongDuration = (takoInputs.songDuration.value || "").trim();
+        const songDuration = rawSongDuration === ""
+          ? Number(TAKO_DUMMY.songDuration)
+          : Math.max(1, Math.round(parseFloat(rawSongDuration) || 1));
+
+        const rawProgress = (takoInputs.songProgress.value || "").trim();
+        const progress = rawProgress === ""
+          ? Number(TAKO_DUMMY.songProgress)
+          : Math.min(100, Math.max(0, parseFloat(rawProgress) || 0));
+
+        const elapsed = Math.round(songDuration * progress / 100);
+
+        return {
+          gifterName: name || TAKO_DUMMY.gifterName,
+          gifterPicture: TAKO_DUMMY.gifterPicture,
+          formattedAmount: amountText || TAKO_DUMMY.formattedAmount,
+          amount: digits || TAKO_DUMMY.amount,
+          gifterBadges: TAKO_DUMMY.gifterBadges,
+          isGifterVerified: TAKO_DUMMY.isGifterVerified,
+          mediaDuration: duration || TAKO_DUMMY.mediaDuration,
+          message: message,
+          showTimestamp: TAKO_DUMMY.showTimestamp,
+          timestamp: TAKO_DUMMY.timestamp,
+
+          songTitle: songTitle || TAKO_DUMMY.songTitle,
+          songArtist: songArtist || TAKO_DUMMY.songArtist,
+          songCoverArtUrl: TAKO_DUMMY.songCoverArtUrl,
+          requesterName: requester || TAKO_DUMMY.requesterName,
+          requesterPicture: TAKO_DUMMY.requesterPicture,
+          requesterBadges: TAKO_DUMMY.requesterBadges,
+          isRequesterVerified: "true",
+          isPlaying: "true",
+          isPaused: "false",
+          isInGap: "false",
+          error: "",
+          gapText: "",
+          elapsed: String(elapsed),
+          duration: String(songDuration),
+          formattedElapsed: formatClock(elapsed),
+          formattedDuration: formatClock(songDuration),
+          progressPercent: String(progress),
+          percentage: String(progress),
+          queue: JSON.stringify(TAKO_DUMMY.queue)
+        };
+      }
+
+      function makeBlobUrl(html) {
+        const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 300000);
+        return url;
+      }
+
+      function renderTako(themeId, file) {
+        const token = ++takoToken;
+        const relative = themeId + "/" + file;
+        const baseHref = absoluteUrl(themeId + "/tako/");
+        const isSong = file === TAKO_SONG;
+
+        noteEl.textContent = "Memuat " + relative + " …";
+
+        fetch(relative, { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (html) {
+            if (token !== takoToken) return;
+            lastTakoHtml = html;
+            const filled = withBase(fillTako(html, takoValues()), baseHref);
+            frame.removeAttribute("src");
+            frame.srcdoc = filled;
+            lastPreviewUrl = relative;
+
+            takoBlobUrl = makeBlobUrl(filled);
+            openLink.href = takoBlobUrl;
+
+            noteEl.textContent = isSong
+              ? "Preview Song Share " + themeId + " (800×800) dengan data dummy — lagu, requester, " +
+                "progress, dan antrian diisi otomatis. Tombol Copy menyalin template asli " +
+                "(placeholder utuh) untuk ditempel ke dashboard Tako."
+              : "Preview Alert " + themeId + " (800×800) dengan data dummy — placeholder {{...}} " +
+                "diganti otomatis. Tombol Copy menyalin template asli (placeholder utuh) " +
+                "untuk ditempel ke dashboard Tako.";
+          })
+          .catch(function (err) {
+            if (token !== takoToken) return;
+            lastTakoHtml = "";
+            openLink.removeAttribute("href");
+            noteEl.textContent =
+              "Gagal memuat " + relative + " (" + err.message + "). " +
+              "Jalankan index.html lewat server lokal (bukan file://) agar fetch bisa membaca file.";
+          });
+      }
+
+      function updateTako(options) {
+        const parts = activeScene.split("/");
+        const themeId = parts[0];
+        const file = parts.slice(1).join("/");
+        const relative = themeId + "/" + file;
+        urlEl.textContent = relative;
+        openLink.href = takoBlobUrl || "#";
+        warnEl.hidden = true;
+
+        clearTimeout(previewTimer);
+        if (options && options.immediate) {
+          renderTako(themeId, file);
+        } else {
+          previewTimer = setTimeout(function () {
+            renderTako(themeId, file);
+          }, 300);
+        }
+      }
+
       function loadPreview(url) {
         const separator = url.indexOf("?") >= 0 ? "&" : "?";
+        frame.removeAttribute("srcdoc");
         frame.src = url + separator + "_r=" + Date.now();
         lastPreviewUrl = url;
       }
 
       function update(options) {
+        if (previewMode === "tako") {
+          updateTako(options);
+          return;
+        }
+
         const url = buildUrl();
         urlEl.textContent = url;
         openLink.href = url;
         updateNote();
+        updateSupportWarn();
 
         clearTimeout(previewTimer);
         if (options && options.immediate) {
@@ -1183,6 +1828,22 @@
 
       function setScene(folder, file, options) {
         const theme = findTheme(folder);
+
+        if (previewMode === "tako") {
+          const overlays = themeTakoOverlays(theme);
+          const currentFile = activeScene.split("/").slice(1).join("/");
+          const requested = file || currentFile;
+          const takoFile = overlays.some(function (overlay) { return overlay.file === requested; })
+            ? requested
+            : (overlays[0] ? overlays[0].file : TAKO_ALERT);
+          folderSelect.value = theme.id;
+          populateScenes(theme.id, takoFile);
+          syncTakoFields(takoFile);
+          activeScene = theme.id + "/" + takoFile;
+          update(options);
+          return;
+        }
+
         const match = theme.scenes.some(function (scene) { return scene.file === file; });
         const sceneFile = match ? file : theme.scenes[0].file;
 
@@ -1213,19 +1874,42 @@
         setScene(folderSelect.value, sceneSelect.value, { immediate: true });
       });
 
+      modeSelect.addEventListener("change", function () {
+        applyMode(modeSelect.value, folderSelect.value);
+      });
+
+      Object.keys(takoInputs).forEach(function (key) {
+        takoInputs[key].addEventListener("input", function () {
+          update();
+        });
+        takoInputs[key].addEventListener("change", function () {
+          update();
+        });
+      });
+
       document.getElementById("btn-refresh").addEventListener("click", function () {
+        if (previewMode === "tako") {
+          const parts = activeScene.split("/");
+          renderTako(parts[0], parts.slice(1).join("/"));
+          return;
+        }
         loadPreview(buildUrl());
       });
 
       function flashCopy(label) {
         copyBtn.textContent = label;
         setTimeout(function () {
-          copyBtn.textContent = "Copy URL";
+          copyBtn.textContent = copyLabel();
         }, 1200);
       }
 
       copyBtn.addEventListener("click", function () {
-        const text = absoluteUrl(buildUrl());
+        const text = previewMode === "tako" ? lastTakoHtml : absoluteUrl(buildUrl());
+
+        if (!text) {
+          flashCopy("Belum siap");
+          return;
+        }
 
         function fallback() {
           const area = document.createElement("textarea");
@@ -1294,6 +1978,9 @@
             chat: "off",
             minus: "3"
           }
+        },
+        tako: {
+          mode: "tako"
         }
       };
 
@@ -1301,6 +1988,14 @@
         btn.addEventListener("click", function () {
           const preset = PRESETS[btn.getAttribute("data-preset")];
           if (!preset) return;
+
+          if (preset.mode === "tako") {
+            applyMode("tako", folderSelect.value);
+            return;
+          }
+
+          if (previewMode !== "scene") applyMode("scene", preset.folder);
+
           PARAMS.forEach(function (key) {
             inputs[key].value = "";
           });
@@ -1316,7 +2011,8 @@
 
       function fitPreview() {
         const width = stage.clientWidth || 960;
-        frame.style.transform = "scale(" + (width / 1920) + ")";
+        const baseWidth = previewMode === "tako" ? 800 : 1920;
+        frame.style.transform = "scale(" + (width / baseWidth) + ")";
       }
 
       fitPreview();
@@ -1329,6 +2025,7 @@
       populateFolders();
       renderChips();
       renderGallery();
+      copyBtn.textContent = copyLabel();
       setScene("jadenbahtera", "starting.html", { immediate: true });
     })();
   </script>

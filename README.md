@@ -7,7 +7,13 @@ Kumpulan overlay HTML untuk OBS / browser source, termasuk overlay kustom untuk 
 https://ardyhim.github.io/streamoverlay/
 
 Sebagian overlay Tako tidak di-preview di galeri karena file-nya masih berisi placeholder
-`{{...}}` yang hanya diisi oleh Tako. Isi file-nya di-copy langsung ke dashboard Tako.
+`{{...}}` yang hanya diisi oleh Tako. Overlay **Alert** dan **Song Share** bisa dicoba lewat
+mode **Tako overlay (dummy)** di galeri: placeholder diganti data contoh pada kanvas
+800&times;800. Overlay Tako lain (misalnya Milestone) tetap perlu di-copy ke dashboard Tako.
+
+Di **Params builder**, overlay yang tidak membaca semua parameter baku menampilkan peringatan.
+Field yang tidak dipakai ditandai garis putus-putus dan labelnya dicoret, jadi terlihat
+parameter mana yang aman dihilangkan dari URL.
 
 ## Parameter URL
 

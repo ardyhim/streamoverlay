@@ -544,9 +544,11 @@
       };
 
       var coverImg = document.getElementById("cover-img");
-      coverImg.onerror = function () {
-        this.style.display = "none";
-      };
+      if (coverImg) {
+        coverImg.onerror = function () {
+          this.style.display = "none";
+        };
+      }
 
       var requesterPic = document.getElementById("requester-pic");
       requesterPic.onerror = function () {
