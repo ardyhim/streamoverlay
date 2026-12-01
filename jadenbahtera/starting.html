@@ -916,6 +916,10 @@
 
       const mediaParam = (params.get("media") || params.get("img") || "").trim();
       const videoParam = (params.get("video") || "").trim();
+      const mediaAudio = params.get("mediaAudio") === "1";
+      if (mediaAudio) {
+        document.documentElement.setAttribute("data-media-audio", "1");
+      }
       const ditherMode = (params.get("dither") || "atkinson").trim().toLowerCase() === "bayer" ? "bayer" : "atkinson";
       const rawFps = parseFloat(params.get("videoFps"));
       const videoFps = !isNaN(rawFps) ? Math.min(60, Math.max(1, rawFps)) : 18;
@@ -1426,7 +1430,7 @@
 
         function startPlayback(useAnonymous) {
           const vid = document.getElementById("portrait-video");
-          vid.muted = true;
+          vid.muted = !mediaAudio;
           vid.loop = true;
           vid.playsInline = true;
           vid.autoplay = true;
@@ -1475,7 +1479,16 @@
           }
 
           vid.onloadeddata = function () {
-            vid.play().catch(function () {});
+            var playPromise = vid.play();
+            if (playPromise && playPromise.catch) {
+              playPromise.catch(function () {
+                if (!vid.muted) {
+                  vid.muted = true;
+                  vid.setAttribute("muted", "");
+                  vid.play().catch(function () {});
+                }
+              });
+            }
             if (!running) {
               running = true;
               requestAnimationFrame(ditherVideoFrame);
@@ -1545,7 +1558,7 @@
         embed.onload = fitEmbedCover;
         embed.src =
           "https://www.youtube.com/embed/" + videoId +
-          "?autoplay=1&mute=1&loop=1&playlist=" + videoId +
+          "?autoplay=1&mute=" + (mediaAudio ? "0" : "1") + "&loop=1&playlist=" + videoId +
           "&controls=0&modestbranding=1&rel=0&playsinline=1";
         fitEmbedCover();
         requestAnimationFrame(fitEmbedCover);

@@ -44,8 +44,8 @@ Tidak semua overlay memakai semua parameter — parameter yang tidak relevan aka
 | `demo` | | `1` untuk mengisi data contoh (Tako alert, scene tertentu) |
 
 Parameter di luar tabel bersifat tambahan dan hanya berlaku di scene terkait, misalnya `theme`,
-`mode`, `fps`, `badge`, `channel`/`ch`, `cta`/`done`, `label`/`tape`, `opacity`/`alpha`, `slot`,
-`cutout`, atau `start=HH:MM` untuk jam mulai.
+`media`/`img`, `mediaAudio`, `mode`, `fps`, `badge`, `channel`/`ch`, `cta`/`done`, `label`/`tape`,
+`opacity`/`alpha`, `slot`, `cutout`, atau `start=HH:MM` untuk jam mulai.
 
 Nilai teks yang mengandung spasi atau tanda baca sebaiknya di-encode (`%20`, `%2F`, dan
 seterusnya). Parameter yang tidak diisi akan memakai nilai default di dalam file.

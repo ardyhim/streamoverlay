@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-chat-bg="light" data-iframe-tone="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening Scene — Mixed Media Stencil Collage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ebe3d3;
+      --paper-mid: #d7cebc;
+      --slate: #161d24;
+      --ink: #0a0b0e;
+      --bone: #f3ece0;
+      --red: #d71016;
+      --red-hot: #ff1e25;
+      --chat-bg: rgba(236, 229, 214, 0.9);
+      --chat-ink: #0b0b0e;
+      --chat-rule: rgba(11, 11, 14, 0.35);
+      --font-display: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Consolas', 'Courier New', monospace;
+    }
+
+    :root[data-theme="dark"] {
+      --paper: #090a0d;
+      --paper-mid: #14181e;
+      --slate: #1b242d;
+      --ink: #f2ebdd;
+      --bone: #0a0b0e;
+      --red: #e01319;
+      --red-hot: #ff2a31;
+      --chat-bg: rgba(12, 14, 18, 0.9);
+      --chat-ink: #f2ebdd;
+      --chat-rule: rgba(242, 235, 221, 0.25);
+    }
+
+    :root[data-chat-bg="light"] {
+      --chat-bg: rgba(236, 229, 214, 0.92);
+      --chat-ink: #0b0b0e;
+      --chat-rule: rgba(11, 11, 14, 0.35);
+    }
+
+    :root[data-chat-bg="dark"] {
+      --chat-bg: rgba(11, 13, 17, 0.92);
+      --chat-ink: #f2ebdd;
+      --chat-rule: rgba(242, 235, 221, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    /* === KANVAS TEKSTUR LAPIS PENUH === */
+    #wall-canvas,
+    #asphalt-canvas,
+    #splatter-top-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #wall-canvas { z-index: 1; }
+    #asphalt-canvas { z-index: 4; }
+    #splatter-top-canvas { z-index: 8; }
+
+    :root[data-bg="transparent"] #wall-canvas,
+    :root[data-bg="transparent"] #asphalt-canvas {
+      display: none !important;
+    }
+
+    /* === ANGKA/TAG STENSIL MERAH RAKSASA ALA "93" === */
+    .stencil-backdrop-wrap {
+      position: absolute;
+      right: 3.2%;
+      top: -1.5%;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      user-select: none;
+    }
+
+    .stencil-sub-tag {
+      margin-top: 22%;
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.4vw, 44px);
+      letter-spacing: 0.08em;
+      color: var(--red);
+      opacity: 0.88;
+      filter: url(#grunge-erode);
+    }
+
+    .stencil-giant {
+      position: relative;
+      font-family: var(--font-display);
+      font-size: clamp(210px, 24vw, 420px);
+      line-height: 0.84;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--red);
+      filter: url(#grunge-erode);
+    }
+
+    .stencil-giant::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 48.2%, var(--paper) 48.2%, var(--paper) 49.4%, transparent 49.4%),
+        linear-gradient(0deg, transparent 47%, var(--paper) 47%, var(--paper) 48.2%, transparent 48.2%);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    :root[data-bg="transparent"] .stencil-giant::after {
+      display: none;
+    }
+
+    /* === ZONA HERO MEDIA === */
+    .hero-media {
+      position: absolute;
+      left: 2.5%;
+      top: 7%;
+      bottom: 15%;
+      width: 48%;
+      z-index: 3;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 84%, transparent 100%);
+    }
+
+    .hero-media.has-custom {
+      left: 0;
+      top: 0;
+      bottom: 12%;
+      width: 56%;
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 78%, transparent 100%),
+                          linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(90deg, #000 0%, #000 78%, transparent 100%);
+    }
+
+    .hero-custom-slot {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hero-custom-slot img,
+    .hero-custom-slot video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-custom-slot iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border: 0;
+      pointer-events: none;
+      filter: grayscale(1) contrast(1.65) brightness(0.9);
+    }
+
+    .hero-embed-halftone {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(8, 8, 10, 0.58) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(215, 16, 22, 0.16) 0%, transparent 45%, rgba(215, 16, 22, 0.42) 100%);
+      background-size: 4px 4px, 100% 100%;
+      mix-blend-mode: multiply;
+    }
+
+    .editorial-centerpiece {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6% 8%;
+      pointer-events: none;
+    }
+
+    .editorial-centerpiece.is-hidden {
+      display: none;
+    }
+
+    .cp-monogram {
+      font-family: var(--font-display);
+      font-size: clamp(130px, 15vw, 250px);
+      line-height: 0.82;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      opacity: 0.9;
+      filter: url(#grunge-erode-soft);
+      text-shadow: 8px 8px 0 rgba(215, 16, 22, 0.88);
+    }
+
+    :root[data-bg="transparent"] .cp-monogram {
+      color: #f3ece0;
+    }
+
+    .cp-spec-bar {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #0a0b0e;
+      color: #f3ece0;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      width: fit-content;
+      border-left: 5px solid var(--red);
+    }
+
+    /* === OVERPRINT TYPOGRAPHY DI ATAS MEDIA (AGAR MENYATU NATURAL) === */
+    .media-overprint {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .mo-top-left {
+      position: absolute;
+      top: clamp(18px, 2.6vh, 34px);
+      left: clamp(18px, 2.2vw, 34px);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-width: 48%;
+    }
+
+    .mo-badge-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(10px, 0.72vw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #f3ece0;
+      background: rgba(10, 11, 14, 0.78);
+      padding: 3px 9px;
+      border-left: 3px solid var(--red);
+      width: fit-content;
+    }
+
+    .mo-micro-note {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(243, 236, 224, 0.82);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Kolom vertikal tipis di tepi kiri media */
+    .mo-left-vert {
+      position: absolute;
+      left: clamp(16px, 1.8vw, 28px);
+      top: 21%;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: clamp(10px, 0.78vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(243, 236, 224, 0.88);
+      text-shadow: 1px 1px 0 #0a0b0e, 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .mo-left-vert .mo-red-mark {
+      color: var(--red-hot);
+      font-family: var(--font-display);
+      font-size: clamp(16px, 1.3vw, 22px);
+      letter-spacing: 0.12em;
+    }
+
+    /* Strip teks vertikal di bagian atas tengah-kiri media ala gambar no 2 */
+    .mo-top-column {
+      position: absolute;
+      top: clamp(18px, 2.5vh, 32px);
+      left: 56%;
+      writing-mode: vertical-rl;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: #0b0b0e;
+      background: rgba(235, 227, 211, 0.86);
+      padding: 8px 4px;
+      border-top: 3px solid var(--red);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Outlined ghost display text di kiri bawah media */
+    .mo-ghost-wrap {
+      position: absolute;
+      left: clamp(18px, 2.1vw, 32px);
+      bottom: 13%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 78%;
+    }
+
+    .mo-ghost-word {
+      font-family: var(--font-display);
+      font-size: clamp(54px, 6.2vw, 114px);
+      line-height: 0.84;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(243, 236, 224, 0.56);
+      filter: url(#grunge-erode-soft);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .mo-ghost-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(243, 236, 224, 0.86);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    .mo-ghost-sub .slash {
+      display: inline-block;
+      width: 24px;
+      height: 2px;
+      background: var(--red-hot);
+    }
+
+    /* Tanda registrasi (+) di sudut kanan bawah & atas media */
+    .mo-crosshair {
+      position: absolute;
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(243, 236, 224, 0.75);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .mo-crosshair.tr {
+      top: 18px;
+      right: 16%;
+    }
+
+    .mo-crosshair.bl {
+      bottom: 12%;
+      right: 18%;
+      color: var(--red-hot);
+    }
+
+    /* === LAPISAN TIPOGRAFI UTAMA & COUNTDOWN === */
+    .hud-layer {
+      position: absolute;
+      left: 44%;
+      right: 28%;
+      top: 7%;
+      bottom: 20%;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .scene.is-chat-hidden .hud-layer {
+      right: 6%;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .kicker-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0a0b0e;
+      color: #f3ece0;
+      padding: 4px 12px;
+      font-size: clamp(10px, 0.72vw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      pointer-events: auto;
+    }
+
+    .kicker-strip.is-clickable {
+      cursor: pointer;
+    }
+
+    .kicker-strip .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--red-hot);
+      animation: blinkDot 1s steps(2, start) infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+
+    .title-tape {
+      background: var(--paper);
+      padding: 8px 16px 6px 12px;
+      border-left: 6px solid var(--red);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      max-width: 100%;
+    }
+
+    :root[data-bg="transparent"] .title-tape {
+      background: rgba(10, 11, 14, 0.84);
+    }
+
+    .poster-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(46px, 4.9vw, 88px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+      filter: url(#grunge-erode-soft);
+      word-break: break-word;
+    }
+
+    :root[data-bg="transparent"] .poster-title {
+      color: #f3ece0;
+    }
+
+    .countdown-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin: auto 0;
+    }
+
+    .countdown-ink-patch {
+      position: relative;
+      background: #090a0d;
+      padding: 10px 22px 12px 18px;
+      clip-path: polygon(1% 4%, 99% 0%, 98% 95%, 0% 99%);
+      border-bottom: 4px solid var(--red);
+    }
+
+    .countdown-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #d7cebc;
+      margin-bottom: 2px;
+    }
+
+    .countdown-meta .state {
+      color: var(--red-hot);
+    }
+
+    .countdown-digits {
+      font-family: var(--font-display);
+      font-size: clamp(86px, 8.8vw, 156px);
+      line-height: 0.88;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #f4ede0;
+      text-shadow: 4px 4px 0 var(--red);
+    }
+
+    .countdown-ruler {
+      margin-top: 8px;
+      width: 100%;
+      height: 10px;
+      position: relative;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(243, 236, 224, 0.55) 0 1px,
+        transparent 1px 14px
+      );
+    }
+
+    .countdown-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 4px;
+      width: 100%;
+      background: var(--red-hot);
+      transition: width 0.25s linear;
+    }
+
+    .credits-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      background: #0a0b0e;
+      color: #f3ece0;
+      padding: 7px 14px;
+      font-size: clamp(10px, 0.78vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      width: fit-content;
+      max-width: 100%;
+      border-left: 4px solid var(--red);
+    }
+
+    .credit-item .tag {
+      color: var(--red-hot);
+      margin-right: 4px;
+    }
+
+    /* === PIT CHAT SHEET === */
+    .chat-sheet {
+      position: absolute;
+      right: 3%;
+      bottom: 18%;
+      width: clamp(270px, 23vw, 410px);
+      height: 46%;
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      background: var(--chat-bg);
+      border-top: 2px solid var(--red);
+      border-left: 1px solid var(--chat-rule);
+      border-right: 1px solid var(--chat-rule);
+      border-bottom: 1px solid var(--chat-rule);
+      backdrop-filter: blur(2px);
+    }
+
+    .chat-sheet::before,
+    .chat-sheet::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      width: 30px;
+      height: 11px;
+      background: var(--red);
+      pointer-events: none;
+    }
+
+    .chat-sheet::before {
+      left: 12px;
+      transform: rotate(-6deg);
+    }
+
+    .chat-sheet::after {
+      right: 12px;
+      transform: rotate(6deg);
+    }
+
+    .chat-sheet.is-hidden {
+      display: none !important;
+    }
+
+    :root[data-chat-cutout="1"] .chat-sheet {
+      background: transparent !important;
+      backdrop-filter: none;
+      border-color: rgba(215, 16, 22, 0.65);
+    }
+
+    .chat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--chat-ink);
+      border-bottom: 1px dashed var(--chat-rule);
+      flex-shrink: 0;
+    }
+
+    :root[data-chat-cutout="1"] .chat-head {
+      background: rgba(10, 11, 14, 0.85);
+      color: #f2ebdd;
+    }
+
+    .chat-head .ch-tag {
+      color: var(--red);
+    }
+
+    .chat-body {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .chat-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+      font-size: 10px;
+      line-height: 1.55;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--chat-ink);
+      opacity: 0.62;
+    }
+
+    :root[data-chat-cutout="1"] .chat-placeholder {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chat-iframe-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: none;
+    }
+
+    .chat-sheet.is-iframe .chat-iframe-wrap {
+      display: block;
+    }
+
+    .chat-sheet.is-iframe .chat-placeholder {
+      display: none;
+    }
+
+    .chat-iframe-wrap iframe {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    :root[data-chat-crop="1"] .chat-iframe-wrap iframe {
+      top: -54px;
+      height: calc(100% + 124px);
+    }
+
+    :root[data-iframe-tone="dark"] .chat-iframe-wrap iframe {
+      filter: contrast(1.06) saturate(0.92);
+    }
+
+    :root[data-iframe-tone="light"] .chat-iframe-wrap iframe {
+      filter: sepia(0.08) contrast(1.04);
+    }
+
+    .svg-filters {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="grunge-erode" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="23" result="noise"/>
+        <feColorMatrix in="noise" type="matrix"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5.8 0 0 0 -3.5" result="cutmask"/>
+        <feComposite in="SourceGraphic" in2="cutmask" operator="out"/>
+      </filter>
+      <filter id="grunge-erode-soft" x="-3%" y="-3%" width="106%" height="106%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="11" result="noise"/>
+        <feColorMatrix in="noise" type="matrix"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.2 0 0 0 -2.9" result="cutmask"/>
+        <feComposite in="SourceGraphic" in2="cutmask" operator="out"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <main class="scene" id="scene">
+    <canvas id="wall-canvas"></canvas>
+
+    <div class="stencil-backdrop-wrap" aria-hidden="true">
+      <div class="stencil-sub-tag" id="stencil-sub-tag">WARM</div>
+      <div class="stencil-giant" id="stencil-giant">93</div>
+    </div>
+
+    <section class="hero-media" id="hero-media">
+      <div class="editorial-centerpiece" id="editorial-centerpiece">
+        <div class="cp-monogram" id="cp-monogram">01</div>
+        <div class="cp-spec-bar" id="cp-spec-bar">SECTOR 01 // WET ASPHALT</div>
+      </div>
+
+      <div class="hero-custom-slot" id="hero-custom-slot"></div>
+
+      <!-- Lapisan Overprint Typography langsung di atas media -->
+      <div class="media-overprint" aria-hidden="true">
+        <div class="mo-top-left">
+          <div class="mo-badge-line" id="mo-top-code">NO.93 // FEED_01</div>
+          <div class="mo-micro-note" id="mo-micro-note">RDRGHE 6 17C — GARAGE SPEC</div>
+        </div>
+
+        <div class="mo-top-column" id="mo-top-column">WLER//93</div>
+
+        <div class="mo-left-vert">
+          <span class="mo-red-mark" id="mo-vert-num">93</span>
+          <span id="mo-streamer-vert">APEX_01 // LIVE</span>
+        </div>
+
+        <div class="mo-ghost-wrap">
+          <div class="mo-ghost-word" id="mo-ghost-word">APEX_01</div>
+          <div class="mo-ghost-sub">
+            <span class="slash"></span>
+            <span id="mo-ghost-sub">RAW SIGNAL // 24FPS</span>
+          </div>
+        </div>
+
+        <span class="mo-crosshair tr">+</span>
+        <span class="mo-crosshair bl">+</span>
+      </div>
+    </section>
+
+    <canvas id="asphalt-canvas"></canvas>
+
+    <section class="hud-layer">
+      <div class="title-block">
+        <div class="kicker-strip" id="kicker-strip">
+          <span class="dot"></span>
+          <span id="status-kicker">PIT LANE FEED // STANDBY</span>
+        </div>
+        <div class="title-tape">
+          <h1 class="poster-title" id="poster-title">STARTING SOON</h1>
+        </div>
+      </div>
+
+      <div class="countdown-wrap">
+        <div class="countdown-ink-patch">
+          <div class="countdown-meta">
+            <span>T-MINUS // ENGINE WARMUP</span>
+            <span class="state" id="countdown-state">GRID LOCK</span>
+          </div>
+          <div class="countdown-digits" id="countdown-digits">05:00</div>
+          <div class="countdown-ruler">
+            <div class="countdown-progress" id="countdown-progress"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="credits-bar" id="credits-bar"></div>
+    </section>
+
+    <aside class="chat-sheet" id="chat-sheet">
+      <div class="chat-head">
+        <span>PIT_RADIO // CHAT</span>
+        <span class="ch-tag" id="chat-tag">OBS_SLOT</span>
+      </div>
+      <div class="chat-body">
+        <div class="chat-placeholder" id="chat-placeholder">
+          SLOT CHAT OBS // TEMPEL OVERLAY CHAT DI AREA INI ATAU GUNAKAN ?chatId=... / ?chatBg=transparent
+        </div>
+        <div class="chat-iframe-wrap" id="chat-iframe-wrap"></div>
+      </div>
+    </aside>
+
+    <canvas id="splatter-top-canvas"></canvas>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+
+      // 1. Parameter Standar
+      const theme = params.get("theme") === "dark" ? "dark" : "light";
+      root.setAttribute("data-theme", theme);
+
+      if (params.get("bg") === "transparent") {
+        root.setAttribute("data-bg", "transparent");
+      } else {
+        root.removeAttribute("data-bg");
+      }
+
+      const streamer = (params.get("streamer") || "").trim() || "APEX_01";
+      const title = (params.get("title") || "").trim() || "STARTING SOON";
+
+      document.getElementById("poster-title").textContent = title;
+
+      const numMatch = streamer.match(/\d{1,3}/);
+      const giantToken = numMatch ? numMatch[0] : "93";
+      document.getElementById("stencil-giant").textContent = giantToken;
+      document.getElementById("stencil-sub-tag").textContent =
+        streamer.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase() || "WARM";
+
+      const initials = streamer.replace(/[^a-zA-Z0-9]/g, "").slice(0, 4).toUpperCase() || "01";
+      document.getElementById("cp-monogram").textContent = initials;
+      document.getElementById("cp-spec-bar").textContent = `DRIVER // ${streamer.toUpperCase()}`;
+
+      // Sinkronisasi Overprint Typography di atas media
+      const cleanTitle = title.toUpperCase().slice(0, 26);
+      const cleanStreamer = streamer.toUpperCase();
+      document.getElementById("mo-top-code").textContent = `NO.${giantToken} // ${cleanTitle}`;
+      document.getElementById("mo-micro-note").textContent = `RDRGHE 6 17C — ${cleanStreamer}`;
+      document.getElementById("mo-top-column").textContent = `WLER//${giantToken}`;
+      document.getElementById("mo-vert-num").textContent = giantToken;
+      document.getElementById("mo-streamer-vert").textContent = `${cleanStreamer} // LIVE`;
+      document.getElementById("mo-ghost-word").textContent = cleanStreamer;
+      document.getElementById("mo-ghost-sub").textContent = `EDITION ${giantToken} // STREET SPEC`;
+
+      // 2. Credits / Socials
+      const fmtHandle = (v) => {
+        const c = (v || "").trim();
+        if (!c) return "";
+        return c.startsWith("@") ? c : "@" + c;
+      };
+
+      const socials = [
+        { k: "IG", v: fmtHandle(params.get("ig")) },
+        { k: "TT", v: fmtHandle(params.get("tt")) },
+        { k: "YT", v: fmtHandle(params.get("yt")) }
+      ].filter((x) => x.v);
+
+      const creditsEl = document.getElementById("credits-bar");
+      if (socials.length) {
+        creditsEl.innerHTML = socials
+          .map((s) => `<span class="credit-item"><span class="tag">${s.k}/</span>${escapeHtml(s.v)}</span>`)
+          .join("");
+      } else {
+        creditsEl.innerHTML =
+          `<span class="credit-item"><span class="tag">HOST/</span>${escapeHtml(streamer)}</span>` +
+          `<span class="credit-item"><span class="tag">NO/</span>${escapeHtml(giantToken)}</span>` +
+          `<span class="credit-item"><span class="tag">TRACK/</span>WET ASPHALT</span>`;
+      }
+
+      // 3. Resolusi Chat
+      const sceneEl = document.getElementById("scene");
+      const chatSheet = document.getElementById("chat-sheet");
+      const chatTag = document.getElementById("chat-tag");
+      const chatWrap = document.getElementById("chat-iframe-wrap");
+
+      const chatParam = (params.get("chat") || "").trim().toLowerCase();
+      const chatId = (params.get("chatId") || "").trim();
+      const chatBgParam = (params.get("chatBg") || "").trim().toLowerCase();
+      const chatCrop = params.get("chatCrop") === "1";
+
+      if (chatCrop) {
+        root.setAttribute("data-chat-crop", "1");
+      }
+
+      let chatMode = "box";
+      if (chatParam === "off" || chatParam === "none" || chatParam === "hide") {
+        chatMode = "off";
+      } else if (chatParam === "box") {
+        chatMode = "box";
+      } else if (!chatParam && chatId) {
+        chatMode = "iframe";
+      }
+
+      const chatTone =
+        chatBgParam === "dark" || (chatBgParam !== "light" && theme === "dark") ? "dark" : "light";
+      root.setAttribute("data-chat-bg", chatTone);
+      root.setAttribute("data-iframe-tone", chatTone);
+
+      if (chatMode === "off") {
+        chatSheet.classList.add("is-hidden");
+        sceneEl.classList.add("is-chat-hidden");
+      } else if (chatMode === "iframe" && chatId) {
+        chatSheet.classList.add("is-iframe");
+        chatTag.textContent = "YT_LIVE";
+        const host = window.location.hostname || "localhost";
+        const darkQ = chatTone === "dark" ? "&dark_theme=1" : "";
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube.com/live_chat?is_popout=1&v=${encodeURIComponent(chatId)}&embed_domain=${encodeURIComponent(host)}${darkQ}`;
+        iframe.allow = "autoplay; encrypted-media";
+        chatWrap.appendChild(iframe);
+      } else {
+        if (chatBgParam === "transparent") {
+          root.setAttribute("data-chat-cutout", "1");
+          chatTag.textContent = "CUTOUT";
+        } else {
+          chatTag.textContent = "OBS_SLOT";
+        }
+      }
+
+      // 4. Cutout clip-path saat chatBg=transparent
+      const wallCanvas = document.getElementById("wall-canvas");
+      const asphaltCanvas = document.getElementById("asphalt-canvas");
+      const splatterTopCanvas = document.getElementById("splatter-top-canvas");
+
+      function updateCutout() {
+        const active =
+          root.getAttribute("data-bg") !== "transparent" &&
+          root.getAttribute("data-chat-cutout") === "1" &&
+          chatMode === "box";
+
+        const targets = [wallCanvas, asphaltCanvas, splatterTopCanvas];
+        if (!active) {
+          targets.forEach((c) => (c.style.clipPath = ""));
+          return;
+        }
+
+        const r = document.getElementById("chat-placeholder").getBoundingClientRect();
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        if (r.width <= 0 || r.height <= 0) return;
+
+        const poly =
+          `polygon(evenodd, 0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px, 0px 0px, ` +
+          `${r.left}px ${r.top}px, ${r.left}px ${r.bottom}px, ` +
+          `${r.right}px ${r.bottom}px, ${r.right}px ${r.top}px, ${r.left}px ${r.top}px)`;
+
+        targets.forEach((c) => (c.style.clipPath = poly));
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(updateCutout);
+        ro.observe(document.body);
+        ro.observe(chatSheet);
+      }
+      window.addEventListener("resize", updateCutout);
+
+      // 5. Media & mediaAudio
+      const mediaUrl = (params.get("media") || params.get("img") || "").trim();
+      const mediaAudio = params.get("mediaAudio") === "1";
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
+
+      const heroBox = document.getElementById("hero-media");
+      const heroSlot = document.getElementById("hero-custom-slot");
+      const centerpiece = document.getElementById("editorial-centerpiece");
+      const kickerStrip = document.getElementById("kicker-strip");
+      const kickerEl = document.getElementById("status-kicker");
+
+      function extractYtId(url) {
+        try {
+          const u = new URL(url, window.location.href);
+          const h = u.hostname.replace(/^www\./, "");
+          if (h === "youtu.be") return u.pathname.split("/").filter(Boolean)[0] || "";
+          if (h.endsWith("youtube.com")) {
+            if (u.pathname === "/watch") return u.searchParams.get("v") || "";
+            const p = u.pathname.split("/").filter(Boolean);
+            if (["shorts", "embed", "live"].includes(p[0])) return p[1] || "";
+          }
+        } catch (e) {
+          return "";
+        }
+        return "";
+      }
+
+      function fitCoverIframe(iframe) {
+        const resize = () => {
+          const cw = heroBox.clientWidth;
+          const ch = heroBox.clientHeight;
+          if (!cw || !ch) return;
+          const ratio = 16 / 9;
+          if (cw / ch < ratio) {
+            iframe.style.height = ch + "px";
+            iframe.style.width = Math.ceil(ch * ratio) + "px";
+          } else {
+            iframe.style.width = cw + "px";
+            iframe.style.height = Math.ceil(cw / ratio) + "px";
+          }
+        };
+        resize();
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(resize).observe(heroBox);
+        }
+        window.addEventListener("resize", resize);
+      }
+
+      function sendYtCommand(iframe, func, args) {
+        if (!iframe || !iframe.contentWindow) return;
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: func, args: args || [] }),
+          "*"
+        );
+      }
+
+      if (mediaUrl) {
+        const ytId = extractYtId(mediaUrl);
+        if (ytId) {
+          kickerEl.textContent = mediaAudio ? "YT EMBED // AUDIO ON" : "YT EMBED // MUTED";
+          const iframe = document.createElement("iframe");
+          const originPart =
+            window.location.origin && window.location.origin.startsWith("http")
+              ? `&origin=${encodeURIComponent(window.location.origin)}`
+              : "";
+          iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=${mediaAudio ? 0 : 1}&loop=1&playlist=${encodeURIComponent(ytId)}&controls=0&modestbranding=1&rel=0&enablejsapi=1${originPart}`;
+          iframe.allow = "autoplay; encrypted-media";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+          const halftone = document.createElement("div");
+          halftone.className = "hero-embed-halftone";
+
+          iframe.addEventListener("load", () => {
+            centerpiece.classList.add("is-hidden");
+            heroBox.classList.add("has-custom");
+            if (mediaAudio) {
+              setTimeout(() => {
+                sendYtCommand(iframe, "unMute");
+                sendYtCommand(iframe, "setVolume", [100]);
+                sendYtCommand(iframe, "playVideo");
+              }, 350);
+            }
+          });
+
+          if (mediaAudio) {
+            kickerStrip.classList.add("is-clickable");
+            const unlockYt = () => {
+              sendYtCommand(iframe, "unMute");
+              sendYtCommand(iframe, "setVolume", [100]);
+              sendYtCommand(iframe, "playVideo");
+              kickerEl.textContent = "YT EMBED // AUDIO ON";
+            };
+            window.addEventListener("pointerdown", unlockYt, { once: true });
+            window.addEventListener("keydown", unlockYt, { once: true });
+          }
+
+          heroSlot.appendChild(iframe);
+          heroSlot.appendChild(halftone);
+          fitCoverIframe(iframe);
+        } else if (/\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(mediaUrl)) {
+          kickerEl.textContent = mediaAudio ? "VIDEO FEED // AUDIO ON" : "VIDEO FEED // MUTED";
+          const video = document.createElement("video");
+          video.loop = true;
+          video.playsInline = true;
+          video.volume = 1.0;
+          video.defaultMuted = !mediaAudio;
+          video.muted = !mediaAudio;
+          if (!mediaAudio) {
+            video.setAttribute("muted", "");
+          } else {
+            video.removeAttribute("muted");
+          }
+          video.autoplay = true;
+          video.src = mediaUrl;
+
+          let triedStart = false;
+          const tryStartVideo = () => {
+            if (triedStart) return;
+            triedStart = true;
+            centerpiece.classList.add("is-hidden");
+            heroBox.classList.add("has-custom");
+
+            video.muted = !mediaAudio;
+            video.volume = 1.0;
+            const p = video.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(() => {
+                video.muted = true;
+                video.setAttribute("muted", "");
+                video.play().catch(() => {});
+                if (mediaAudio) {
+                  kickerEl.textContent = "AUDIO BLOCKED // CLICK TO UNMUTE";
+                  kickerStrip.classList.add("is-clickable");
+                  const unlockVideo = () => {
+                    video.removeAttribute("muted");
+                    video.muted = false;
+                    video.volume = 1.0;
+                    video.play().catch(() => {});
+                    kickerEl.textContent = "VIDEO FEED // AUDIO ON";
+                    kickerStrip.classList.remove("is-clickable");
+                  };
+                  window.addEventListener("pointerdown", unlockVideo, { once: true });
+                  window.addEventListener("keydown", unlockVideo, { once: true });
+                }
+              });
+            }
+          };
+
+          video.addEventListener("canplay", tryStartVideo);
+          video.addEventListener("loadeddata", tryStartVideo);
+          video.addEventListener("error", () => {
+            heroSlot.innerHTML = "";
+            centerpiece.classList.remove("is-hidden");
+            heroBox.classList.remove("has-custom");
+          });
+          heroSlot.appendChild(video);
+        } else {
+          const img = document.createElement("img");
+          img.src = mediaUrl;
+          img.alt = title;
+          img.addEventListener("load", () => {
+            centerpiece.classList.add("is-hidden");
+            heroBox.classList.add("has-custom");
+          });
+          img.addEventListener("error", () => {
+            heroSlot.innerHTML = "";
+            centerpiece.classList.remove("is-hidden");
+            heroBox.classList.remove("has-custom");
+          });
+          heroSlot.appendChild(img);
+        }
+      }
+
+      // 6. Countdown Timer
+      const parsedMin = parseFloat(params.get("minus"));
+      const totalMinutes = Number.isFinite(parsedMin) && parsedMin >= 0 ? parsedMin : 5;
+      const totalMs = Math.round(totalMinutes * 60 * 1000);
+      const startTs = performance.now();
+
+      const digitsEl = document.getElementById("countdown-digits");
+      const progressEl = document.getElementById("countdown-progress");
+      const stateEl = document.getElementById("countdown-state");
+
+      function fmtTime(ms) {
+        const s = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const p = (n) => String(n).padStart(2, "0");
+        return h > 0 ? `${p(h)}:${p(m)}:${p(sec)}` : `${p(m)}:${p(sec)}`;
+      }
+
+      function tick() {
+        const rem = Math.max(0, totalMs - (performance.now() - startTs));
+        digitsEl.textContent = fmtTime(rem);
+        const pct = totalMs > 0 ? (rem / totalMs) * 100 : 0;
+        progressEl.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`;
+        if (rem <= 0) {
+          stateEl.textContent = "ENGINE HOT // LIVE";
+          return;
+        }
+        stateEl.textContent = rem <= 30000 ? "FINAL CALL" : "GRID LOCK";
+        requestAnimationFrame(tick);
+      }
+      tick();
+
+      // === UTILITIES TEKSTUR PROSEDURAL ===
+      function seededRand(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function traceTornPaper(ctx, x, y, w, h, rand, jag) {
+        const step = 7;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let px = x; px <= x + w; px += step) {
+          ctx.lineTo(px, y + (rand() - 0.5) * jag);
+        }
+        for (let py = y; py <= y + h; py += step) {
+          ctx.lineTo(x + w + (rand() - 0.5) * jag, py);
+        }
+        for (let px = x + w; px >= x; px -= step) {
+          ctx.lineTo(px, y + h + (rand() - 0.5) * jag);
+        }
+        for (let py = y + h; py >= y; py -= step) {
+          ctx.lineTo(x + (rand() - 0.5) * jag, py);
+        }
+        ctx.closePath();
+      }
+
+      function drawPaintSplatter(ctx, cx, cy, r, color, rand, withDrips) {
+        ctx.save();
+        ctx.fillStyle = color;
+
+        ctx.beginPath();
+        const pts = 18;
+        for (let i = 0; i < pts; i++) {
+          const ang = (i / pts) * Math.PI * 2;
+          const rad = r * (0.45 + rand() * 0.95);
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        const drops = 18 + Math.floor(rand() * 26);
+        for (let i = 0; i < drops; i++) {
+          const ang = rand() * Math.PI * 2;
+          const dist = r * (0.7 + rand() * 2.4);
+          const dr = 0.8 + rand() * (r * 0.22);
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, dr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (withDrips) {
+          const dripCount = 2 + Math.floor(rand() * 4);
+          for (let d = 0; d < dripCount; d++) {
+            const dx = cx + (rand() - 0.5) * r * 1.4;
+            const dw = 1.2 + rand() * 3.5;
+            const dh = r * (1.2 + rand() * 3.8);
+            ctx.fillRect(dx, cy, dw, dh);
+          }
+        }
+        ctx.restore();
+      }
+
+      function createPaperNoisePattern(ctx, isDark) {
+        const size = 256;
+        const off = document.createElement("canvas");
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext("2d");
+        const img = octx.createImageData(size, size);
+        const data = img.data;
+        const rand = seededRand(9311);
+
+        for (let i = 0; i < data.length; i += 4) {
+          const n = rand();
+          const scratch = rand() > 0.992 ? (rand() > 0.5 ? 245 : 15) : null;
+          const base = scratch !== null ? scratch : (isDark ? 18 + n * 38 : 185 + n * 60);
+          data[i] = base;
+          data[i + 1] = base - (isDark ? 0 : 4);
+          data[i + 2] = base - (isDark ? 0 : 10);
+          data[i + 3] = scratch !== null ? 75 : (isDark ? 36 : 48);
+        }
+        octx.putImageData(img, 0, 0);
+        return ctx.createPattern(off, "repeat");
+      }
+
+      // 7. GENERATOR DINDING KOLASE
+      function renderWall() {
+        const W = (wallCanvas.width = window.innerWidth);
+        const H = (wallCanvas.height = window.innerHeight);
+        const ctx = wallCanvas.getContext("2d");
+        const isDark = theme === "dark";
+        const rand = seededRand(9302);
+
+        ctx.fillStyle = isDark ? "#0a0b0e" : "#eae2d1";
+        ctx.fillRect(0, 0, W, H);
+
+        const darkPatches = [
+          [0.0, 0.0, 0.14, 0.48, isDark ? "#131920" : "#1a2229"],
+          [0.10, 0.0, 0.11, 0.38, isDark ? "#101419" : "#242c33"],
+          [0.02, 0.12, 0.09, 0.42, isDark ? "#060709" : "#0e1115"],
+          [0.24, 0.0, 0.10, 0.28, isDark ? "#181d22" : "#9c9689"]
+        ];
+        darkPatches.forEach(([rx, ry, rw, rh, col]) => {
+          traceTornPaper(ctx, rx * W, ry * H, rw * W, rh * H, rand, 12);
+          ctx.fillStyle = col;
+          ctx.fill();
+        });
+
+        for (let i = 0; i < 18; i++) {
+          const px = rand() * W * 0.92;
+          const py = rand() * H * 0.58;
+          const pw = 55 + rand() * 130;
+          const ph = 110 + rand() * (H * 0.48);
+
+          ctx.save();
+          traceTornPaper(ctx, px, py, pw, ph, rand, 8);
+          ctx.fillStyle = isDark
+            ? (rand() > 0.5 ? "#14181f" : "#1c2129")
+            : (rand() > 0.4 ? "#dfd6c4" : "#f1eadb");
+          ctx.fill();
+          ctx.clip();
+
+          ctx.fillStyle = isDark ? "rgba(242,235,221,0.14)" : "rgba(15,17,21,0.22)";
+          for (let ly = py + 12; ly < py + ph - 10; ly += 6) {
+            ctx.fillRect(px + 8, ly, (pw - 18) * (0.35 + rand() * 0.6), ly % 18 === 0 ? 3.5 : 1.8);
+          }
+          ctx.restore();
+        }
+
+        ctx.save();
+        const colX = W * 0.21;
+        traceTornPaper(ctx, colX, 0, W * 0.045, H * 0.44, rand, 6);
+        ctx.fillStyle = isDark ? "#1c2128" : "#efe8d8";
+        ctx.fill();
+        ctx.fillStyle = isDark ? "#ded6c5" : "#1a1c20";
+        ctx.font = `700 ${Math.round(W * 0.011)}px ${getComputedStyle(document.body).fontFamily}`;
+        "WLER//93".split("").forEach((ch, idx) => {
+          ctx.fillText(ch, colX + W * 0.015, 36 + idx * (H * 0.032));
+        });
+        ctx.restore();
+
+        const ladX = W * 0.365;
+        const ladW = W * 0.055;
+        const ladH = H * 0.54;
+        ctx.save();
+        ctx.fillStyle = "#0b0d10";
+        ctx.fillRect(ladX, H * 0.04, ladW, ladH);
+        ctx.fillStyle = isDark ? "#232a32" : "#dfd7c6";
+        for (let y = H * 0.06; y < H * 0.54; y += 18) {
+          ctx.fillRect(ladX + 8, y, ladW - 16, 10);
+        }
+        ctx.fillStyle = "#f2ebdd";
+        ctx.fillRect(ladX + 4, H * 0.04, 2, ladH);
+        ctx.fillRect(ladX + ladW - 6, H * 0.04, 2, ladH);
+        ctx.restore();
+
+        for (let i = 0; i < 24; i++) {
+          const sx = rand() * W;
+          const sy = rand() * H * 0.78;
+          const sr = 8 + rand() * 34;
+          const col = rand() > 0.52 ? "#d71016" : (isDark ? "#030305" : "#12151a");
+          ctx.globalAlpha = 0.45 + rand() * 0.48;
+          drawPaintSplatter(ctx, sx, sy, sr, col, rand, rand() > 0.45);
+        }
+        ctx.globalAlpha = 1;
+
+        const pat = createPaperNoisePattern(ctx, isDark);
+        if (pat) {
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        for (let i = 0; i < 95; i++) {
+          ctx.strokeStyle = rand() > 0.78
+            ? "rgba(215, 16, 22, 0.55)"
+            : (isDark ? "rgba(242,235,221,0.16)" : "rgba(255,250,240,0.45)");
+          ctx.lineWidth = 0.7 + rand() * 1.6;
+          const x1 = rand() * W;
+          const y1 = rand() * H * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x1 + (rand() - 0.5) * 90, y1 + (rand() - 0.5) * 90);
+          ctx.stroke();
+        }
+      }
+
+      // 8. LANTAI ASPAL BASAH + REFLEKSI VERTIKAL ROBEK
+      function renderAsphaltBase(ctx, W, H, rand) {
+        const topY = H * 0.79;
+
+        const grad = ctx.createLinearGradient(0, topY - 24, 0, H);
+        grad.addColorStop(0, "rgba(10, 11, 14, 0)");
+        grad.addColorStop(0.18, "rgba(12, 13, 17, 0.92)");
+        grad.addColorStop(1, "#060709");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, topY - 24, W, H - topY + 24);
+
+        for (let i = 0; i < 220; i++) {
+          const px = rand() * W * 0.82;
+          const py = topY + rand() * (H - topY);
+          const pw = 18 + rand() * 140;
+          const ph = 1 + rand() * 4;
+          ctx.fillStyle = rand() > 0.45
+            ? `rgba(210, 212, 215, ${0.06 + rand() * 0.22})`
+            : `rgba(5, 5, 7, ${0.4 + rand() * 0.5})`;
+          ctx.fillRect(px, py, pw, ph);
+        }
+
+        const stripStartX = W * 0.44;
+        for (let i = 0; i < 58; i++) {
+          const sx = stripStartX + rand() * (W * 0.55);
+          const sy = H * (0.76 + rand() * 0.16);
+          const sw = 4 + rand() * 24;
+          const sh = 24 + rand() * (H * 0.24);
+          const pick = rand();
+          ctx.fillStyle =
+            pick > 0.62 ? "#d71016" : pick > 0.28 ? "#ebe3d3" : "#07080a";
+          ctx.globalAlpha = 0.65 + rand() * 0.35;
+          traceTornPaper(ctx, sx, sy, sw, sh, rand, 3);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < 16; i++) {
+          drawPaintSplatter(
+            ctx,
+            W * (0.35 + rand() * 0.55),
+            H * (0.79 + rand() * 0.18),
+            10 + rand() * 26,
+            rand() > 0.3 ? "#d71016" : "#f2ebdd",
+            rand,
+            true
+          );
+        }
+      }
+
+      let asphaltBaseCanvas = document.createElement("canvas");
+      function buildAsphaltCache() {
+        const W = (asphaltCanvas.width = asphaltBaseCanvas.width = window.innerWidth);
+        const H = (asphaltCanvas.height = asphaltBaseCanvas.height = window.innerHeight);
+        renderAsphaltBase(asphaltBaseCanvas.getContext("2d"), W, H, seededRand(7721));
+      }
+
+      function drawAsphaltFrame(ts) {
+        if (root.getAttribute("data-bg") !== "transparent") {
+          const W = asphaltCanvas.width;
+          const H = asphaltCanvas.height;
+          const ctx = asphaltCanvas.getContext("2d");
+          ctx.clearRect(0, 0, W, H);
+          ctx.drawImage(asphaltBaseCanvas, 0, 0);
+
+          const t = ts * 0.0016;
+          for (let i = 0; i < 6; i++) {
+            const alpha = 0.12 + 0.1 * Math.sin(t * 2 + i);
+            ctx.fillStyle = i % 2 === 0 ? `rgba(215,16,22,${alpha})` : `rgba(242,235,221,${alpha * 0.8})`;
+            const rx = W * (0.08 + i * 0.13) + Math.sin(t + i) * 10;
+            ctx.fillRect(rx, H * (0.86 + (i % 3) * 0.035), W * 0.11, 2.5);
+          }
+        }
+        requestAnimationFrame(drawAsphaltFrame);
+      }
+
+      // 9. CIPRATAN CAT LAPISAN TERATAS
+      function renderTopSplatters() {
+        const W = (splatterTopCanvas.width = window.innerWidth);
+        const H = (splatterTopCanvas.height = window.innerHeight);
+        const ctx = splatterTopCanvas.getContext("2d");
+        const rand = seededRand(5519);
+
+        for (let i = 0; i < 14; i++) {
+          const sx = W * (0.68 + rand() * 0.30);
+          const sy = H * (0.04 + rand() * 0.42);
+          const col = rand() > 0.4 ? "rgba(10,11,14,0.78)" : "rgba(243,236,224,0.72)";
+          drawPaintSplatter(ctx, sx, sy, 6 + rand() * 20, col, rand, true);
+        }
+
+        ctx.strokeStyle = "rgba(243, 236, 224, 0.55)";
+        for (let i = 0; i < 24; i++) {
+          ctx.lineWidth = 0.8 + rand() * 1.4;
+          const x = W * (0.68 + rand() * 0.3);
+          const y = H * (0.02 + rand() * 0.35);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + (rand() - 0.5) * 70, y + 30 + rand() * 80);
+          ctx.stroke();
+        }
+      }
+
+      function syncAll() {
+        renderWall();
+        buildAsphaltCache();
+        renderTopSplatters();
+        updateCutout();
+      }
+
+      window.addEventListener("resize", syncAll);
+      syncAll();
+      requestAnimationFrame(drawAsphaltFrame);
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+    })();
+  </script>
+</body>
+</html>

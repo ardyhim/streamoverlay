@@ -1079,6 +1079,10 @@
       showDefaultArtwork();
 
       const mediaUrl = cleanParam("media") || cleanParam("img");
+      const mediaAudio = cleanParam("mediaAudio") === "1";
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
       if (mediaUrl) {
         const ytVideoId = extractYouTubeId(mediaUrl);
         const pathLower = getCleanPathname(mediaUrl);
@@ -1088,7 +1092,9 @@
           mediaIframe.src =
             "https://www.youtube.com/embed/" +
             encodeURIComponent(ytVideoId) +
-            "?autoplay=1&mute=1&loop=1&playlist=" +
+            "?autoplay=1&mute=" +
+            (mediaAudio ? "0" : "1") +
+            "&loop=1&playlist=" +
             encodeURIComponent(ytVideoId) +
             "&controls=0&modestbranding=1&rel=0";
           mediaIframe.addEventListener("load", function () {
@@ -1099,7 +1105,18 @@
           });
           mediaIframe.addEventListener("error", showDefaultArtwork);
         } else if (isVideo) {
+          if (mediaAudio) {
+            mediaVideo.muted = false;
+            mediaVideo.removeAttribute("muted");
+          }
           mediaVideo.addEventListener("canplay", function () {
+            mediaVideo.play().catch(function () {
+              if (!mediaVideo.muted) {
+                mediaVideo.muted = true;
+                mediaVideo.setAttribute("muted", "");
+                mediaVideo.play().catch(function () {});
+              }
+            });
             mediaCanvas.style.display = "none";
             mediaVideo.style.display = "block";
             halftoneOverlay.style.display = "block";

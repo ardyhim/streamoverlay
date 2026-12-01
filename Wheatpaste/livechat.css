@@ -1,0 +1,263 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap');
+
+/* === 1. KANVAS TRANSPARAN & BERSIHKAN UI YOUTUBE === */
+html,
+body,
+yt-live-chat-renderer,
+yt-live-chat-item-list-renderer,
+#chat-messages,
+#item-list,
+#item-scroller,
+#items {
+  background: transparent !important;
+  background-color: transparent !important;
+  font-family: 'IBM Plex Mono', 'Consolas', 'Courier New', monospace !important;
+  overflow-x: hidden !important;
+}
+
+/* Sembunyikan Header, Input, Ticker & Scrollbar */
+yt-live-chat-header-renderer,
+yt-live-chat-message-input-renderer,
+yt-live-chat-viewer-engagement-message-renderer,
+#ticker,
+#separator,
+#timestamp,
+yt-live-chat-text-message-renderer #menu,
+yt-live-chat-text-message-renderer #inline-action-button-container {
+  display: none !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* === 2. ANIMASI MASUK PESAN === */
+@keyframes zineSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* === 3. REGULAR CHAT (DEFAULT) — TINTA HITAM PEKAT === */
+yt-live-chat-text-message-renderer {
+  position: relative !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  margin: 0 6px 8px 6px !important;
+  padding: 8px 12px !important;
+  background: rgba(10, 11, 14, 0.90) !important;
+  border-left: 4px solid rgba(235, 227, 211, 0.55) !important;
+  border-bottom: 1px solid rgba(235, 227, 211, 0.16) !important;
+  border-radius: 0 !important;
+  animation: zineSlideIn 0.18s steps(6, end) forwards !important;
+}
+
+yt-live-chat-text-message-renderer[is-highlighted] {
+  background: rgba(16, 18, 24, 0.96) !important;
+  border-left: 5px solid #ff1e25 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 30, 37, 0.45) !important;
+}
+
+/* Avatar Kotak Tajam */
+yt-live-chat-text-message-renderer #author-photo {
+  width: 22px !important;
+  height: 22px !important;
+  margin-right: 10px !important;
+  margin-top: 2px !important;
+  border-radius: 0 !important;
+  border: 1px solid rgba(235, 227, 211, 0.4) !important;
+  flex-shrink: 0 !important;
+}
+
+yt-live-chat-text-message-renderer #content {
+  line-height: 1.42 !important;
+  word-break: break-word !important;
+}
+
+/* Reset Background Author Chip */
+yt-live-chat-author-chip {
+  margin-right: 8px !important;
+}
+
+yt-live-chat-author-chip #author-name {
+  background: transparent !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #d7cebc !important;
+}
+
+yt-live-chat-text-message-renderer #message {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #f3ece0 !important;
+}
+
+yt-live-chat-text-message-renderer[is-highlighted] #author-name {
+  color: #ff3b42 !important;
+}
+
+yt-live-chat-text-message-renderer[is-highlighted] #message {
+  color: #ffffff !important;
+}
+
+/* === 4. MEMBERSHIP — KERTAS TUA KREM + GARIS MERAH === */
+yt-live-chat-text-message-renderer[author-type="member"],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) {
+  background: rgba(235, 227, 211, 0.95) !important;
+  border-left: 6px solid #d71016 !important;
+  border-bottom: 2px solid #0a0b0e !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member])[is-highlighted] {
+  background: #f5efe2 !important;
+  border-left: 7px solid #ff1e25 !important;
+  box-shadow: inset 0 0 0 1px #d71016 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #author-photo,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #author-photo {
+  border-color: #0a0b0e !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] yt-live-chat-author-chip #author-name,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) yt-live-chat-author-chip #author-name {
+  color: #d71016 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #message,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #message {
+  color: #0a0b0e !important;
+  font-weight: 700 !important;
+}
+
+/* === 5. MODERATOR — SLATE CHARCOAL + AKSEN PUTIH BONE === */
+yt-live-chat-text-message-renderer[author-type="moderator"] {
+  background: rgba(22, 29, 36, 0.95) !important;
+  border-left: 6px solid #f3ece0 !important;
+  border-bottom: 1px solid rgba(243, 236, 224, 0.35) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] {
+  background: rgba(28, 38, 48, 0.98) !important;
+  border-left: 6px solid #ff1e25 !important;
+  box-shadow: inset 0 0 0 1px rgba(243, 236, 224, 0.5) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] yt-live-chat-author-chip #author-name {
+  color: #ffffff !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #message {
+  color: #e6ecf2 !important;
+}
+
+/* === 6. OWNER (STREAMER) — MERAH CRIMSON + TINTA HITAM === */
+yt-live-chat-text-message-renderer[author-type="owner"] {
+  background: rgba(215, 16, 22, 0.95) !important;
+  border-left: 6px solid #0a0b0e !important;
+  border-bottom: 2px solid #0a0b0e !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] {
+  background: #ff1e25 !important;
+  border-left: 7px solid #f3ece0 !important;
+  box-shadow: inset 0 0 0 1px #0a0b0e !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #author-photo {
+  border-color: #0a0b0e !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] yt-live-chat-author-chip #author-name {
+  color: #0a0b0e !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #message {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* === 7. NOTIFIKASI MEMBER BARU / MILESTONE === */
+yt-live-chat-membership-item-renderer {
+  margin: 0 6px 10px 6px !important;
+  padding: 10px 12px !important;
+  background: rgba(235, 227, 211, 0.96) !important;
+  border-left: 6px solid #d71016 !important;
+  border-right: 2px solid #0a0b0e !important;
+  border-bottom: 3px solid #0a0b0e !important;
+  border-radius: 0 !important;
+  animation: zineSlideIn 0.2s steps(6, end) forwards !important;
+}
+
+yt-live-chat-membership-item-renderer #card,
+yt-live-chat-membership-item-renderer #header {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+yt-live-chat-membership-item-renderer #author-photo {
+  border-radius: 0 !important;
+  border: 2px solid #0a0b0e !important;
+}
+
+yt-live-chat-membership-item-renderer yt-live-chat-author-chip #author-name {
+  background: transparent !important;
+  color: #d71016 !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+}
+
+yt-live-chat-membership-item-renderer #header-primary-text,
+yt-live-chat-membership-item-renderer #header-subtext,
+yt-live-chat-membership-item-renderer #message {
+  color: #0a0b0e !important;
+  font-weight: 700 !important;
+}
+
+/* === 8. SUPER CHAT / PAID MESSAGE === */
+yt-live-chat-paid-message-renderer {
+  margin: 0 6px 10px 6px !important;
+  padding: 10px 12px !important;
+  background: rgba(10, 11, 14, 0.95) !important;
+  border: 1px solid #d71016 !important;
+  border-left: 6px solid #ff1e25 !important;
+  border-radius: 0 !important;
+  animation: zineSlideIn 0.2s steps(6, end) forwards !important;
+}
+
+yt-live-chat-paid-message-renderer #card,
+yt-live-chat-paid-message-renderer #header,
+yt-live-chat-paid-message-renderer #content {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+yt-live-chat-paid-message-renderer #author-name {
+  color: #f3ece0 !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+}
+
+yt-live-chat-paid-message-renderer #purchase-amount-column,
+yt-live-chat-paid-message-renderer #purchase-amount {
+  color: #ff272e !important;
+  font-weight: 700 !important;
+}
+
+yt-live-chat-paid-message-renderer #message {
+  margin-top: 4px !important;
+  color: #ffffff !important;
+}

@@ -826,6 +826,10 @@
 
       // 3. Media Latar (?media=... mendukung YouTube URL, Video .mp4/.webm/.mov, maupun Gambar)
       const mediaUrl = getParam("media") || getParam("img");
+      const mediaAudio = getParam("mediaAudio") === "1";
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
       const mediaWrap = document.getElementById("hero-bg-media-wrap");
       const photoEl = document.getElementById("hero-bg-photo");
       const videoEl = document.getElementById("hero-bg-video");
@@ -890,17 +894,29 @@
           ytEl.src =
             "https://www.youtube.com/embed/" +
             encodeURIComponent(ytId) +
-            "?autoplay=1&mute=1&controls=0&loop=1&playlist=" +
+            "?autoplay=1&mute=" +
+            (mediaAudio ? "0" : "1") +
+            "&controls=0&loop=1&playlist=" +
             encodeURIComponent(ytId) +
             "&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0" +
             originPart;
           ytEl.onload = showMediaLayer;
           setTimeout(showMediaLayer, 450);
         } else if (isVideoUrl(mediaUrl)) {
+          videoEl.muted = !mediaAudio;
           videoEl.onloadeddata = function () {
             hasMedia = true;
             videoEl.classList.add("is-active");
-            videoEl.play().catch(function () {});
+            const playPromise = videoEl.play();
+            if (playPromise && playPromise.catch) {
+              playPromise.catch(function () {
+                if (!videoEl.muted) {
+                  videoEl.muted = true;
+                  videoEl.setAttribute("muted", "");
+                  videoEl.play().catch(function () {});
+                }
+              });
+            }
             showMediaLayer();
           };
           videoEl.onerror = function () {

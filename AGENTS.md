@@ -116,6 +116,7 @@ dikirim.
 | `chatBg` | `light`, `dark`, `transparent` | ikut `theme` | Warna background chat, atau *cutout* jika `transparent`. |
 | `chatCrop` | `1` | kosong | Memotong header/komposer pada iframe chat YouTube. |
 | `media` | URL gambar/video/embed | aset bawaan | Media kustom untuk scene yang mendukung potret/konten dinamis: gambar, video, atau embed YouTube. |
+| `mediaAudio` | `1` | kosong | Mengaktifkan audio pada `media` bertipe video atau embed YouTube (default *muted*). |
 | `minus` | angka (menit) | `5` untuk countdown utama; opsional untuk scene outtro | Durasi hitung mundur. |
 
 
@@ -123,7 +124,8 @@ dikirim.
 
 
 - **Nama peka huruf besar/kecil**: gunakan camelCase persis seperti tabel
-  (`chatId`, `chatBg`, `chatCrop`), bukan `chatid` atau `chat_bg`.
+  (`chatId`, `chatBg`, `chatCrop`, `mediaAudio`), bukan `chatid`, `chat_bg`, atau
+  `media_audio`.
 
 - **Urutan resolusi `chat`**: `off`/`none`/`hide` menyembunyikan panel; `box`
   memaksa mode OBS box; jika tidak ada nilai dan `chatId` diisi, mode iframe
@@ -150,10 +152,12 @@ dikirim.
   - **Gambar** (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.avif`, `.svg`): render
     dengan `<img>` biasa atau diolah ke canvas (mis. dithering).
   - **Video** (`.mp4`, `.webm`, `.mov`, atau URL video langsung): pakai `<video
-    autoplay muted loop playsinline>` tanpa kontrol, dengan `object-fit: cover`.
+    autoplay muted loop playsinline>` tanpa kontrol (default *muted* kecuali
+    `mediaAudio=1`), dengan `object-fit: cover`.
   - **Embed YouTube** (`youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`):
     normalisasi ke `https://www.youtube.com/embed/<VIDEO_ID>` dan tambahkan
-    `autoplay=1&mute=1&loop=1&playlist=<VIDEO_ID>&controls=0&modestbranding=1&rel=0`.
+    `autoplay=1&mute=1&loop=1&playlist=<VIDEO_ID>&controls=0&modestbranding=1&rel=0`
+    (ubah menjadi `mute=0` saat `mediaAudio=1`).
     Jangan pernah memperlakukan URL embed sebagai sumber gambar.
     iframe tidak bisa dibaca pikselnya (lintas origin), jadi efek 1-bit dibuat
     dengan filter CSS monokrom (grayscale + contrast) plus overlay halftone di
@@ -163,6 +167,16 @@ dikirim.
   Nilai yang tidak dikenali diperlakukan sebagai gambar. Media wajib mengisi frame
   secara `object-fit: cover` (crop terpusat) agar layout scene tidak bergeser saat
   rasio sumber berbeda.
+
+- **`mediaAudio=1`**: hanya berlaku untuk `media` bertipe video dan embed YouTube
+  (diabaikan pada gambar). Secara default semua `media` bersifat *muted* agar
+  aman terhadap kebijakan *autoplay* browser/OBS:
+
+  - **Video**: hapus atribut `muted` (`video.muted = false`). Jika pemutaran
+    otomatis bersuara diblokir oleh kebijakan *autoplay* browser, lakukan fallback
+    kembali ke `muted = true` agar video tetap berjalan dan tidak macet.
+  - **Embed YouTube**: gunakan `mute=0` sebagai pengganti `mute=1` pada URL
+    embed.
 
 - **CORS dan fallback `media`**: sumber gambar/video yang diproses canvas wajib
   mengizinkan CORS. Scene wajib menyediakan fallback ke aset bawaan jika media gagal
@@ -187,6 +201,7 @@ Selain URL parameter, gunakan atribut internal yang sama agar CSS/JS konsisten:
 - `data-chat-bg="light|dark"` untuk warna chat.
 - `data-chat-cutout="1"` untuk mode cutout chat.
 - `data-chat-crop="1"` untuk crop iframe.
+- `data-media-audio="1"` untuk audio media aktif.
 - `data-iframe-tone="light|dark"` untuk tone iframe YouTube.
 
 Jangan membuat atribut baru untuk fungsi yang sudah diwakili atribut di atas.
@@ -198,5 +213,5 @@ Jangan membuat atribut baru untuk fungsi yang sudah diwakili atribut di atas.
 - **Satu fungsi, satu nama.** Jangan membuat nama baru untuk fungsi yang sudah ada.
   Alias lama seperti `chatMode`, `min`, `minutes`, `showChat`, atau `img` hanya boleh
   dipertahankan untuk kompatibilitas; kode dan dokumentasi baru wajib memakai nama
-  baku (`chat`, `minus`, `chatId`, `media`, dan seterusnya).
-
+  baku (`chat`, `minus`, `chatId`, `media`, `mediaAudio`, dan seterusnya) — jangan
+  membuat nama baru seperti `audio`, `sound`, `unmute`, atau `mediaSound`.

@@ -770,6 +770,13 @@
           <label for="p-media">media</label>
           <input id="p-media" type="text" placeholder="URL gambar/video/YouTube" autocomplete="off" />
         </div>
+        <div class="field">
+          <label for="p-mediaaudio">mediaAudio</label>
+          <select id="p-mediaaudio">
+            <option value="">muted (default)</option>
+            <option value="1">1 — audio on</option>
+          </select>
+        </div>
 
         <div class="field">
           <label for="p-theme">theme</label>
@@ -807,7 +814,7 @@
           <label for="p-chatid">chatId</label>
           <input id="p-chatid" type="text" placeholder="VIDEO_ID (bukan URL)" autocomplete="off" />
         </div>
-        <div class="field span-2">
+        <div class="field">
           <label for="p-chatcrop">chatCrop</label>
           <select id="p-chatcrop">
             <option value="">off</option>
@@ -880,7 +887,8 @@
         <code>chatId</code> = video ID saja &middot; <code>chatCrop</code> hanya untuk iframe &middot;
         <code>chatBg=transparent</code> hanya untuk mode <code>box</code> &middot;
         <code>minus</code> dalam menit, boleh desimal &middot;
-        <code>media</code> = gambar, video, atau URL YouTube (sumber canvas harus CORS).
+        <code>media</code> = gambar, video, atau URL YouTube (sumber canvas harus CORS) &middot;
+        <code>mediaAudio=1</code> menyalakan audio video/embed (default mute).
       </p>
     </section>
 
@@ -1013,6 +1021,16 @@
             { file: "starting.html", label: "Starting", desc: "Bleeding sumi starting scene." },
             { file: "ending.html", label: "Ending", desc: "Bleeding sumi ending scene." },
             { file: "justchatiing.html", label: "Just Chatting", desc: "Sumi-e zen ink brush just chatting overlay." }
+          ],
+          extras: [
+            { kind: "css", label: "Live Chat", file: "livechat.css", desc: "Stylesheet YouTube live chat untuk browser source OBS." }
+          ]
+        },
+        {
+          id: "Wheatpaste",
+          scenes: [
+            { file: "starting.html", label: "Starting", desc: "Mixed media stencil collage — countdown, media audio opsional, dan YouTube chat." },
+            { file: "ending.html", label: "Ending", desc: "Sign-off stencil collage dengan timer offline opsional." }
           ],
           extras: [
             { kind: "css", label: "Live Chat", file: "livechat.css", desc: "Stylesheet YouTube live chat untuk browser source OBS." }
@@ -1255,7 +1273,7 @@
 
       const PARAMS = [
         "streamer", "ig", "tt", "yt", "title", "theme", "bg",
-        "chat", "chatId", "chatBg", "chatCrop", "media", "minus"
+        "chat", "chatId", "chatBg", "chatCrop", "media", "mediaAudio", "minus"
       ];
 
       const PARAM_ALIASES = {
@@ -1271,6 +1289,7 @@
         chatBg: ["chatBg", "chatmode"],
         chatCrop: ["chatCrop"],
         media: ["media", "img", "video"],
+        mediaAudio: ["mediaAudio"],
         minus: ["minus", "minutes", "min", "seconds", "sec"]
       };
 
@@ -1289,6 +1308,7 @@
         chatBg: "p-chatbg",
         chatCrop: "p-chatcrop",
         media: "p-media",
+        mediaAudio: "p-mediaaudio",
         minus: "p-minus"
       };
 
@@ -1468,6 +1488,15 @@
         }
         if (chatBg === "transparent" && mode === "iframe") {
           notes.push("chatBg=transparent hanya berlaku di mode OBS box.");
+        }
+        const media = readValue("media");
+        const mediaAudio = readValue("mediaAudio");
+        if (mediaAudio && !media) {
+          notes.push("mediaAudio butuh media video atau embed YouTube.");
+        } else if (mediaAudio && /\.(jpe?g|png|webp|gif|avif|svg)(\?|#|$)/i.test(media)) {
+          notes.push("mediaAudio diabaikan untuk media gambar.");
+        } else if (mediaAudio) {
+          notes.push("Audio media bisa diblokir kebijakan autoplay; video akan fallback ke mute.");
         }
         if (theme === "dark" && !chatBg && mode !== "hidden") {
           notes.push("Tema gelap otomatis memakai tone chat gelap.");
@@ -1941,7 +1970,6 @@
 
       const PRESETS = {
         countdown: {
-          folder: "jadenbahtera",
           file: "starting.html",
           values: {
             streamer: "JadenBahtera",
@@ -1952,7 +1980,6 @@
           }
         },
         cutout: {
-          folder: "jadenbahtera",
           file: "starting.html",
           values: {
             streamer: "JadenBahtera",
@@ -1961,7 +1988,6 @@
           }
         },
         youtube: {
-          folder: "jadenbahtera",
           file: "starting.html",
           values: {
             streamer: "JadenBahtera",
@@ -1970,7 +1996,6 @@
           focus: "chatId"
         },
         outtro: {
-          folder: "jadenbahtera",
           file: "ending.html",
           values: {
             streamer: "JadenBahtera",
@@ -1994,7 +2019,8 @@
             return;
           }
 
-          if (previewMode !== "scene") applyMode("scene", preset.folder);
+          // Preset hanya mengisi nilai dan memilih jenis scene; tema aktif tidak diganti.
+          if (previewMode !== "scene") applyMode("scene", folderSelect.value);
 
           PARAMS.forEach(function (key) {
             inputs[key].value = "";
@@ -2002,7 +2028,15 @@
           Object.keys(preset.values).forEach(function (key) {
             inputs[key].value = preset.values[key];
           });
-          setScene(preset.folder, preset.file, { immediate: true });
+
+          const theme = findTheme(folderSelect.value);
+          const target = theme.scenes.some(function (scene) {
+            return scene.file === preset.file;
+          })
+            ? preset.file
+            : sceneSelect.value;
+          setScene(theme.id, target, { immediate: true });
+
           if (preset.focus) {
             inputs[preset.focus].focus();
           }
