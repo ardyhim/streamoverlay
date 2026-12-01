@@ -11,6 +11,11 @@ Sebagian overlay Tako tidak di-preview di galeri karena file-nya masih berisi pl
 mode **Tako overlay (dummy)** di galeri: placeholder diganti data contoh pada kanvas
 800&times;800. Overlay Tako lain (misalnya Milestone) tetap perlu di-copy ke dashboard Tako.
 
+Kartu **Live Chat** di galeri membuka mode **YouTube live chat (CSS)**: stylesheet tema
+ditempel ke markup live chat tiruan (regular, member, moderator, owner, Super Chat, dan
+notifikasi membership) pada kanvas 420&times;760, sehingga tampilan CSS bisa dicek tanpa
+membuka OBS. Tombol **Copy CSS** menyalin isi stylesheet untuk dirapel ke kolom Custom CSS.
+
 Di **Params builder**, overlay yang tidak membaca semua parameter baku menampilkan peringatan.
 Field yang tidak dipakai ditandai garis putus-putus dan labelnya dicoret, jadi terlihat
 parameter mana yang aman dihilangkan dari URL.

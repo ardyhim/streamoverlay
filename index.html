@@ -229,6 +229,28 @@
       height: 800px;
     }
 
+    .preview-stage.is-chat {
+      aspect-ratio: 420 / 760;
+      max-width: 21rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .preview-stage.is-chat iframe {
+      width: 420px;
+      height: 760px;
+    }
+
+    .preview-stage[data-backdrop="dark"] {
+      background-color: #0b0b0c;
+      background-image: none;
+    }
+
+    .preview-stage[data-backdrop="light"] {
+      background-color: #f2efe6;
+      background-image: none;
+    }
+
     .url-out {
       margin-top: 0.6rem;
     }
@@ -694,8 +716,10 @@
     <p class="sub builder-intro">
       Pilih mode, tema, dan scene, rakit parameter, lalu lihat hasilnya langsung di preview
       1920&times;1080. Mode <strong>Tako overlay (dummy)</strong> mengganti placeholder
-      <code>{{...}}</code> dengan data contoh pada kanvas 800&times;800. Nama parameter mengikuti
-      aturan baku di <code>AGENTS.md</code>; parameter yang tidak dipakai sebuah scene akan diabaikan.
+      <code>{{...}}</code> dengan data contoh pada kanvas 800&times;800, sedangkan mode
+      <strong>YouTube live chat (CSS)</strong> menempelkan stylesheet chat ke markup live chat
+      tiruan. Nama parameter mengikuti aturan baku di <code>AGENTS.md</code>; parameter yang
+      tidak dipakai sebuah scene akan diabaikan.
     </p>
 
     <section class="builder">
@@ -706,6 +730,7 @@
             <select id="b-mode">
               <option value="scene">Scene overlay</option>
               <option value="tako">Tako overlay (dummy)</option>
+              <option value="chat">YouTube live chat (CSS)</option>
             </select>
           </label>
           <label class="picker">
@@ -874,6 +899,29 @@
         </div>
       </div>
 
+      <div class="tako-fields" id="chat-fields" hidden>
+        <p class="tako-intro">
+          Stylesheet live chat ditempel ke markup YouTube tiruan — regular, member, moderator,
+          owner, Super Chat, dan notifikasi membership — supaya tampilannya bisa dicek tanpa OBS.
+        </p>
+        <div class="field">
+          <label for="c-backdrop">Latar preview</label>
+          <select id="c-backdrop">
+            <option value="">transparan</option>
+            <option value="dark">gelap</option>
+            <option value="light">terang</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-chatid">chatId (chat asli)</label>
+          <input id="c-chatid" type="text" value="KJ9ElIKCFxc" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <a class="btn" id="c-live" href="https://www.youtube.com/live_chat?is_popout=1&amp;v=KJ9ElIKCFxc" target="_blank" rel="noopener">Chat asli ↗</a>
+        </div>
+      </div>
+
       <div class="preset-row">
         <span class="preset-label">Preset</span>
         <button class="btn" type="button" data-preset="countdown">Countdown + sosial</button>
@@ -915,7 +963,9 @@
 
     <div class="note">
       <strong>Catatan:</strong> stylesheet tambahan (misalnya untuk YouTube live chat) dipasang di
-      tab CSS browser source, bukan dibuka sebagai halaman.
+      tab CSS browser source, bukan dibuka sebagai halaman. Kartu <strong>Live Chat</strong> membuka
+      preview CSS pada markup chat tiruan di mode <strong>YouTube live chat (CSS)</strong>; tombol
+      Copy menyalin isi stylesheet-nya.
       Tako Alert dan Song Share bisa di-preview lewat mode <strong>Tako (dummy)</strong> —
       placeholder <code>{{...}}</code> diganti data contoh otomatis, kanvas 800&times;800.
       Milestone tetap harus dicopy ke dashboard Tako karena bergantung pada event Tako.
@@ -971,7 +1021,7 @@
             { file: "ending.html", label: "Ending", desc: "Sign-off 1-bit dengan pill countdown offline opsional." }
           ],
           extras: [
-            { kind: "css", label: "Live Chat", file: "livechat.css", desc: "Stylesheet YouTube live chat untuk browser source OBS." },
+            { kind: "css", label: "Live Chat panel", file: "livechat.css", preview: false, desc: "Gaya panel chat di dalam scene jadenbahtera, bukan stylesheet halaman live chat YouTube." },
             { kind: "source", label: "Alert", file: "tako/alert.html", desc: "Alert donasi 1-bit — tier, badge, dan media." },
             { kind: "source", label: "Song Share", file: "tako/songshare.html", desc: "Now playing, progress, dan antrian lagu." }
           ]
@@ -1105,6 +1155,27 @@
         });
       }
 
+      function themeChatStyles(theme) {
+        return (theme.extras || []).filter(function (extra) {
+          return (
+            extra.kind === "css" &&
+            extra.preview !== false &&
+            /^livechat[^/]*\.css$/i.test(extra.file)
+          );
+        });
+      }
+
+      function themeHasChat(theme) {
+        return themeChatStyles(theme).length > 0;
+      }
+
+      function firstChatTheme() {
+        for (let i = 0; i < THEMES.length; i++) {
+          if (themeHasChat(THEMES[i])) return THEMES[i];
+        }
+        return THEMES[0];
+      }
+
       function firstTakoTheme() {
         for (let i = 0; i < THEMES.length; i++) {
           if (themeHasTako(THEMES[i])) return THEMES[i];
@@ -1179,9 +1250,13 @@
 
       function buildCard(theme, item) {
         const isTakoPreview = item.kind === "source" && isTakoOverlayFile(item.file);
-        const card = document.createElement(isTakoPreview ? "button" : "a");
-        card.className = "card" + (isTakoPreview ? " card--action" : "");
-        if (isTakoPreview) {
+        const isChatPreview = item.kind === "css" && themeChatStyles(theme).some(function (extra) {
+          return extra.file === item.file;
+        });
+        const isPreview = isTakoPreview || isChatPreview;
+        const card = document.createElement(isPreview ? "button" : "a");
+        card.className = "card" + (isPreview ? " card--action" : "");
+        if (isPreview) {
           card.type = "button";
         } else {
           card.href = item.href;
@@ -1215,13 +1290,13 @@
         card.appendChild(name);
         card.appendChild(file);
 
-        if (isTakoPreview) {
+        if (isPreview) {
           const action = document.createElement("span");
           action.className = "card-preview";
-          action.textContent = "Preview dummy →";
+          action.textContent = isTakoPreview ? "Preview dummy →" : "Preview chat →";
           card.appendChild(action);
           card.addEventListener("click", function () {
-            applyMode("tako", theme.id, item.file);
+            applyMode(isTakoPreview ? "tako" : "chat", theme.id, item.file);
             builderEl.scrollIntoView({ behavior: "smooth", block: "start" });
           });
         }
@@ -1332,6 +1407,10 @@
       const presetRowEl = document.querySelector(".preset-row");
       const hintEl = document.querySelector(".builder-hint");
       const takoFieldsEl = document.getElementById("tako-fields");
+      const chatFieldsEl = document.getElementById("chat-fields");
+      const backdropSelect = document.getElementById("c-backdrop");
+      const chatIdInput = document.getElementById("c-chatid");
+      const liveChatLink = document.getElementById("c-live");
       const takoInputs = {
         name: document.getElementById("t-name"),
         amount: document.getElementById("t-amount"),
@@ -1352,23 +1431,35 @@
       let takoToken = 0;
       let takoBlobUrl = null;
       let lastTakoHtml = "";
+      let chatToken = 0;
+      let chatBlobUrl = null;
+      let lastChatCss = "";
+      let lastChatHtml = "";
 
-      function applyMode(mode, themeId, takoFile) {
-        previewMode = mode === "tako" ? "tako" : "scene";
+      function applyMode(mode, themeId, file) {
+        previewMode = mode === "tako" ? "tako" : mode === "chat" ? "chat" : "scene";
         modeSelect.value = previewMode;
         copyBtn.textContent = copyLabel();
         const isTako = previewMode === "tako";
-        fieldsEl.hidden = isTako;
-        presetRowEl.hidden = isTako;
-        hintEl.hidden = isTako;
+        const isChat = previewMode === "chat";
+        fieldsEl.hidden = isTako || isChat;
+        presetRowEl.hidden = isTako || isChat;
+        hintEl.hidden = isTako || isChat;
         takoFieldsEl.hidden = !isTako;
+        chatFieldsEl.hidden = !isChat;
         stage.classList.toggle("is-tako", isTako);
+        stage.classList.toggle("is-chat", isChat);
+        if (isChat && backdropSelect.value) stage.setAttribute("data-backdrop", backdropSelect.value);
+        else stage.removeAttribute("data-backdrop");
         populateFolders();
 
         const wanted = findTheme(themeId || folderSelect.value);
         if (isTako) {
           const theme = themeHasTako(wanted) ? wanted : firstTakoTheme();
-          setScene(theme.id, takoFile || TAKO_ALERT, { immediate: true });
+          setScene(theme.id, file || TAKO_ALERT, { immediate: true });
+        } else if (isChat) {
+          const theme = themeHasChat(wanted) ? wanted : firstChatTheme();
+          setScene(theme.id, file || "", { immediate: true });
         } else {
           setScene(wanted.id, "", { immediate: true });
         }
@@ -1378,7 +1469,11 @@
 
       function populateFolders() {
         folderSelect.innerHTML = "";
-        const list = previewMode === "tako" ? THEMES.filter(themeHasTako) : THEMES;
+        const list = previewMode === "tako"
+          ? THEMES.filter(themeHasTako)
+          : previewMode === "chat"
+            ? THEMES.filter(themeHasChat)
+            : THEMES;
         list.forEach(function (theme) {
           const option = document.createElement("option");
           option.value = theme.id;
@@ -1401,6 +1496,19 @@
           });
           const match = overlays.some(function (overlay) { return overlay.file === selectedFile; });
           sceneSelect.value = match ? selectedFile : (overlays[0] ? overlays[0].file : TAKO_ALERT);
+          return;
+        }
+
+        if (previewMode === "chat") {
+          const styles = themeChatStyles(findTheme(themeId));
+          styles.forEach(function (extra) {
+            const option = document.createElement("option");
+            option.value = extra.file;
+            option.textContent = extra.label + " — " + extra.file;
+            sceneSelect.appendChild(option);
+          });
+          const chatMatch = styles.some(function (extra) { return extra.file === selectedFile; });
+          sceneSelect.value = chatMatch ? selectedFile : (styles[0] ? styles[0].file : "");
           return;
         }
 
@@ -1585,7 +1693,7 @@
       }
 
       function updateSupportWarn() {
-        if (previewMode === "tako") {
+        if (previewMode !== "scene") {
           warnEl.hidden = true;
           return;
         }
@@ -1629,7 +1737,9 @@
       }
 
       function copyLabel() {
-        return previewMode === "tako" ? "Copy template" : "Copy URL";
+        if (previewMode === "tako") return "Copy template";
+        if (previewMode === "chat") return "Copy CSS";
+        return "Copy URL";
       }
 
       // ---------- Tako alert (dummy data) ----------
@@ -1826,6 +1936,277 @@
         }
       }
 
+      // ---------- YouTube live chat (CSS preview) ----------
+      // Stylesheet tema ditempel ke markup live chat YouTube tiruan: regular, member,
+      // moderator, owner, Super Chat, dan notifikasi membership.
+
+      function chatAvatar(initials, bg, fg) {
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<rect width="64" height="64" fill="' + bg + '"/>' +
+          '<text x="32" y="43" text-anchor="middle" font-family="monospace" ' +
+          'font-size="28" font-weight="700" fill="' + fg + '">' + initials + "</text></svg>";
+        return "data:image/svg+xml," + encodeURIComponent(svg);
+      }
+
+      function chatAuthorPhoto(avatar) {
+        return '<yt-img-shadow id="author-photo"><img src="' + avatar + '" alt="" /></yt-img-shadow>';
+      }
+
+      function chatAuthorChip(opts) {
+        return (
+          "<yt-live-chat-author-chip" + (opts.member ? ' is-member=""' : "") + ">" +
+            '<span id="author-name">' + opts.name + "</span>" +
+            (opts.badges ? '<span id="chip-badges">' + opts.badges + "</span>" : "") +
+          "</yt-live-chat-author-chip>"
+        );
+      }
+
+      function chatTextMessage(opts) {
+        const attrs = [];
+        if (opts.authorType) attrs.push(' author-type="' + opts.authorType + '"');
+        if (opts.highlighted) attrs.push(" is-highlighted");
+        return (
+          "<yt-live-chat-text-message-renderer" + attrs.join("") + ">" +
+            chatAuthorPhoto(opts.avatar) +
+            '<div id="content">' +
+              chatAuthorChip({ name: opts.name, member: opts.member, badges: opts.badges }) +
+              '<span id="message">' + opts.message + "</span>" +
+              '<span id="timestamp">' + opts.time + "</span>" +
+            "</div>" +
+          "</yt-live-chat-text-message-renderer>"
+        );
+      }
+
+      function chatMembership(opts) {
+        return (
+          "<yt-live-chat-membership-item-renderer>" +
+            '<div id="card">' +
+              '<div id="header">' +
+                chatAuthorPhoto(opts.avatar) +
+                chatAuthorChip({ name: opts.name }) +
+                '<div id="header-primary-text">' + opts.primary + "</div>" +
+                '<div id="header-subtext">' + opts.subtext + "</div>" +
+              "</div>" +
+              '<div id="content"><span id="message">' + opts.message + "</span></div>" +
+            "</div>" +
+          "</yt-live-chat-membership-item-renderer>"
+        );
+      }
+
+      function chatPaidMessage(opts) {
+        return (
+          "<yt-live-chat-paid-message-renderer>" +
+            '<div id="card">' +
+              '<div id="header">' +
+                chatAuthorPhoto(opts.avatar) +
+                chatAuthorChip({ name: opts.name }) +
+                '<div id="purchase-amount-column">' +
+                  '<span id="purchase-amount">' + opts.amount + "</span>" +
+                "</div>" +
+              "</div>" +
+              '<div id="content"><span id="message">' + opts.message + "</span></div>" +
+            "</div>" +
+          "</yt-live-chat-paid-message-renderer>"
+        );
+      }
+
+      function chatPreviewHtml(css, themeId) {
+        const avatar = {
+          dita: chatAvatar("DA", "#e7d8b8", "#1b1a17"),
+          rafi: chatAvatar("RM", "#c8d8e8", "#14181f"),
+          nadia: chatAvatar("NA", "#e8c8c8", "#201414"),
+          mod: chatAvatar("MZ", "#cfd8c8", "#161a14"),
+          owner: chatAvatar("JB", "#d8c8e8", "#1a1420")
+        };
+
+        const messages = [
+          chatTextMessage({
+            avatar: avatar.dita,
+            name: "dita_aprilia",
+            message: "selamat malam semuanya, akhirnya bisa mampir lagi",
+            time: "10:21"
+          }),
+          chatTextMessage({
+            avatar: avatar.rafi,
+            name: "Rafi Maulana",
+            member: true,
+            badges: '<span class="badge">Member (3 bulan)</span>',
+            message: "scene barunya rapi banget, palet warnanya enak dilihat",
+            time: "10:21"
+          }),
+          chatMembership({
+            avatar: avatar.nadia,
+            name: "Nadia",
+            primary: "Member baru",
+            subtext: "Member (3 bulan)",
+            message: "siap nemenin tiap malam minggu"
+          }),
+          chatTextMessage({
+            avatar: avatar.mod,
+            name: "mod_zen",
+            authorType: "moderator",
+            message: "link sosial media ada di deskripsi ya, jangan lupa follow",
+            time: "10:22"
+          }),
+          chatTextMessage({
+            avatar: avatar.nadia,
+            name: "Nadia",
+            member: true,
+            highlighted: true,
+            badges: '<span class="badge">Member (3 bulan)</span>',
+            message: "momen tadi tolong di-clip dong bang, keren banget",
+            time: "10:23"
+          }),
+          chatPaidMessage({
+            avatar: avatar.rafi,
+            name: "Rafi Maulana",
+            amount: "Rp50.000",
+            message: "buat kopi dulu bang, semangat streamingnya!"
+          }),
+          chatTextMessage({
+            avatar: avatar.owner,
+            name: "JadenBahtera",
+            authorType: "owner",
+            message: "makasih semua yang sudah nemenin dari awal, kita mulai sebentar lagi",
+            time: "10:24"
+          }),
+          chatTextMessage({
+            avatar: avatar.dita,
+            name: "dita_aprilia",
+            message: "sudah standby di sofa, bawa cemilan juga",
+            time: "10:24"
+          })
+        ].join("");
+
+        return (
+          "<!DOCTYPE html>" +
+          '<html lang="id">' +
+          "<head>" +
+            '<meta charset="utf-8" />' +
+            "<title>Live chat preview — " + themeId + "</title>" +
+            "<style>" +
+              "html, body { margin: 0; padding: 0; background: transparent; }" +
+              "body { padding: 6px 0; }" +
+              "yt-live-chat-app, yt-live-chat-renderer { display: block; }" +
+              "yt-live-chat-text-message-renderer { display: flex; align-items: flex-start; " +
+                "gap: 8px; padding: 6px 8px; margin: 0 0 6px; }" +
+              "yt-live-chat-text-message-renderer #author-photo { display: block; width: 24px; " +
+                "height: 24px; flex: 0 0 24px; border-radius: 50%; overflow: hidden; }" +
+              "yt-live-chat-text-message-renderer #content { flex: 1 1 auto; min-width: 0; }" +
+              "yt-live-chat-author-chip { display: inline-block; margin-right: 6px; }" +
+              "#chip-badges { display: inline-block; margin-left: 4px; vertical-align: middle; }" +
+              "#chip-badges .badge { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; " +
+                "border-radius: 2px; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; " +
+                "text-transform: uppercase; opacity: 0.75; }" +
+              "#timestamp { display: none; }" +
+              "#message { word-wrap: break-word; }" +
+              "yt-live-chat-membership-item-renderer," +
+              "yt-live-chat-paid-message-renderer { display: block; padding: 8px; margin: 0 0 8px; }" +
+              "yt-live-chat-membership-item-renderer #header," +
+              "yt-live-chat-paid-message-renderer #header { display: flex; flex-wrap: wrap; " +
+                "align-items: center; gap: 8px; }" +
+              "yt-live-chat-membership-item-renderer #author-photo," +
+              "yt-live-chat-paid-message-renderer #author-photo { display: block; width: 24px; " +
+                "height: 24px; flex: 0 0 24px; border-radius: 50%; overflow: hidden; }" +
+              "yt-live-chat-membership-item-renderer #author-photo img," +
+              "yt-live-chat-paid-message-renderer #author-photo img { width: 100%; height: 100%; " +
+                "object-fit: cover; display: block; }" +
+              "yt-live-chat-paid-message-renderer #purchase-amount-column { margin-left: auto; }" +
+              "#header-primary-text, #header-subtext { width: 100%; }" +
+            "</style>" +
+            "<style>" + css.replace(/<\/style/gi, "<\\/style") + "</style>" +
+          "</head>" +
+          "<body>" +
+            "<yt-live-chat-app>" +
+              "<yt-live-chat-renderer>" +
+                "<yt-live-chat-header-renderer>" +
+                  '<div id="header"><div id="contents">' +
+                    '<span id="title">Live chat</span>' +
+                  "</div></div>" +
+                "</yt-live-chat-header-renderer>" +
+                '<div id="chat-messages">' +
+                  '<yt-live-chat-item-list-renderer id="item-list">' +
+                    '<div id="item-scroller">' +
+                      '<div id="items" class="yt-live-chat-item-list-renderer">' +
+                        '<div id="item-offset">' +
+                          '<div id="contents">' + messages + "</div>" +
+                        "</div>" +
+                      "</div>" +
+                    "</div>" +
+                  "</yt-live-chat-item-list-renderer>" +
+                "</div>" +
+                "<yt-live-chat-message-input-renderer>" +
+                  '<div id="input"><span>Chat sebagai penonton</span></div>' +
+                "</yt-live-chat-message-input-renderer>" +
+              "</yt-live-chat-renderer>" +
+            "</yt-live-chat-app>" +
+          "</body>" +
+          "</html>"
+        );
+      }
+
+      function renderChat(themeId, file) {
+        const token = ++chatToken;
+        if (!file) {
+          noteEl.textContent = "Tema ini belum punya stylesheet live chat untuk dipratinjau.";
+          return;
+        }
+
+        const relative = themeId + "/" + file;
+        noteEl.textContent = "Memuat " + relative + " …";
+
+        fetch(relative, { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (css) {
+            if (token !== chatToken) return;
+            lastChatCss = css;
+            const html = chatPreviewHtml(css, themeId);
+            lastChatHtml = html;
+            frame.removeAttribute("src");
+            frame.srcdoc = html;
+            lastPreviewUrl = relative;
+            chatBlobUrl = makeBlobUrl(html);
+            openLink.href = chatBlobUrl;
+
+            noteEl.textContent =
+              "Preview " + relative + " pada markup live chat tiruan — regular, member, " +
+              "moderator, owner, Super Chat, dan notifikasi membership. Latar kotak-kotak " +
+              "berarti transparan (sesuai browser source OBS). Tombol Copy menyalin isi CSS " +
+              "untuk ditempel ke kolom Custom CSS.";
+          })
+          .catch(function (err) {
+            if (token !== chatToken) return;
+            lastChatCss = "";
+            lastChatHtml = "";
+            openLink.removeAttribute("href");
+            noteEl.textContent =
+              "Gagal memuat " + relative + " (" + err.message + "). " +
+              "Jalankan index.html lewat server lokal (bukan file://) agar fetch bisa membaca file.";
+          });
+      }
+
+      function updateChat(options) {
+        const parts = activeScene.split("/");
+        const themeId = parts[0];
+        const file = parts.slice(1).join("/");
+        urlEl.textContent = file ? themeId + "/" + file : themeId;
+        warnEl.hidden = true;
+        openLink.href = chatBlobUrl || "#";
+
+        clearTimeout(previewTimer);
+        if (options && options.immediate) {
+          renderChat(themeId, file);
+        } else {
+          previewTimer = setTimeout(function () {
+            renderChat(themeId, file);
+          }, 300);
+        }
+      }
+
       function loadPreview(url) {
         const separator = url.indexOf("?") >= 0 ? "&" : "?";
         frame.removeAttribute("srcdoc");
@@ -1836,6 +2217,11 @@
       function update(options) {
         if (previewMode === "tako") {
           updateTako(options);
+          return;
+        }
+
+        if (previewMode === "chat") {
+          updateChat(options);
           return;
         }
 
@@ -1869,6 +2255,20 @@
           populateScenes(theme.id, takoFile);
           syncTakoFields(takoFile);
           activeScene = theme.id + "/" + takoFile;
+          update(options);
+          return;
+        }
+
+        if (previewMode === "chat") {
+          const styles = themeChatStyles(theme);
+          const currentFile = activeScene.split("/").slice(1).join("/");
+          const requested = file || currentFile;
+          const chatFile = styles.some(function (extra) { return extra.file === requested; })
+            ? requested
+            : (styles[0] ? styles[0].file : "");
+          folderSelect.value = theme.id;
+          populateScenes(theme.id, chatFile);
+          activeScene = chatFile ? theme.id + "/" + chatFile : theme.id;
           update(options);
           return;
         }
@@ -1916,10 +2316,30 @@
         });
       });
 
+      backdropSelect.addEventListener("change", function () {
+        if (backdropSelect.value) stage.setAttribute("data-backdrop", backdropSelect.value);
+        else stage.removeAttribute("data-backdrop");
+      });
+
+      function syncLiveChatLink() {
+        const id = (chatIdInput.value || "").trim();
+        liveChatLink.href = id
+          ? "https://www.youtube.com/live_chat?is_popout=1&v=" + encodeURIComponent(id)
+          : "https://www.youtube.com/live_chat?is_popout=1";
+      }
+
+      chatIdInput.addEventListener("input", syncLiveChatLink);
+      syncLiveChatLink();
+
       document.getElementById("btn-refresh").addEventListener("click", function () {
         if (previewMode === "tako") {
           const parts = activeScene.split("/");
           renderTako(parts[0], parts.slice(1).join("/"));
+          return;
+        }
+        if (previewMode === "chat") {
+          const parts = activeScene.split("/");
+          renderChat(parts[0], parts.slice(1).join("/"));
           return;
         }
         loadPreview(buildUrl());
@@ -1933,7 +2353,9 @@
       }
 
       copyBtn.addEventListener("click", function () {
-        const text = previewMode === "tako" ? lastTakoHtml : absoluteUrl(buildUrl());
+        const text = previewMode === "tako"
+          ? lastTakoHtml
+          : previewMode === "chat" ? lastChatCss : absoluteUrl(buildUrl());
 
         if (!text) {
           flashCopy("Belum siap");
@@ -2045,7 +2467,7 @@
 
       function fitPreview() {
         const width = stage.clientWidth || 960;
-        const baseWidth = previewMode === "tako" ? 800 : 1920;
+        const baseWidth = previewMode === "tako" ? 800 : previewMode === "chat" ? 420 : 1920;
         frame.style.transform = "scale(" + (width / baseWidth) + ")";
       }
 

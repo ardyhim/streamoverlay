@@ -126,6 +126,7 @@ yt-live-chat-membership-item-renderer #header {
 }
 
 yt-live-chat-membership-item-renderer #author-name,
+yt-live-chat-membership-item-renderer #header-primary-text,
 yt-live-chat-membership-item-renderer #header-subtext,
 yt-live-chat-membership-item-renderer #message {
   color: #dfdedc !important;
