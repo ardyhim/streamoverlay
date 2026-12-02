@@ -1044,7 +1044,7 @@
     const params = new URLSearchParams(window.location.search);
 
     const rawMinus = params.get('minus') ?? params.get('min') ?? params.get('minutes');
-    let durationMinutes = 5;
+    let durationMinutes = 0;
     if (rawMinus !== null) {
       const parsed = parseFloat(rawMinus);
       if (Number.isFinite(parsed) && parsed >= 0) {
@@ -1054,6 +1054,11 @@
 
     const totalMs = Math.round(durationMinutes * 60 * 1000);
     const targetTime = Date.now() + totalMs;
+
+    const countdownBoxEl = document.querySelector('.countdown-box');
+    if (totalMs <= 0) {
+      countdownBoxEl.style.display = 'none';
+    }
 
     const countdownEl = document.getElementById('countdownDisplay');
     const cdSubEl = document.getElementById('cdSub');

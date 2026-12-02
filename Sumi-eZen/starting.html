@@ -1122,7 +1122,7 @@
         ? parseFloat(params.get("minus"))
         : params.has("min")
           ? parseFloat(params.get("min"))
-          : 5;
+          : 0;
       const readoutEl = document.getElementById("countdown-readout");
       const brushProgressPath = document.getElementById("white-brush-progress");
       const brushLen = brushProgressPath.getTotalLength();

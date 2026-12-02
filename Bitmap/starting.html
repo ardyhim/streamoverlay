@@ -845,7 +845,7 @@
         chatMode: pick(["chatBg", "chatmode"], "dark"),
         slotOnly: isSlot,
         cutout: flag(["cutout"], isSlot),
-        minutes: Math.max(0, number(["minus", "minutes", "min"], 5)),
+        minutes: Math.max(0, number(["minus", "minutes", "min"], 0)),
         secondsOverride: secondsParam === null ? null : Math.max(0, parseInt(secondsParam, 10) || 0),
         badge: pick(["badge"], "144"),
         title: pick(["title"], "starting"),
@@ -990,6 +990,12 @@
       var timerLabelEl = document.getElementById("timer-label");
       var badgeEl = document.getElementById("badge-el");
       var ditherBarEl = document.getElementById("dither-bar");
+      var timerBlockEl = document.querySelector(".timer-block");
+      var hasCountdown = totalSeconds > 0;
+
+      if (!hasCountdown) {
+        timerBlockEl.style.display = "none";
+      }
 
       var cells = [];
       for (var c = 0; c < 12; c++) {
@@ -1010,7 +1016,7 @@
         countdownEl.textContent = formatted;
         if (CONFIG.badge.toLowerCase() === "timer") {
           badgeEl.style.fontSize = "1.65rem";
-          badgeEl.textContent = formatted;
+          badgeEl.textContent = hasCountdown ? formatted : "STANDBY";
         } else {
           badgeEl.textContent = CONFIG.badge;
         }

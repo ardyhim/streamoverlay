@@ -1004,7 +1004,7 @@
     let outroCountdownMinutes = null;
     if (rawMinus !== null) {
       const parsed = parseFloat(rawMinus);
-      if (Number.isFinite(parsed) && parsed >= 0) {
+      if (Number.isFinite(parsed) && parsed > 0) {
         outroCountdownMinutes = parsed;
       }
     }

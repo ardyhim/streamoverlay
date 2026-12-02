@@ -856,11 +856,12 @@
 
       /* 4. Countdown Timer (minus) */
       const rawMinus = cleanParam("minus");
-      const parsedMinus = rawMinus ? parseFloat(rawMinus) : 5;
-      const totalMinutes = Number.isFinite(parsedMinus) && parsedMinus >= 0 ? parsedMinus : 5;
+      const parsedMinus = rawMinus ? parseFloat(rawMinus) : 0;
+      const totalMinutes = Number.isFinite(parsedMinus) && parsedMinus >= 0 ? parsedMinus : 0;
       const totalMs = Math.round(totalMinutes * 60 * 1000);
       const startTime = Date.now();
 
+      const countdownBlockEl = document.querySelector(".hero-countdown-block");
       const countdownValueEl = document.getElementById("countdown-value");
       const countdownFillEl = document.getElementById("countdown-fill");
       const countdownLabelEl = document.getElementById("countdown-label");
@@ -889,7 +890,11 @@
         }
         requestAnimationFrame(tickCountdown);
       }
-      tickCountdown();
+      if (totalMinutes <= 0) {
+        countdownBlockEl.style.display = "none";
+      } else {
+        tickCountdown();
+      }
 
       /* 5. Full-Bleed Halftone Canvas & Media Handler */
       const mediaCanvas = document.getElementById("media-canvas");

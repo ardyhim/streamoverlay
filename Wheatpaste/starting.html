@@ -1150,13 +1150,14 @@
 
       // 6. Countdown Timer
       const parsedMin = parseFloat(params.get("minus"));
-      const totalMinutes = Number.isFinite(parsedMin) && parsedMin >= 0 ? parsedMin : 5;
+      const totalMinutes = Number.isFinite(parsedMin) && parsedMin >= 0 ? parsedMin : 0;
       const totalMs = Math.round(totalMinutes * 60 * 1000);
       const startTs = performance.now();
 
       const digitsEl = document.getElementById("countdown-digits");
       const progressEl = document.getElementById("countdown-progress");
       const stateEl = document.getElementById("countdown-state");
+      const countdownWrapEl = document.querySelector(".countdown-wrap");
 
       function fmtTime(ms) {
         const s = Math.max(0, Math.ceil(ms / 1000));
@@ -1179,7 +1180,11 @@
         stateEl.textContent = rem <= 30000 ? "FINAL CALL" : "GRID LOCK";
         requestAnimationFrame(tick);
       }
-      tick();
+      if (totalMinutes <= 0) {
+        countdownWrapEl.style.display = "none";
+      } else {
+        tick();
+      }
 
       // === UTILITIES TEKSTUR PROSEDURAL ===
       function seededRand(seed) {

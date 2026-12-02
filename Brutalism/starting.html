@@ -1332,7 +1332,7 @@
       /* ------------------------------------------------------------------
          3. Countdown
             ?start=HH:MM   -> local start time (rolls to tomorrow if passed)
-            ?minus=5       -> countdown from now in minutes (default 5)
+            ?minus=5       -> countdown from now in minutes (0/absent hides countdown)
             ?seconds=N     -> countdown in seconds (override)
             Alias lama: ?minutes / ?min / ?sec
          ------------------------------------------------------------------ */
@@ -1363,7 +1363,7 @@
         }
         totalMs = target.getTime() - now0.getTime();
       } else {
-        const minutes = Number.isFinite(minutesParam) && minutesParam > 0 ? minutesParam : 5;
+        const minutes = Number.isFinite(minutesParam) && minutesParam > 0 ? minutesParam : 0;
         const seconds = Number.isFinite(secondsParam) && secondsParam >= 0 ? secondsParam : null;
         totalMs = seconds !== null ? seconds * 1000 : minutes * 60 * 1000;
         target = new Date(now0.getTime() + totalMs);
@@ -1408,8 +1408,12 @@
         }
       }
 
-      renderCountdown();
-      setInterval(renderCountdown, 500);
+      if (totalMs <= 0) {
+        document.querySelector(".countdown").style.display = "none";
+      } else {
+        renderCountdown();
+        setInterval(renderCountdown, 500);
+      }
 
       /* ------------------------------------------------------------------
          4. Rotating status line

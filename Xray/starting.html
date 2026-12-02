@@ -940,8 +940,8 @@
 
       // 6. Countdown & Progress Bar (?minus=...)
       const minusRaw = getParam("minus");
-      const parsedMinutes = minusRaw ? parseFloat(minusRaw) : 5;
-      const safeMinutes = Number.isFinite(parsedMinutes) ? Math.max(0, parsedMinutes) : 5;
+      const parsedMinutes = minusRaw ? parseFloat(minusRaw) : 0;
+      const safeMinutes = Number.isFinite(parsedMinutes) ? Math.max(0, parsedMinutes) : 0;
       const totalMs = safeMinutes * 60 * 1000;
       const startTime = performance.now();
 
@@ -949,6 +949,7 @@
       const statusEl = document.getElementById("countdown-status");
       const scanFillEl = document.getElementById("scan-fill");
       const kickerTextEl = document.getElementById("kicker-text");
+      const timerBlockEl = document.getElementById("timer-block");
       let lastText = "";
 
       function updateCountdown() {
@@ -974,8 +975,12 @@
           }
         }
       }
-      updateCountdown();
-      setInterval(updateCountdown, 100);
+      if (safeMinutes <= 0) {
+        timerBlockEl.style.display = "none";
+      } else {
+        updateCountdown();
+        setInterval(updateCountdown, 100);
+      }
 
       // 7. HTML5 Canvas: Radiograph Lightbox Aura & Acoustic Waves
       const canvas = document.getElementById("xray-canvas");

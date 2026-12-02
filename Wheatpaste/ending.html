@@ -1179,7 +1179,7 @@
       // 6. Opsional Outro Countdown (minus opsional untuk scene outro sesuai AGENTS.md)
       const rawMinus = params.get("minus");
       const parsedMin = rawMinus !== null && rawMinus.trim() !== "" ? parseFloat(rawMinus) : NaN;
-      const hasCountdown = Number.isFinite(parsedMin) && parsedMin >= 0;
+      const hasCountdown = Number.isFinite(parsedMin) && parsedMin > 0;
 
       const signoffLabel = document.getElementById("signoff-label");
       const signoffState = document.getElementById("signoff-state");

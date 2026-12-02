@@ -927,7 +927,7 @@
       const rawMinus = params.get("minus");
       const minutes = rawMinus !== null && !isNaN(parseFloat(rawMinus))
         ? Math.max(0, parseFloat(rawMinus))
-        : 5;
+        : 0;
 
       // Responsive root scale using pure rem without vh/vw
       function updateScale() {
@@ -1134,8 +1134,12 @@
           timerDisplay.textContent = "00:00";
         }
       }
-      updateCountdown();
-      setInterval(updateCountdown, 250);
+      if (totalSeconds > 0) {
+        updateCountdown();
+        setInterval(updateCountdown, 250);
+      } else {
+        document.querySelector(".timer-module").style.display = "none";
+      }
 
       // 1-Bit Pixel VU Signal Visualizer
       const vuCanvas = document.getElementById("vu-canvas");

@@ -718,7 +718,7 @@
       /* 3. Optional Countdown (minus opsional untuk outro) */
       const rawMinus = cleanParam("minus");
       const parsedMinus = rawMinus ? parseFloat(rawMinus) : NaN;
-      const hasMinus = rawMinus !== "" && Number.isFinite(parsedMinus) && parsedMinus >= 0;
+      const hasMinus = rawMinus !== "" && Number.isFinite(parsedMinus) && parsedMinus > 0;
 
       const countdownBlockEl = document.getElementById("countdown-block");
       const countdownValueEl = document.getElementById("countdown-value");

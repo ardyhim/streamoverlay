@@ -773,7 +773,7 @@
 
       var secondsParam = pick(['seconds', 'sec'], null);
       var minutesParam = pick(['minus', 'minutes', 'min'], null);
-      var totalSeconds = 300;
+      var totalSeconds = 0;
       if (secondsParam !== null) {
         totalSeconds = Math.max(0, parseInt(secondsParam, 10) || 0);
       } else if (minutesParam !== null) {

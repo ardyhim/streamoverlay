@@ -117,7 +117,7 @@ dikirim.
 | `chatCrop` | `1` | kosong | Memotong header/komposer pada iframe chat YouTube. |
 | `media` | URL gambar/video/embed | aset bawaan | Media kustom untuk scene yang mendukung potret/konten dinamis: gambar, video, atau embed YouTube. |
 | `mediaAudio` | `1` | kosong | Mengaktifkan audio pada `media` bertipe video atau embed YouTube (default *muted*). |
-| `minus` | angka (menit) | `5` untuk countdown utama; opsional untuk scene outtro | Durasi hitung mundur. |
+| `minus` | angka (menit) | `0` | Durasi hitung mundur; nilai `0`/kosong menyembunyikan countdown. |
 
 
 ### 4.2 Aturan Nilai dan Perilaku
@@ -144,7 +144,9 @@ dikirim.
   header dan input chat tidak terlihat.
 
 - **`minus`**: satuan menit, boleh desimal (`2.5`), diparse dengan `parseFloat`.
-  Countdown dimulai ulang saat halaman di-refresh/dimuat.
+  Nilai `0` atau parameter kosong/tidak dikirim berarti countdown **tidak
+  ditampilkan**; scene tetap tampil normal tanpa blok hitung mundur. Countdown
+  dimulai ulang saat halaman di-refresh/dimuat.
 
 - **`media`**: satu parameter untuk konten visual dinamis, bukan hanya gambar.
   Scene mendeteksi jenis media dari nilai/URL-nya:

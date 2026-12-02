@@ -25,7 +25,7 @@ parameter mana yang aman dihilangkan dari URL.
 Beberapa overlay bisa dikustomisasi lewat query string di URL browser source, misalnya:
 
 ```
-starting.html?name=Jaden&minutes=10&transparent=1
+starting.html?name=Jaden&minus=10&transparent=1
 ```
 
 Nama panjang adalah yang disarankan. Alias pendek tetap didukung agar URL lama tidak rusak.
@@ -43,8 +43,8 @@ Tidak semua overlay memakai semua parameter — parameter yang tidak relevan aka
 | `message` | `msg` | Pesan tambahan di scene |
 | `chat` | | Video ID YouTube untuk iframe live chat, `0` untuk mematikan |
 | `domain` | | Embed domain iframe chat (default: hostname) |
-| `minutes` | `min` | Durasi hitung mundur dalam menit |
-| `seconds` | `sec` | Durasi hitung mundur dalam detik (menang atas `minutes`) |
+| `minus` | `minutes`, `min` | Durasi hitung mundur dalam menit (boleh desimal); kosong/`0` menyembunyikan countdown |
+| `seconds` | `sec` | Durasi hitung mundur dalam detik (menang atas `minus`) |
 | `transparent` | | `1` untuk latar transparan, tanpa panel/backdrop |
 | `demo` | | `1` untuk mengisi data contoh (Tako alert, scene tertentu) |
 
