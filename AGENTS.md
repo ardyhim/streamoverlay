@@ -2,7 +2,8 @@
 
 
 Aturan teknis wajib untuk pembuatan/modifikasi overlay di repositori ini. Bebas 
-menggunakan tema dan gaya visual apa pun selama memenuhi ketentuan di bawah.
+menggunakan tema dan gaya visual apa pun selama memenuhi ketentuan teknis serta 
+prinsip desain di bawah, dan **menghindari estetika *AI slop* generik**.
 
 
 ---
@@ -217,3 +218,70 @@ Jangan membuat atribut baru untuk fungsi yang sudah diwakili atribut di atas.
   dipertahankan untuk kompatibilitas; kode dan dokumentasi baru wajib memakai nama
   baku (`chat`, `minus`, `chatId`, `media`, `mediaAudio`, dan seterusnya) — jangan
   membuat nama baru seperti `audio`, `sound`, `unmute`, atau `mediaSound`.
+
+
+---
+
+
+## 5. Prinsip Desain Visual (Anti-AI-Slop)
+
+
+Semua overlay wajib dirancang dengan arah seni yang disengaja, bukan mengikuti 
+pola *template* otomatis atau estetika *AI slop*.
+
+
+### 5.1 Anti-Boxy (Hindari *Card-in-Card* & *Bento Grid* Seragam)
+
+- **Jangan membungkus setiap blok informasi dalam kotak**: Hindari kebiasaan 
+  menempatkan judul, status, medsos, countdown, dan widget ke dalam kartu-kartu 
+  seragam dengan `border-radius` besar (`12px`–`24px`), `padding` tebal, border 
+  tipis transparan, dan `box-shadow` mengambang.
+- **Gunakan kanvas terbuka**: Manfaatkan ruang negatif (*negative space*), garis 
+  pemisah tipis (*hairline rules*), penumpukan layer (*overlapping*), komposisi 
+  asimetris, atau grid editorial agar elemen berdiri langsung di scene tanpa 
+  pembungkus yang tidak perlu.
+- Jika elemen memang membutuhkan wadah (misalnya area chat atau alert), jadikan 
+  wadah tersebut bagian organik dari struktur visual scene—bukan sekadar 
+  tumpukan *rounded card* identik.
+
+
+### 5.2 Anti-Gradient Generik, Neon Slop & *Glassmorphism* Malas
+
+- **Dilarang memakai palet gradien klise**: Hindari *mesh gradient* ungu–biru–pink, 
+  gradien pelangi pada border, teks bergradien (`background-clip: text`), serta 
+  efek *neon glow* (`box-shadow` / `text-shadow` berpendar berlebihan) sebagai 
+  kompensasi kurangnya konsep desain.
+- **Hindari *dark glassmorphism* serba guna**: Jangan mengandalkan kotak semi-transparan 
+  gelap dengan `backdrop-filter: blur(...)` di semua tema. Selain terasa generik, 
+  efek blur berat mengurangi keterbacaan di atas video/gameplay dan membebani 
+  *compositor* OBS.
+- **Pilih warna yang berkarakter**: Utamakan warna solid yang tegas, skema kontras 
+  tinggi (*ink & paper*), palet duotone/monokrom, *halftone/dithering*, atau 1–2 
+  warna aksen terukur. Jika gradien tetap dipakai untuk kebutuhan artistik tertentu, 
+  pastikan penggunaannya halus, terbatas, dan selaras dengan tema.
+
+
+### 5.3 Anti-Template AI Slop
+
+- **Hindari tata letak klise SaaS/dashboard**: Dilarang mendaur ulang struktur 
+  standar seperti *pill badge* berkedip (`● LIVE`) di tengah atas, judul raksasa 
+  di tengah, tiga tombol *pill* medsos identik di bawah, serta dekorasi acak 
+  (*floating orbs*, *sparkles*, blob, atau *equalizer bar* palsu tanpa fungsi).
+- **Tetapkan *art direction* yang jelas dan spesifik**: Sebelum menulis CSS, 
+  tentukan referensi gaya yang nyata dan konsisten—misalnya cetak editorial/majalah, 
+  siaran *broadcast TV/teletext*, antarmuka OS retro, *zine/collage*, grid 
+  Swiss/Bauhaus, seni 1-bit/pixel, atau HUD instrumen teknis—bukan tampilan widget 
+  web generik.
+- **Setiap elemen harus punya alasan**: Jangan menambahkan ikon dalam lingkaran, 
+  label status hiasan, atau ornamen SVG hanya untuk mengisi ruang kosong.
+
+
+### 5.4 Tipografi, Skala & Ritme Visual
+
+- **Bangun hierarki lewat tipografi, bukan kotak**: Gunakan kontras ukuran, 
+  ketebalan (*weight*), *letter-spacing*, huruf kapital/kecil, dan posisi elemen 
+  untuk memisahkan informasi utama dan sekunder.
+- **Hindari jarak dan radius serba seragam**: Variasikan ritme ruang agar komposisi 
+  terasa dirancang dengan kesadaran visual, bukan hasil *utility spacing* yang 
+  monoton—tetap patuhi batasan teknis Bagian 1 (anti-kedip tanpa webfont eksternal 
+  pada overlay yang me-*reload* per detik) dan Bagian 2 (tanpa `vh`/`vw` untuk Tako).
