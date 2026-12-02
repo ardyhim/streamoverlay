@@ -1650,6 +1650,20 @@
         }
         const source = scripts.join("\n");
 
+        // Beberapa overlay membaca parameter lewat daftar key dinamis, mis.
+        // socialDefs = [{ key: "ig" }, ...]; params.get(s.key)
+        // Deteksi literal key tersebut sebagai parameter yang benar-benar dibaca.
+        const dynamicKeyRead = /([A-Za-z_$][A-Za-z0-9_$]*)\s*\(\s*[A-Za-z_$][A-Za-z0-9_$]*\s*\.\s*key\s*\)/g;
+        let hasDynamicKeyRead = false;
+        let dynamicMatch = dynamicKeyRead.exec(source);
+        while (dynamicMatch) {
+          if (PARAM_READERS.test(dynamicMatch[1])) {
+            hasDynamicKeyRead = true;
+            break;
+          }
+          dynamicMatch = dynamicKeyRead.exec(source);
+        }
+
         return PARAMS.filter(function (key) {
           return PARAM_ALIASES[key].some(function (name) {
             const re = new RegExp(
@@ -1660,6 +1674,12 @@
             while (match) {
               if (PARAM_READERS.test(match[1])) return true;
               match = re.exec(source);
+            }
+            if (hasDynamicKeyRead) {
+              const keyListRe = new RegExp(
+                "(?:key|param)\\s*:\\s*[\"']" + name + "[\"']"
+              );
+              if (keyListRe.test(source)) return true;
             }
             return false;
           });
