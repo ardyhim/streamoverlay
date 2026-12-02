@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    
+    :root {
+      --paper: #0b0b0dd5;
+      --paper-tint: #18181c;
+      --ink: #f2f0e8;
+      --ink-soft: rgba(242, 240, 232, 0.68);
+      --ink-line: rgba(242, 240, 232, 0.24);
+      --dot: rgba(242, 240, 232, 0.08);
+      --font-mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+      --font-gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      --font-condensed: "Barlow Condensed", "Zen Kaku Gothic New", sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: var(--font-gothic);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 0.4rem 0.5rem 0.55rem 0.4rem;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .alert-cutin {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      background: var(--paper);
+      color: var(--ink);
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+      border-left: 0.45rem solid var(--ink);
+      padding: 0.85rem 1.1rem 0.85rem 1rem;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.85rem), calc(100% - 0.85rem) 100%, 0 100%);
+      overflow: hidden;
+      animation: cutInEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Manga Halftone Corner + Subtle Focus Accent */
+    .alert-cutin::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 6px 6px;
+      mask-image: linear-gradient(125deg, rgba(0, 0, 0, 0.7) 0%, transparent 55%);
+      -webkit-mask-image: linear-gradient(125deg, rgba(0, 0, 0, 0.7) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Diagonal Cut Corner Mark */
+    .alert-cutin::after {
+      content: "";
+      position: absolute;
+      right: -0.45rem;
+      bottom: -0.45rem;
+      width: 1.4rem;
+      height: 1.4rem;
+      background: var(--ink);
+      transform: rotate(45deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cutin-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    /* Top Editorial Kicker Line */
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.65rem;
+      border-bottom: 1px solid var(--ink-line);
+    }
+
+    .kicker-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .kicker-jp {
+      font-family: var(--font-mincho);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--ink);
+    }
+
+    .media-duration {
+      display: none;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-soft);
+      flex-shrink: 0;
+    }
+
+    /* Main Gifter & Amount Row */
+    .hero-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .avatar-box {
+      position: relative;
+      width: 3.1rem;
+      height: 3.1rem;
+      flex-shrink: 0;
+      border: 2px solid var(--ink);
+      background: var(--paper-tint);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-img {
+      width: 3.1rem;
+      height: 3.1rem;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(1) contrast(1.18);
+      display: none;
+    }
+
+    .avatar-fallback {
+      width: 1.5rem;
+      height: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .avatar-fallback svg {
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+    }
+
+    .gifter-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .gifter-name {
+      font-family: var(--font-mincho);
+      font-weight: 800;
+      font-size: 1.2rem;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      width: 0.9rem;
+      height: 0.9rem;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    .verified-mark.is-visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verified-mark svg {
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+    }
+
+    .badges-row {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.25rem;
+    }
+
+    .badges-row.is-active {
+      display: flex;
+    }
+
+    .badge-icon {
+      width: 1rem;
+      height: 1rem;
+      object-fit: contain;
+      filter: grayscale(1) contrast(1.2);
+      display: block;
+    }
+
+    .badge-tag {
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--ink-line);
+      padding-bottom: 0.02rem;
+    }
+
+    /* Stark Inverted Ink Amount Stamp */
+    .amount-stamp {
+      flex-shrink: 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.35rem 0.75rem 0.38rem 0.85rem;
+      clip-path: polygon(0.45rem 0, 100% 0, 100% 100%, 0 100%);
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: 1.3rem;
+      line-height: 1;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Message Block */
+    .message-block {
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--ink-line);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+
+    .msg-quote-mark {
+      font-family: var(--font-mincho);
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1.3;
+      color: var(--ink-soft);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .message-text {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-gothic);
+      font-weight: 500;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    /* Footer Timestamp */
+    .stamp-row {
+      margin-top: 0.45rem;
+      display: flex;
+      justify-content: flex-end;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    @keyframes cutInEnter {
+      0% {
+        opacity: 0;
+        transform: translateX(-1.4rem);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="alert-cutin">
+    <div class="cutin-inner">
+      <div class="kicker-row">
+        <div class="kicker-left">
+          <span class="kicker-jp">応援カットイン</span>
+          <span>// SUPPORTER</span>
+        </div>
+        <span class="media-duration" id="media-duration"></span>
+      </div>
+
+      <div class="hero-row">
+        <div class="avatar-box">
+          <img class="avatar-img" id="avatar-img" alt="" />
+          <span class="avatar-fallback" id="avatar-fallback" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z"/></svg>
+          </span>
+        </div>
+
+        <div class="gifter-col">
+          <div class="name-line">
+            <span class="gifter-name" id="gifter-name">{{gifterName}}</span>
+            <span class="verified-mark" id="verified-mark" title="Verified">
+              <svg viewBox="0 0 24 24"><path d="M12 2l2.4 2.2 3.2-.4.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.4L12 2zm-1.2 12.6l5-5-1.3-1.3-3.7 3.7-1.6-1.6-1.3 1.3 2.9 2.9z"/></svg>
+            </span>
+          </div>
+          <div class="badges-row" id="badges-row"></div>
+        </div>
+
+        <div class="amount-stamp" id="amount-stamp">{{formattedAmount}}</div>
+      </div>
+
+      <div class="message-block" id="message-block">
+        <span class="msg-quote-mark" aria-hidden="true">「</span>
+        <div class="message-text" id="message-text">{{message}}</div>
+        <span class="msg-quote-mark" aria-hidden="true">」</span>
+      </div>
+
+      <div class="stamp-row" id="stamp-row">{{timestamp}}</div>
+    </div>
+  </div>
+
+  <script>
+    const picture = "{{gifterPicture}}".trim();
+    const badgesRaw = "{{gifterBadges}}".trim();
+    const isVerified = "{{isGifterVerified}}" === "true";
+    const mediaDuration = "{{mediaDuration}}".trim();
+    const showTimestamp = "{{showTimestamp}}" === "true";
+
+    const BADGE_ICON_URLS = {
+      "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+      "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+      "Rich Rich Club": "https://tako.id/images/badges/king.png",
+      "Charity": "https://tako.id/images/badges/charity.png",
+      "VTuber": "https://tako.id/images/badges/vtuber.png",
+      "Tako Team": "https://tako.id/images/badges/admin.png"
+    };
+
+    const avatarImg = document.getElementById("avatar-img");
+    const avatarFallback = document.getElementById("avatar-fallback");
+    const verifiedMark = document.getElementById("verified-mark");
+    const badgesRow = document.getElementById("badges-row");
+    const messageBlock = document.getElementById("message-block");
+    const messageText = document.getElementById("message-text");
+    const mediaDurationEl = document.getElementById("media-duration");
+    const stampRow = document.getElementById("stamp-row");
+
+    if (picture && picture.indexOf("{{") === -1) {
+      avatarImg.src = picture;
+      avatarImg.style.display = "block";
+      avatarFallback.style.display = "none";
+      avatarImg.onerror = function () {
+        avatarImg.style.display = "none";
+        avatarFallback.style.display = "flex";
+      };
+    }
+
+    if (isVerified) {
+      verifiedMark.classList.add("is-visible");
+    }
+
+    if (badgesRaw && badgesRaw.indexOf("{{") === -1) {
+      const items = badgesRaw.split(",").map(function (b) { return b.trim(); }).filter(Boolean);
+      if (items.length > 0) {
+        badgesRow.classList.add("is-active");
+      }
+      items.forEach(function (badgeToken) {
+        const isUrl =
+          badgeToken.indexOf("https://") === 0 ||
+          badgeToken.indexOf("http://") === 0 ||
+          badgeToken.indexOf("/") === 0;
+        const iconUrl = isUrl ? badgeToken : BADGE_ICON_URLS[badgeToken];
+
+        if (iconUrl) {
+          const icon = document.createElement("img");
+          icon.className = "badge-icon";
+          icon.src = iconUrl;
+          icon.alt = isUrl ? "Badge" : badgeToken;
+          icon.title = isUrl ? "" : badgeToken;
+          icon.onerror = function () {
+            icon.style.display = "none";
+          };
+          badgesRow.appendChild(icon);
+        } else {
+          const tag = document.createElement("span");
+          tag.className = "badge-tag";
+          tag.textContent = badgeToken;
+          badgesRow.appendChild(tag);
+        }
+      });
+    }
+
+    const msgContent = messageText.textContent.trim();
+    if (!msgContent || msgContent.indexOf("{{") !== -1) {
+      messageBlock.style.display = "none";
+    }
+
+    if (mediaDuration && mediaDuration.indexOf("{{") === -1 && Number(mediaDuration) > 0) {
+      mediaDurationEl.textContent = mediaDuration + "S";
+      mediaDurationEl.style.display = "inline-block";
+    }
+
+    const stampText = stampRow.textContent.trim();
+    if (!showTimestamp || !stampText || stampText.indexOf("{{") !== -1) {
+      stampRow.style.display = "none";
+    }
+  </script>
+</body>
+</html>

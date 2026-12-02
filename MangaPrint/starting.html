@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime B&amp;W — Opening Scene</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-base: #f3f1ea;
+      --fg: #111114;
+      --fg-soft: rgba(17, 17, 20, 0.65);
+      --fg-faint: rgba(17, 17, 20, 0.24);
+      --scrim-side: linear-gradient(
+        98deg,
+        rgba(243, 241, 234, 0.94) 0%,
+        rgba(243, 241, 234, 0.78) 38%,
+        rgba(243, 241, 234, 0.25) 68%,
+        rgba(243, 241, 234, 0.05) 100%
+      );
+      --scrim-edge: linear-gradient(
+        180deg,
+        rgba(243, 241, 234, 0.55) 0%,
+        transparent 22%,
+        transparent 76%,
+        rgba(243, 241, 234, 0.68) 100%
+      );
+      --photo-filter: grayscale(1) contrast(1.48) brightness(1.16);
+      --photo-opacity: 0.72;
+      --halftone-dot: rgba(17, 17, 20, 0.09);
+      --rain-rgb: 17, 17, 20;
+      --rain-alpha-boost: 0.75;
+      --letterbox: #111114;
+      --font-mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+      --font-gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      --font-condensed: "Barlow Condensed", "Zen Kaku Gothic New", sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-base: #09090b;
+      --fg: #f2f0e8;
+      --fg-soft: rgba(242, 240, 232, 0.66);
+      --fg-faint: rgba(242, 240, 232, 0.25);
+      --scrim-side: linear-gradient(
+        98deg,
+        rgba(9, 9, 11, 0.94) 0%,
+        rgba(9, 9, 11, 0.76) 40%,
+        rgba(9, 9, 11, 0.28) 70%,
+        rgba(9, 9, 11, 0.08) 100%
+      );
+      --scrim-edge: linear-gradient(
+        180deg,
+        rgba(9, 9, 11, 0.65) 0%,
+        transparent 24%,
+        transparent 74%,
+        rgba(9, 9, 11, 0.78) 100%
+      );
+      --photo-filter: grayscale(1) contrast(1.38) brightness(0.76);
+      --photo-opacity: 0.88;
+      --halftone-dot: rgba(242, 240, 232, 0.06);
+      --rain-rgb: 242, 240, 232;
+      --rain-alpha-boost: 1;
+      --letterbox: #050506;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: var(--font-gothic);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      background: var(--bg-base);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    html[data-bg="transparent"] .scene {
+      background: transparent;
+    }
+
+    /* Unified Full-Bleed Scenic Canvas */
+    .backdrop-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    html[data-bg="transparent"] .backdrop-wrap {
+      display: none;
+    }
+
+    .scenic-media {
+      position: absolute;
+      inset: -3%;
+      width: 106%;
+      height: 106%;
+      object-fit: cover;
+      object-position: center;
+      filter: var(--photo-filter);
+      opacity: var(--photo-opacity);
+      animation: cameraPush 36s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .scenic-iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 120%;
+      height: 120%;
+      transform: translate(-50%, -50%);
+      border: 0;
+      filter: var(--photo-filter);
+      opacity: var(--photo-opacity);
+      pointer-events: none;
+    }
+
+    .scenic-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      opacity: var(--photo-opacity);
+    }
+
+    .scenic-fallback.is-visible {
+      display: block;
+    }
+
+    /* Subtle Manga Screentone + Natural Mist Scrim */
+    .manga-tone {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image: radial-gradient(var(--halftone-dot) 1px, transparent 1px);
+      background-size: 6px 6px;
+    }
+
+    .mist-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: var(--scrim-side), var(--scrim-edge);
+    }
+
+    html[data-bg="transparent"] .manga-tone,
+    html[data-bg="transparent"] .mist-scrim {
+      display: none;
+    }
+
+    /* Rain & Splash Canvas */
+    #rain-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* 16mm Grain */
+    .film-grain {
+      position: absolute;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainMove 0.4s steps(4) infinite;
+    }
+
+    html[data-bg="transparent"] .film-grain {
+      display: none;
+    }
+
+    /* Editorial Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      padding: clamp(28px, 4.5vw, 68px) clamp(28px, 5vw, 76px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: clamp(0.84rem, 1.15vw, 1.05rem);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--fg);
+      animation: gentlePulse 2.4s ease-in-out infinite;
+    }
+
+    .clock-inline {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Title Composition (Anime Key-Visual Typography) */
+    .center-piece {
+      display: flex;
+      align-items: stretch;
+      gap: clamp(18px, 2.5vw, 34px);
+      max-width: min(68vw, 840px);
+    }
+
+    .jp-vertical {
+      writing-mode: vertical-rl;
+      font-family: var(--font-mincho);
+      font-weight: 700;
+      font-size: clamp(0.9rem, 1.3vw, 1.18rem);
+      letter-spacing: 0.42em;
+      color: var(--fg-soft);
+      border-right: 1px solid var(--fg-faint);
+      padding-right: clamp(12px, 1.6vw, 22px);
+      display: flex;
+      align-items: center;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .scene-kicker {
+      font-family: var(--font-gothic);
+      font-weight: 700;
+      font-size: clamp(0.75rem, 1vw, 0.92rem);
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--fg-soft);
+      margin-bottom: 10px;
+    }
+
+    .title-main {
+      margin: 0;
+      font-family: var(--font-mincho);
+      font-weight: 800;
+      font-size: clamp(3.4rem, 7.6vw, 7.2rem);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      text-transform: uppercase;
+      transform: scaleX(0.84);
+      transform-origin: left center;
+      word-break: break-word;
+    }
+
+    .title-main .title-sub {
+      display: block;
+      margin-top: 4px;
+      color: transparent;
+      -webkit-text-stroke: 1.8px var(--fg);
+      letter-spacing: 0.02em;
+    }
+
+    .divider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: clamp(18px, 2.6vh, 28px) 0;
+    }
+
+    .hairline-divider {
+      width: clamp(70px, 11vw, 150px);
+      height: 1px;
+      background: var(--fg-faint);
+    }
+
+    .jp-ruby {
+      font-family: var(--font-gothic);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      color: var(--fg-soft);
+    }
+
+    .streamer-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .streamer-tag {
+      font-family: var(--font-condensed);
+      font-weight: 500;
+      font-size: clamp(0.82rem, 1.1vw, 0.96rem);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+
+    .streamer-title {
+      font-family: var(--font-condensed);
+      font-size: clamp(1.5rem, 2.6vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg);
+      line-height: 1;
+    }
+
+    /* Optional Minimalist Countdown */
+    .countdown-wrap {
+      display: none;
+      margin-top: clamp(18px, 2.8vh, 28px);
+      max-width: 300px;
+    }
+
+    .countdown-wrap.is-active {
+      display: block;
+    }
+
+    .cd-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .cd-caption {
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.24em;
+      color: var(--fg-soft);
+      text-transform: uppercase;
+    }
+
+    .cd-value {
+      font-family: var(--font-condensed);
+      font-size: clamp(2.1rem, 3.6vw, 3rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg);
+    }
+
+    .cd-line {
+      width: 100%;
+      height: 1px;
+      background: var(--fg-faint);
+      position: relative;
+    }
+
+    .cd-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 2px;
+      width: 100%;
+      background: var(--fg);
+      transition: width 0.35s linear;
+    }
+
+    /* Footer Credits */
+    .bottom-meta {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: clamp(0.82rem, 1.08vw, 0.98rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--fg-soft);
+    }
+
+    .credits-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 26px;
+    }
+
+    .credits-inline .key {
+      opacity: 0.55;
+      margin-right: 7px;
+      font-weight: 500;
+    }
+
+    .jp-footer {
+      font-family: var(--font-mincho);
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      white-space: nowrap;
+    }
+
+    /* Subtle Cinema Bars */
+    .letterbox-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: clamp(6px, 1.1vh, 14px);
+      background: var(--letterbox);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .letterbox-bar.top { top: 0; }
+    .letterbox-bar.bottom { bottom: 0; }
+
+    html[data-bg="transparent"] .letterbox-bar {
+      display: none;
+    }
+
+    @keyframes cameraPush {
+      0% { transform: scale(1.01) translate(0, 0); }
+      100% { transform: scale(1.07) translate(-1.2%, -0.8%); }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    @keyframes grainMove {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-1.5%, 1%); }
+      50% { transform: translate(1%, -1.5%); }
+      75% { transform: translate(-1%, -1%); }
+      100% { transform: translate(1.5%, 1%); }
+    }
+
+    @media (max-width: 780px) {
+      .center-piece {
+        max-width: 92vw;
+      }
+      .jp-vertical {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <!-- Full-Bleed Monochrome Tokyo Night Street -->
+    <div class="backdrop-wrap" id="backdrop-wrap">
+      <img
+        id="scenic-photo"
+        class="scenic-media"
+        src="https://images.unsplash.com/photo-1740799549881-3fa9033ed5ef?fm=jpg&q=80&w=2000&auto=format&fit=crop"
+        alt=""
+        referrerpolicy="no-referrer"
+      />
+
+      <!-- Clean Japanese Railroad Crossing Vector Fallback if Offline -->
+      <svg
+        id="scenic-fallback"
+        class="scenic-fallback"
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <rect width="1600" height="900" fill="#dcd9cf" />
+        <rect y="640" width="1600" height="260" fill="#232328" />
+        <path d="M980 640 L1180 900 M1060 640 L1380 900" stroke="#111114" stroke-width="10" />
+        <rect x="860" y="210" width="210" height="430" fill="#18181c" />
+        <rect x="1120" y="140" width="280" height="500" fill="#121215" />
+        <rect x="1420" y="260" width="180" height="380" fill="#1e1e24" />
+        <path d="M0 160 Q800 260 1600 110 M0 205 Q800 310 1600 165 M0 245 Q800 355 1600 225" fill="none" stroke="#111114" stroke-width="2.5" opacity="0.7" />
+        <rect x="1040" y="180" width="14" height="465" fill="#111114" />
+        <line x1="760" y1="510" x2="1360" y2="490" stroke="#111114" stroke-width="10" />
+        <line x1="760" y1="510" x2="1360" y2="490" stroke="#f3f1ea" stroke-width="4" stroke-dasharray="28 28" />
+      </svg>
+    </div>
+
+    <div class="manga-tone"></div>
+    <div class="mist-scrim"></div>
+    <canvas id="rain-canvas"></canvas>
+    <div class="film-grain"></div>
+
+    <!-- Clean Editorial Layer -->
+    <div class="overlay">
+      <header class="top-meta">
+        <div class="status-inline">
+          <span class="pulse-dot"></span>
+          <span>STANDBY // CH.01</span>
+        </div>
+        <span class="clock-inline" id="live-clock">00:00:00</span>
+      </header>
+
+      <section class="center-piece">
+        <div class="jp-vertical" aria-hidden="true">第一話・放送開始</div>
+        <div class="title-stack">
+          <div class="scene-kicker">第01話 // スターティング</div>
+          <h1 class="title-main" id="main-title">
+            STARTING
+            <span class="title-sub">SOON</span>
+          </h1>
+          <div class="divider-row">
+            <div class="hairline-divider"></div>
+            <span class="jp-ruby">まもなく開演</span>
+          </div>
+          <div class="streamer-row">
+            <span class="streamer-tag">PRESENTED BY</span>
+            <span class="streamer-title" id="streamer-name">KURO</span>
+          </div>
+
+          <div class="countdown-wrap" id="countdown-wrap">
+            <div class="cd-row">
+              <span class="cd-caption" id="cd-caption">ON AIR IN</span>
+              <span class="cd-value" id="cd-value">00:00</span>
+            </div>
+            <div class="cd-line">
+              <div class="cd-fill" id="cd-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="bottom-meta">
+        <div class="credits-inline" id="credits-inline">
+          <span><span class="key">FORMAT</span>MONOCHROME</span>
+          <span><span class="key">AUDIO</span>STANDBY</span>
+        </div>
+        <div class="jp-footer">放送待機中</div>
+      </footer>
+    </div>
+
+    <div class="letterbox-bar top"></div>
+    <div class="letterbox-bar bottom"></div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const root = document.documentElement;
+
+      if ((params.get("theme") || "").toLowerCase() === "dark") {
+        root.setAttribute("data-theme", "dark");
+      }
+
+      if ((params.get("bg") || "").toLowerCase() === "transparent") {
+        root.setAttribute("data-bg", "transparent");
+      }
+
+      const mediaAudio = params.get("mediaAudio") === "1";
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
+
+      const streamerVal = (params.get("streamer") || "").trim();
+      if (streamerVal) {
+        document.getElementById("streamer-name").textContent = streamerVal;
+      }
+
+      const titleVal = (params.get("title") || "").trim();
+      if (titleVal) {
+        const titleEl = document.getElementById("main-title");
+        const words = titleVal.split(/\s+/);
+        titleEl.innerHTML = "";
+        if (words.length >= 2) {
+          const lastWord = words.pop();
+          titleEl.appendChild(document.createTextNode(words.join(" ")));
+          const sub = document.createElement("span");
+          sub.className = "title-sub";
+          sub.textContent = lastWord;
+          titleEl.appendChild(sub);
+        } else {
+          titleEl.textContent = titleVal;
+        }
+      }
+
+      /* Optional Social Credits */
+      const creditsEl = document.getElementById("credits-inline");
+      const socialDefs = [
+        { key: "ig", label: "IG" },
+        { key: "tt", label: "TT" },
+        { key: "yt", label: "YT" }
+      ];
+      const socialNodes = [];
+      socialDefs.forEach(function (s) {
+        const val = (params.get(s.key) || "").trim();
+        if (!val) return;
+        const handle = val.startsWith("@") ? val : "@" + val;
+        const wrap = document.createElement("span");
+        const keySpan = document.createElement("span");
+        keySpan.className = "key";
+        keySpan.textContent = s.label;
+        wrap.appendChild(keySpan);
+        wrap.appendChild(document.createTextNode(handle));
+        socialNodes.push(wrap);
+      });
+      if (socialNodes.length > 0) {
+        creditsEl.innerHTML = "";
+        socialNodes.forEach(function (n) {
+          creditsEl.appendChild(n);
+        });
+      }
+
+      /* Live Clock */
+      const clockEl = document.getElementById("live-clock");
+      function updateClock() {
+        const now = new Date();
+        clockEl.textContent =
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      /* Optional Countdown (?minus=...) */
+      const minusVal = parseFloat(params.get("minus"));
+      if (!isNaN(minusVal) && minusVal > 0) {
+        const cdWrap = document.getElementById("countdown-wrap");
+        const cdValue = document.getElementById("cd-value");
+        const cdFill = document.getElementById("cd-fill");
+        const cdCaption = document.getElementById("cd-caption");
+        cdWrap.classList.add("is-active");
+
+        const totalMs = Math.round(minusVal * 60 * 1000);
+        const endAt = Date.now() + totalMs;
+
+        function tick() {
+          const remainMs = Math.max(0, endAt - Date.now());
+          const sec = Math.ceil(remainMs / 1000);
+          cdValue.textContent =
+            String(Math.floor(sec / 60)).padStart(2, "0") + ":" +
+            String(sec % 60).padStart(2, "0");
+          cdFill.style.width = (totalMs > 0 ? (remainMs / totalMs) * 100 : 0).toFixed(2) + "%";
+          if (remainMs <= 0) {
+            cdCaption.textContent = "STARTING NOW";
+            clearInterval(timer);
+          }
+        }
+        tick();
+        const timer = setInterval(tick, 250);
+      }
+
+      /* Scenic Background + Optional ?media= */
+      const backdropWrap = document.getElementById("backdrop-wrap");
+      const scenicPhoto = document.getElementById("scenic-photo");
+      const scenicFallback = document.getElementById("scenic-fallback");
+
+      function showFallback() {
+        scenicPhoto.style.display = "none";
+        scenicFallback.classList.add("is-visible");
+      }
+      scenicPhoto.addEventListener("error", showFallback);
+
+      const mediaUrl = (params.get("media") || params.get("img") || "").trim();
+      function extractYouTubeId(url) {
+        const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+        return m ? m[1] : null;
+      }
+
+      if (mediaUrl) {
+        const ytId = extractYouTubeId(mediaUrl);
+        const isVideo = /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(mediaUrl);
+        scenicPhoto.style.display = "none";
+
+        if (ytId) {
+          const iframe = document.createElement("iframe");
+          iframe.className = "scenic-iframe";
+          iframe.allow = "autoplay; encrypted-media";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.src =
+            "https://www.youtube.com/embed/" + encodeURIComponent(ytId) +
+            "?autoplay=1&mute=" + (mediaAudio ? "0" : "1") +
+            "&loop=1&playlist=" + encodeURIComponent(ytId) +
+            "&controls=0&modestbranding=1&rel=0";
+          iframe.onerror = showFallback;
+          backdropWrap.appendChild(iframe);
+        } else if (isVideo) {
+          const video = document.createElement("video");
+          video.className = "scenic-media";
+          video.src = mediaUrl;
+          video.autoplay = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.muted = !mediaAudio;
+          video.onerror = function () {
+            video.remove();
+            showFallback();
+          };
+          backdropWrap.appendChild(video);
+          const p = video.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {
+              video.muted = true;
+              video.play().catch(showFallback);
+            });
+          }
+        } else {
+          const img = document.createElement("img");
+          img.className = "scenic-media";
+          img.src = mediaUrl;
+          img.alt = "";
+          img.referrerPolicy = "no-referrer";
+          img.onerror = function () {
+            img.remove();
+            showFallback();
+          };
+          backdropWrap.appendChild(img);
+        }
+      }
+
+      /* Natural Anime Rain + Ground Splash Canvas */
+      const canvas = document.getElementById("rain-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0;
+      let h = 0;
+      const drops = [];
+      const ripples = [];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initRain() {
+        drops.length = 0;
+        ripples.length = 0;
+        for (let i = 0; i < 55; i++) {
+          drops.push({
+            x: Math.random() * w * 1.15,
+            y: Math.random() * h,
+            len: 18 + Math.random() * 34,
+            speed: 11 + Math.random() * 10,
+            alpha: 0.1 + Math.random() * 0.22
+          });
+        }
+      }
+
+      function renderRain() {
+        ctx.clearRect(0, 0, w, h);
+        const styles = getComputedStyle(root);
+        const rgb = styles.getPropertyValue("--rain-rgb").trim() || "17, 17, 20";
+        const boost = parseFloat(styles.getPropertyValue("--rain-alpha-boost")) || 1;
+
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          d.x -= d.speed * 0.14;
+          d.y += d.speed;
+
+          if (d.y > h * 0.88 + Math.random() * h * 0.12) {
+            if (ripples.length < 18 && Math.random() < 0.35) {
+              ripples.push({
+                x: d.x,
+                y: Math.min(h - 16, d.y),
+                r: 2,
+                maxR: 12 + Math.random() * 14,
+                alpha: 0.25 * boost
+              });
+            }
+            d.x = Math.random() * w * 1.15;
+            d.y = -40;
+          }
+
+          ctx.strokeStyle = "rgba(" + rgb + "," + (d.alpha * boost).toFixed(3) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.len * 0.14, d.y + d.len);
+          ctx.stroke();
+        }
+
+        for (let j = ripples.length - 1; j >= 0; j--) {
+          const rp = ripples[j];
+          rp.r += 0.45;
+          rp.alpha *= 0.94;
+          if (rp.alpha < 0.015 || rp.r > rp.maxR) {
+            ripples.splice(j, 1);
+            continue;
+          }
+          ctx.strokeStyle = "rgba(" + rgb + "," + rp.alpha.toFixed(3) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        requestAnimationFrame(renderRain);
+      }
+
+      resize();
+      initRain();
+      window.addEventListener("resize", function () {
+        resize();
+        initRain();
+      });
+      requestAnimationFrame(renderRain);
+    })();
+  </script>
+</body>
+</html>

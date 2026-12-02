@@ -1,0 +1,322 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+
+:root {
+  --ink: #111114;
+  --ink-soft: rgba(17, 17, 20, 0.72);
+  --ink-muted: rgba(17, 17, 20, 0.54);
+  --line: rgba(17, 17, 20, 0.14);
+  --line-strong: rgba(17, 17, 20, 0.42);
+  --row-highlight: rgba(17, 17, 20, 0.06);
+  --owner-bg: rgba(17, 17, 20, 0.08);
+  --member-bg: rgba(17, 17, 20, 0.045);
+  --text-shadow: none;
+  --font-mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --font-gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Segoe UI", sans-serif;
+  --font-condensed: "Barlow Condensed", "Zen Kaku Gothic New", sans-serif;
+}
+
+html[dark],
+yt-live-chat-app[dark],
+yt-live-chat-renderer[dark] {
+  --ink: #f2f0e8;
+  --ink-soft: rgba(242, 240, 232, 0.8);
+  --ink-muted: rgba(242, 240, 232, 0.62);
+  --line: rgba(242, 240, 232, 0.14);
+  --line-strong: rgba(242, 240, 232, 0.46);
+  --row-highlight: rgba(242, 240, 232, 0.08);
+  --owner-bg: rgba(242, 240, 232, 0.1);
+  --member-bg: rgba(242, 240, 232, 0.05);
+  --text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* 1. Kanvas Transparan & Sembunyikan Scrollbar */
+html,
+body,
+yt-live-chat-app,
+yt-live-chat-renderer,
+#chat,
+#item-scroller,
+#items,
+yt-live-chat-item-list-renderer {
+  background: #0b0b0dd5 !important;
+  background-color: transparent !important;
+  font-family: var(--font-gothic) !important;
+  overflow-x: hidden !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* 2. Bersihkan UI Bawaan YouTube */
+yt-live-chat-header-renderer,
+yt-live-chat-message-input-renderer,
+#ticker,
+yt-live-chat-ticker-renderer,
+#reaction-control-panel,
+#separator,
+yt-live-chat-viewer-engagement-message-renderer,
+yt-live-chat-banner-manager {
+  display: none !important;
+}
+
+#item-list.yt-live-chat-renderer {
+  height: 100% !important;
+}
+
+/* 3. Reset Dasar Baris Chat (Regular) */
+yt-live-chat-text-message-renderer {
+  position: relative !important;
+  background: transparent !important;
+  padding: 9px 10px 9px 12px !important;
+  margin: 0 !important;
+  border-left: 2px solid transparent !important;
+  border-bottom: 1px solid var(--line) !important;
+  align-items: flex-start !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+  text-shadow: var(--text-shadow) !important;
+  animation: animeChatIn 0.22s ease-out both !important;
+}
+
+yt-live-chat-text-message-renderer[is-highlighted] {
+  background: var(--row-highlight) !important;
+  border-left: 3px solid var(--ink) !important;
+}
+
+/* Avatar Kotak Monokrom Ala Cel Frame */
+yt-live-chat-text-message-renderer #author-photo {
+  width: 22px !important;
+  height: 22px !important;
+  margin-right: 10px !important;
+  margin-top: 2px !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--line-strong) !important;
+  filter: grayscale(1) contrast(1.2) !important;
+  flex-shrink: 0 !important;
+}
+
+/* Reset Chip Nama YouTube */
+yt-live-chat-author-chip {
+  margin-right: 8px !important;
+  vertical-align: baseline !important;
+}
+
+yt-live-chat-author-chip #author-name {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--font-condensed) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--ink-muted) !important;
+}
+
+yt-live-chat-author-chip #chat-badges,
+yt-live-chat-author-badge-renderer {
+  filter: grayscale(1) contrast(1.25) !important;
+  vertical-align: middle !important;
+}
+
+yt-live-chat-text-message-renderer #timestamp {
+  display: none !important;
+}
+
+yt-live-chat-text-message-renderer #message {
+  color: var(--ink) !important;
+  font-family: var(--font-gothic) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.48 !important;
+  word-break: break-word !important;
+}
+
+yt-live-chat-text-message-renderer #message img.emoji {
+  width: 18px !important;
+  height: 18px !important;
+  vertical-align: text-bottom !important;
+}
+
+/* 4. Membership Role (Termasuk Fallback :has & [is-highlighted]) */
+yt-live-chat-text-message-renderer[author-type="member"],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) {
+  border-left: 2px solid var(--line-strong) !important;
+  background: var(--member-bg) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member])[is-highlighted] {
+  border-left: 4px solid var(--ink) !important;
+  background: var(--row-highlight) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] yt-live-chat-author-chip #author-name,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) yt-live-chat-author-chip #author-name {
+  color: var(--ink-soft) !important;
+  font-weight: 800 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] yt-live-chat-author-chip #author-name::before,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) yt-live-chat-author-chip #author-name::before {
+  content: "◆ " !important;
+  font-size: 10px !important;
+  vertical-align: 1px !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #message,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #message {
+  color: var(--ink) !important;
+}
+
+/* 5. Moderator Role */
+yt-live-chat-text-message-renderer[author-type="moderator"] {
+  border-left: 3px solid var(--ink) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] {
+  background: var(--row-highlight) !important;
+  border-left: 4px solid var(--ink) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] yt-live-chat-author-chip #author-name {
+  color: var(--ink) !important;
+  font-weight: 800 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] yt-live-chat-author-chip #author-name::after {
+  content: " // MOD" !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  opacity: 0.65 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #message {
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+}
+
+/* 6. Owner / Streamer Role */
+yt-live-chat-text-message-renderer[author-type="owner"] {
+  background: var(--owner-bg) !important;
+  border-left: 4px solid var(--ink) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] {
+  background: var(--owner-bg) !important;
+  border-left: 5px solid var(--ink) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] yt-live-chat-author-chip #author-name {
+  color: var(--ink) !important;
+  font-family: var(--font-mincho) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] yt-live-chat-author-chip #author-name::after {
+  content: " // HOST" !important;
+  font-family: var(--font-condensed) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  opacity: 0.72 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #message {
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+}
+
+/* 7. Notifikasi Member Baru */
+yt-live-chat-membership-item-renderer {
+  margin: 6px 0 !important;
+  padding: 0 !important;
+  border-top: 1px solid var(--ink) !important;
+  border-bottom: 1px solid var(--ink) !important;
+  border-left: 4px solid var(--ink) !important;
+  background: var(--owner-bg) !important;
+  text-shadow: var(--text-shadow) !important;
+  animation: animeChatIn 0.25s ease-out both !important;
+}
+
+yt-live-chat-membership-item-renderer #card,
+yt-live-chat-membership-item-renderer #header {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 8px 10px !important;
+}
+
+yt-live-chat-membership-item-renderer #author-photo {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--ink) !important;
+  filter: grayscale(1) contrast(1.2) !important;
+}
+
+yt-live-chat-membership-item-renderer #author-name,
+yt-live-chat-membership-item-renderer #header-primary-text,
+yt-live-chat-membership-item-renderer #header-subtext,
+yt-live-chat-membership-item-renderer #message {
+  color: var(--ink) !important;
+  font-family: var(--font-gothic) !important;
+}
+
+yt-live-chat-membership-item-renderer #header-subtext {
+  color: var(--ink-soft) !important;
+  font-family: var(--font-condensed) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+/* 8. Super Chat / Paid Message Monokrom */
+yt-live-chat-paid-message-renderer {
+  margin: 6px 0 !important;
+  border: 1px solid var(--ink) !important;
+  border-left: 4px solid var(--ink) !important;
+  background: var(--owner-bg) !important;
+  text-shadow: var(--text-shadow) !important;
+}
+
+yt-live-chat-paid-message-renderer #card,
+yt-live-chat-paid-message-renderer #header,
+yt-live-chat-paid-message-renderer #content {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+yt-live-chat-paid-message-renderer #author-photo {
+  border-radius: 0 !important;
+  filter: grayscale(1) contrast(1.2) !important;
+}
+
+yt-live-chat-paid-message-renderer #author-name,
+yt-live-chat-paid-message-renderer #purchase-amount,
+yt-live-chat-paid-message-renderer #message {
+  color: var(--ink) !important;
+}
+
+yt-live-chat-paid-message-renderer #purchase-amount {
+  font-family: var(--font-condensed) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+}
+
+@keyframes animeChatIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

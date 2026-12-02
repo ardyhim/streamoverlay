@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime B&amp;W — Just Chatting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --panel-fg: #111114;
+      --panel-soft: rgba(17, 17, 20, 0.66);
+      --panel-rule: rgba(17, 17, 20, 0.28);
+      --panel-surface: rgba(243, 241, 234, 0.95);
+      --panel-dot: rgba(17, 17, 20, 0.08);
+      --transparent-shadow: 0 1px 6px rgba(243, 241, 234, 0.78);
+      --chat-fg: #111114;
+      --chat-soft: rgba(17, 17, 20, 0.62);
+      --chat-rule: rgba(17, 17, 20, 0.24);
+      --chat-surface: linear-gradient(
+        90deg,
+        rgba(243, 241, 234, 0.88) 0%,
+        rgba(243, 241, 234, 0.95) 24%,
+        rgba(243, 241, 234, 0.98) 100%
+      );
+      --chat-dot: rgba(17, 17, 20, 0.08);
+      --frame-line: rgba(17, 17, 20, 0.34);
+      --font-mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+      --font-gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      --font-condensed: "Barlow Condensed", "Zen Kaku Gothic New", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --panel-fg: #f2f0e8;
+      --panel-soft: rgba(242, 240, 232, 0.72);
+      --panel-rule: rgba(242, 240, 232, 0.28);
+      --panel-surface: rgba(8, 8, 10, 0.93);
+      --panel-dot: rgba(242, 240, 232, 0.06);
+      --transparent-shadow: 0 1px 6px rgba(8, 8, 10, 0.88);
+      --frame-line: rgba(242, 240, 232, 0.36);
+    }
+
+    html[data-chat-bg="dark"] {
+      --chat-fg: #f2f0e8;
+      --chat-soft: rgba(242, 240, 232, 0.68);
+      --chat-rule: rgba(242, 240, 232, 0.24);
+      --chat-surface: linear-gradient(
+        90deg,
+        rgba(8, 8, 10, 0.84) 0%,
+        rgba(8, 8, 10, 0.94) 24%,
+        rgba(8, 8, 10, 0.97) 100%
+      );
+      --chat-dot: rgba(242, 240, 232, 0.06);
+    }
+
+    html[data-chat-cutout="1"] {
+      --chat-fg: var(--panel-fg);
+      --chat-soft: var(--panel-soft);
+      --chat-rule: var(--panel-rule);
+      --chat-surface: transparent;
+      --chat-dot: transparent;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: var(--font-gothic);
+      color: var(--panel-fg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      background: transparent;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Optional ?media= Camera Preview (Natural Unfiltered Colors) */
+    .cam-media-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      display: none;
+    }
+
+    .cam-media-layer.is-active {
+      display: block;
+    }
+
+    html[data-bg="transparent"] .cam-media-layer {
+      display: none !important;
+    }
+
+    .cam-media-el {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .cam-iframe-el {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 120%;
+      height: 120%;
+      transform: translate(-50%, -50%);
+      border: 0;
+      pointer-events: none;
+    }
+
+    /* Left/Main Full-Camera Stage (100% Clear & Unfiltered) */
+    .camera-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: transparent;
+      padding: clamp(24px, 3vw, 44px) clamp(24px, 3.2vw, 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .vf-mark {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .vf-tl {
+      top: clamp(10px, 1.4vw, 20px);
+      left: clamp(10px, 1.4vw, 20px);
+      border-top: 1.5px solid var(--frame-line);
+      border-left: 1.5px solid var(--frame-line);
+    }
+
+    .vf-bl {
+      bottom: clamp(10px, 1.4vw, 20px);
+      left: clamp(10px, 1.4vw, 20px);
+      border-bottom: 1.5px solid var(--frame-line);
+      border-left: 1.5px solid var(--frame-line);
+    }
+
+    .vf-tr {
+      top: clamp(10px, 1.4vw, 20px);
+      right: clamp(10px, 1.4vw, 20px);
+      border-top: 1.5px solid var(--frame-line);
+      border-right: 1.5px solid var(--frame-line);
+    }
+
+    .vf-br {
+      bottom: clamp(10px, 1.4vw, 20px);
+      right: clamp(10px, 1.4vw, 20px);
+      border-bottom: 1.5px solid var(--frame-line);
+      border-right: 1.5px solid var(--frame-line);
+    }
+
+    html[data-bg="transparent"] .vf-mark {
+      opacity: 0.45;
+    }
+
+    /* Top-Left Editorial Title Plate */
+    .cam-header {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+      max-width: min(56vw, 620px);
+      background: var(--panel-surface);
+      color: var(--panel-fg);
+      border-top: 1px solid var(--panel-rule);
+      border-right: 1px solid var(--panel-rule);
+      border-bottom: 1px solid var(--panel-rule);
+      border-left: 4px solid var(--panel-fg);
+      padding: clamp(12px, 1.5vw, 18px) clamp(18px, 2.2vw, 26px) clamp(12px, 1.5vw, 18px) clamp(14px, 1.6vw, 20px);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+      overflow: hidden;
+    }
+
+    .cam-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(var(--panel-dot) 1px, transparent 1px);
+      background-size: 6px 6px;
+      mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, transparent 60%);
+      -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    html[data-bg="transparent"] .cam-header {
+      background: transparent !important;
+      text-shadow: var(--transparent-shadow);
+    }
+
+    html[data-bg="transparent"] .cam-header::before {
+      display: none;
+    }
+
+    .jp-spine {
+      position: relative;
+      z-index: 1;
+      writing-mode: vertical-rl;
+      font-family: var(--font-mincho);
+      font-weight: 700;
+      font-size: clamp(0.74rem, 0.95vw, 0.88rem);
+      letter-spacing: 0.32em;
+      color: var(--panel-soft);
+      border-right: 1px solid var(--panel-rule);
+      padding-right: 10px;
+      display: flex;
+      align-items: center;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .header-copy {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .rec-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: clamp(0.74rem, 0.92vw, 0.86rem);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--panel-soft);
+      margin-bottom: 3px;
+    }
+
+    .rec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseRec 2.2s ease-in-out infinite;
+    }
+
+    .cam-title {
+      margin: 0;
+      font-family: var(--font-mincho);
+      font-weight: 800;
+      font-size: clamp(1.55rem, 2.7vw, 2.55rem);
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: inherit;
+      word-break: break-word;
+    }
+
+    .cam-streamer-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 7px;
+    }
+
+    .cam-rule {
+      width: 28px;
+      height: 1px;
+      background: var(--panel-rule);
+    }
+
+    .cam-streamer {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: clamp(0.92rem, 1.35vw, 1.22rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: inherit;
+    }
+
+    /* Bottom-Left Telemetry Plate */
+    .cam-footer {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: fit-content;
+      max-width: 100%;
+      background: var(--panel-surface);
+      color: var(--panel-fg);
+      border-top: 1px solid var(--panel-rule);
+      border-right: 1px solid var(--panel-rule);
+      border-bottom: 1px solid var(--panel-rule);
+      border-left: 4px solid var(--panel-fg);
+      padding: 10px 22px 10px 16px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+      overflow: hidden;
+    }
+
+    .cam-footer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(var(--panel-dot) 1px, transparent 1px);
+      background-size: 6px 6px;
+      mask-image: linear-gradient(45deg, rgba(0, 0, 0, 0.65) 0%, transparent 65%);
+      -webkit-mask-image: linear-gradient(45deg, rgba(0, 0, 0, 0.65) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    html[data-bg="transparent"] .cam-footer {
+      background: transparent !important;
+      text-shadow: var(--transparent-shadow);
+    }
+
+    html[data-bg="transparent"] .cam-footer::before {
+      display: none;
+    }
+
+    .cam-countdown {
+      position: relative;
+      z-index: 1;
+      display: none;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--panel-rule);
+    }
+
+    .cam-countdown.is-active {
+      display: inline-flex;
+    }
+
+    .cam-cd-label {
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      color: var(--panel-soft);
+      text-transform: uppercase;
+    }
+
+    .cam-cd-time {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+      line-height: 1;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      color: inherit;
+    }
+
+    .cam-telemetry {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 18px;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: clamp(0.76rem, 0.98vw, 0.9rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--panel-fg);
+    }
+
+    .cam-telemetry .key {
+      color: var(--panel-soft);
+      margin-right: 6px;
+      font-weight: 600;
+    }
+
+    .cam-clock {
+      font-variant-numeric: tabular-nums;
+      padding-left: 14px;
+      border-left: 1px solid var(--panel-rule);
+    }
+
+    /* Right-Side Live Chat Editorial Rail */
+    .chat-rail {
+      position: relative;
+      isolation: isolate;
+      width: clamp(310px, 24vw, 430px);
+      height: 100%;
+      flex-shrink: 0;
+      background: var(--chat-surface);
+      border-left: 1px solid var(--chat-rule);
+      padding: clamp(20px, 2.8vw, 38px) clamp(18px, 2vw, 28px);
+      display: flex;
+      flex-direction: column;
+      color: var(--chat-fg);
+      z-index: 4;
+    }
+
+    .chat-rail::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(var(--chat-dot) 1px, transparent 1px);
+      background-size: 7px 7px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 78%, #000 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 78%, #000 100%);
+      pointer-events: none;
+    }
+
+    html[data-iframe-tone="light"] .chat-rail.is-iframe {
+      background: #f3f1ea;
+    }
+
+    html[data-iframe-tone="dark"] .chat-rail.is-iframe {
+      background: #0b0b0d;
+    }
+
+    html[data-bg="transparent"] .chat-rail {
+      background: transparent !important;
+      color: var(--panel-fg);
+      border-left-color: var(--panel-rule);
+      text-shadow: var(--transparent-shadow);
+    }
+
+    html[data-bg="transparent"] .chat-rail::before,
+    html[data-chat-cutout="1"] .chat-rail::before {
+      display: none;
+    }
+
+    html[data-bg="transparent"] .chat-jp-sub,
+    html[data-bg="transparent"] .chat-footer {
+      color: var(--panel-soft);
+    }
+
+    html[data-bg="transparent"] .chat-header,
+    html[data-bg="transparent"] .chat-footer {
+      border-color: var(--panel-rule);
+    }
+
+    html[data-chat-cutout="1"] .chat-rail {
+      background: transparent;
+      text-shadow: var(--transparent-shadow);
+    }
+
+    .chat-rail.is-hidden {
+      display: none;
+    }
+
+    .chat-jp-tab {
+      position: absolute;
+      left: -22px;
+      top: clamp(24px, 3.2vw, 44px);
+      writing-mode: vertical-rl;
+      font-family: var(--font-mincho);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.34em;
+      color: var(--panel-soft);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    html[data-bg="transparent"] .chat-jp-tab {
+      text-shadow: var(--transparent-shadow);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--chat-rule);
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .chat-heading {
+      font-family: var(--font-condensed);
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .chat-jp-sub {
+      font-family: var(--font-mincho);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      color: var(--chat-soft);
+    }
+
+    .chat-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .chat-iframe {
+      position: relative;
+      width: calc(100% + 16px);
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    html[data-iframe-tone="light"] .chat-iframe {
+      filter: grayscale(1) sepia(0.08) contrast(1.08) brightness(0.97);
+    }
+
+    html[data-iframe-tone="dark"] .chat-iframe {
+      filter: grayscale(1) contrast(1.08) brightness(0.96);
+    }
+
+    html[data-chat-crop="1"] .chat-iframe {
+      top: -54px;
+      height: calc(100% + 124px);
+    }
+
+    .chat-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--chat-rule);
+      margin-top: 10px;
+      font-family: var(--font-condensed);
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--chat-soft);
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.28; }
+    }
+
+    @media (max-width: 900px) {
+      .scene {
+        flex-direction: column;
+      }
+      .chat-rail {
+        width: 100%;
+        height: 38vh;
+        border-left: 0;
+        border-top: 1px solid var(--chat-rule);
+      }
+      .chat-jp-tab {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <!-- Optional ?media= Preview Layer -->
+    <div class="cam-media-layer" id="cam-media-layer"></div>
+
+    <!-- Full-Camera Viewfinder Zone (100% Transparent & Unfiltered) -->
+    <section class="camera-stage" id="camera-stage">
+      <span class="vf-mark vf-tl"></span>
+      <span class="vf-mark vf-tr"></span>
+      <span class="vf-mark vf-bl"></span>
+      <span class="vf-mark vf-br"></span>
+
+      <header class="cam-header">
+        <div class="jp-spine" aria-hidden="true">雑談配信</div>
+        <div class="header-copy">
+          <div class="rec-status">
+            <span class="rec-dot"></span>
+            <span>ON AIR // 24FPS</span>
+          </div>
+          <h1 class="cam-title" id="scene-title">JUST CHATTING</h1>
+          <div class="cam-streamer-line">
+            <span class="cam-rule"></span>
+            <span class="cam-streamer" id="streamer-name">KURO</span>
+          </div>
+        </div>
+      </header>
+
+      <footer class="cam-footer">
+        <div class="cam-countdown" id="cam-countdown">
+          <span class="cam-cd-label" id="cam-cd-label">NEXT SEGMENT</span>
+          <span class="cam-cd-time" id="cam-cd-time">00:00</span>
+        </div>
+
+        <div class="cam-telemetry" id="cam-telemetry">
+          <span><span class="key">CAM</span>FULL-FRAME</span>
+          <span class="cam-clock" id="live-clock">00:00:00</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Right-Side Editorial Live Chat Rail -->
+    <aside class="chat-rail" id="chat-rail" aria-label="Live Chat">
+      <div class="chat-jp-tab" aria-hidden="true">ライブチャット</div>
+
+      <header class="chat-header">
+        <span class="chat-heading">LIVE CHAT // 01</span>
+        <span class="chat-jp-sub">コメント</span>
+      </header>
+
+      <div class="chat-viewport" id="chat-viewport"></div>
+
+      <footer class="chat-footer">
+        <span id="chat-mode-tag">OBS BOX</span>
+        <span>LIVE FEED</span>
+      </footer>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const root = document.documentElement;
+
+      const theme = (params.get("theme") || "").trim().toLowerCase() === "dark" ? "dark" : "light";
+      if (theme === "dark") {
+        root.setAttribute("data-theme", "dark");
+      }
+
+      if ((params.get("bg") || "").trim().toLowerCase() === "transparent") {
+        root.setAttribute("data-bg", "transparent");
+      }
+
+      const mediaAudio = params.get("mediaAudio") === "1";
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
+
+      const streamerVal = (params.get("streamer") || "").trim();
+      if (streamerVal) {
+        document.getElementById("streamer-name").textContent = streamerVal;
+      }
+
+      const titleVal = (params.get("title") || "").trim();
+      if (titleVal) {
+        document.getElementById("scene-title").textContent = titleVal;
+      }
+
+      /* Chat Resolution Order (AGENTS.md 4.2) */
+      const rawChat = (params.get("chat") || "").trim().toLowerCase();
+      const chatId = (params.get("chatId") || "").trim();
+      let chatMode = "box";
+
+      if (rawChat === "off" || rawChat === "none" || rawChat === "hide") {
+        chatMode = "off";
+      } else if (rawChat === "box") {
+        chatMode = "box";
+      } else if (!rawChat && chatId) {
+        chatMode = "iframe";
+      }
+
+      const rawChatBg = (params.get("chatBg") || "").trim().toLowerCase();
+      let resolvedChatBg = theme;
+      if (rawChatBg === "light" || rawChatBg === "dark") {
+        resolvedChatBg = rawChatBg;
+      }
+
+      if (chatMode === "box" && rawChatBg === "transparent") {
+        root.setAttribute("data-chat-cutout", "1");
+      } else {
+        root.setAttribute("data-chat-bg", resolvedChatBg);
+      }
+
+      root.setAttribute("data-iframe-tone", resolvedChatBg);
+
+      if (chatMode === "iframe" && params.get("chatCrop") === "1") {
+        root.setAttribute("data-chat-crop", "1");
+      }
+
+      const chatRail = document.getElementById("chat-rail");
+      const chatViewport = document.getElementById("chat-viewport");
+      const chatModeTag = document.getElementById("chat-mode-tag");
+
+      if (chatMode === "off") {
+        chatRail.classList.add("is-hidden");
+      } else if (chatMode === "iframe" && chatId) {
+        chatRail.classList.add("is-iframe");
+        const host = window.location.hostname || "localhost";
+        const darkQuery = resolvedChatBg === "dark" ? "&dark_theme=1" : "&dark_theme=0";
+        const iframe = document.createElement("iframe");
+        iframe.className = "chat-iframe";
+        iframe.src =
+          "https://www.youtube.com/live_chat?is_popout=1&v=" +
+          encodeURIComponent(chatId) +
+          "&embed_domain=" +
+          encodeURIComponent(host) +
+          darkQuery;
+        iframe.allow = "autoplay";
+        chatViewport.appendChild(iframe);
+        chatModeTag.textContent = "YT CHAT";
+      } else {
+        chatModeTag.textContent = rawChatBg === "transparent" ? "CUTOUT" : "OBS BOX";
+      }
+
+      /* Optional Social Handles in Telemetry Bar */
+      const telemetryEl = document.getElementById("cam-telemetry");
+      const socialDefs = [
+        { key: "ig", label: "IG" },
+        { key: "tt", label: "TT" },
+        { key: "yt", label: "YT" }
+      ];
+      socialDefs.forEach(function (s) {
+        const val = (params.get(s.key) || "").trim();
+        if (!val) return;
+        const handle = val.startsWith("@") ? val : "@" + val;
+        const item = document.createElement("span");
+        const k = document.createElement("span");
+        k.className = "key";
+        k.textContent = s.label;
+        item.appendChild(k);
+        item.appendChild(document.createTextNode(handle));
+        telemetryEl.insertBefore(item, document.getElementById("live-clock"));
+      });
+
+      /* Live Clock */
+      const clockEl = document.getElementById("live-clock");
+      function updateClock() {
+        const now = new Date();
+        clockEl.textContent =
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      /* Optional Countdown (?minus=...) */
+      const minusVal = parseFloat(params.get("minus"));
+      if (!isNaN(minusVal) && minusVal > 0) {
+        const cdWrap = document.getElementById("cam-countdown");
+        const cdTime = document.getElementById("cam-cd-time");
+        const cdLabel = document.getElementById("cam-cd-label");
+        cdWrap.classList.add("is-active");
+
+        const totalMs = Math.round(minusVal * 60 * 1000);
+        const endAt = Date.now() + totalMs;
+
+        function tick() {
+          const remainMs = Math.max(0, endAt - Date.now());
+          const sec = Math.ceil(remainMs / 1000);
+          cdTime.textContent =
+            String(Math.floor(sec / 60)).padStart(2, "0") + ":" +
+            String(sec % 60).padStart(2, "0");
+          if (remainMs <= 0) {
+            cdLabel.textContent = "TIME UP";
+            clearInterval(timer);
+          }
+        }
+        tick();
+        const timer = setInterval(tick, 250);
+      }
+
+      /* Optional ?media= Preview (Natural Colors, No Filter) */
+      const mediaUrl = (params.get("media") || params.get("img") || "").trim();
+      if (mediaUrl) {
+        const mediaLayer = document.getElementById("cam-media-layer");
+        mediaLayer.classList.add("is-active");
+        const ytMatch = mediaUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+        const isVideo = /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(mediaUrl);
+
+        if (ytMatch) {
+          const ytId = ytMatch[1];
+          const iframe = document.createElement("iframe");
+          iframe.className = "cam-iframe-el";
+          iframe.allow = "autoplay; encrypted-media";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.src =
+            "https://www.youtube.com/embed/" + encodeURIComponent(ytId) +
+            "?autoplay=1&mute=" + (mediaAudio ? "0" : "1") +
+            "&loop=1&playlist=" + encodeURIComponent(ytId) +
+            "&controls=0&modestbranding=1&rel=0";
+          mediaLayer.appendChild(iframe);
+        } else if (isVideo) {
+          const video = document.createElement("video");
+          video.className = "cam-media-el";
+          video.src = mediaUrl;
+          video.autoplay = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.muted = !mediaAudio;
+          video.onerror = function () {
+            mediaLayer.classList.remove("is-active");
+          };
+          mediaLayer.appendChild(video);
+          const p = video.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {
+              video.muted = true;
+              video.play().catch(function () {
+                mediaLayer.classList.remove("is-active");
+              });
+            });
+          }
+        } else {
+          const img = document.createElement("img");
+          img.className = "cam-media-el";
+          img.src = mediaUrl;
+          img.alt = "";
+          img.referrerPolicy = "no-referrer";
+          img.onerror = function () {
+            mediaLayer.classList.remove("is-active");
+          };
+          mediaLayer.appendChild(img);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
