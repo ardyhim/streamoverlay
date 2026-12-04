@@ -11,7 +11,6 @@ Semua scene memakai latar transparan, font sistem, dan animasi canvas agar aman 
 | `starting.html` | Scene pembuka / *starting soon* dengan countdown, judul, sosial media, dan slot live chat. |
 | `ending.html` | Scene penutup / *thanks for watching* dengan countdown offline opsional dan slot live chat. |
 | `livechat.css` | Style panel chat (cutout, crop iframe, dan tone iframe). File HTML sudah membawa style-nya sendiri; file ini bisa dipakai untuk eksperimen atau Custom CSS OBS. |
-| `bg.jpg` | Aset background / preview. |
 | `tako/alert.html` | Custom HTML untuk overlay **Alert** Tako. |
 | `tako/songshare.html` | Custom HTML untuk overlay **Song Share** Tako. |
 
