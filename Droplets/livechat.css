@@ -1,0 +1,395 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* ==========================================================================
+   Palette Tokens: Light Glass (Default) & Dark Glass (html[dark])
+   ========================================================================== */
+:root {
+  --chat-ink: #092330;
+  --chat-ink-muted: rgba(9, 35, 48, 0.60);
+  --chat-hairline: rgba(9, 35, 48, 0.14);
+
+  --role-regular-name: #38586b;
+  --role-member-name: #14664f;
+  --role-member-accent: #1a7a5f;
+  --role-member-tint: rgba(26, 122, 95, 0.06);
+
+  --role-mod-name: #1d4f8a;
+  --role-mod-accent: #2460a6;
+  --role-mod-tint: rgba(36, 96, 166, 0.06);
+
+  --role-owner-name: #8f4e10;
+  --role-owner-accent: #a65c17;
+  --role-owner-tint: rgba(166, 92, 23, 0.08);
+
+  --role-paid-accent: #092330;
+  --role-paid-tint: rgba(9, 35, 48, 0.07);
+
+  --font-chat: "Plus Jakarta Sans", "SF Pro Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Consolas, ui-monospace, monospace;
+}
+
+html[dark] {
+  --chat-ink: #e4f0f8;
+  --chat-ink-muted: rgba(228, 240, 248, 0.62);
+  --chat-hairline: rgba(224, 239, 249, 0.14);
+
+  --role-regular-name: #94b5c9;
+  --role-member-name: #7cd4b4;
+  --role-member-accent: #6ec4a4;
+  --role-member-tint: rgba(110, 196, 164, 0.08);
+
+  --role-mod-name: #86b9f2;
+  --role-mod-accent: #78aee8;
+  --role-mod-tint: rgba(120, 174, 232, 0.09);
+
+  --role-owner-name: #ebb072;
+  --role-owner-accent: #e5a360;
+  --role-owner-tint: rgba(235, 176, 114, 0.11);
+
+  --role-paid-accent: #ebb072;
+  --role-paid-tint: rgba(235, 176, 114, 0.10);
+}
+
+/* ==========================================================================
+   Transparent OBS Canvas & Clean UI Reset
+   ========================================================================== */
+html,
+body,
+yt-live-chat-app,
+yt-live-chat-renderer,
+#contents.yt-live-chat-renderer,
+#chat-messages.yt-live-chat-renderer,
+#item-list.yt-live-chat-renderer,
+#items.yt-live-chat-item-list-renderer {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  font-family: var(--font-chat) !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+
+yt-live-chat-item-list-renderer {
+  --yt-live-chat-primary-text-color: var(--chat-ink);
+  --yt-live-chat-secondary-text-color: var(--chat-ink-muted);
+  --yt-live-chat-author-chip-owner-background-color: transparent;
+  --yt-live-chat-author-chip-owner-text-color: var(--role-owner-name);
+  --yt-live-chat-owner-color: var(--role-owner-name);
+  --yt-live-chat-moderator-color: var(--role-mod-name);
+  --yt-live-chat-sponsor-color: var(--role-member-name);
+}
+
+#item-scroller {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: none !important;
+}
+
+#item-scroller::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Hide Native YouTube Chrome & Non-Message Clutter */
+yt-live-chat-header-renderer,
+yt-live-chat-message-input-renderer,
+#ticker,
+yt-live-chat-ticker-renderer,
+yt-live-chat-banner-manager,
+yt-live-chat-viewer-engagement-message-renderer,
+yt-live-chat-restricted-participation-renderer,
+yt-live-chat-mode-change-message-renderer,
+yt-live-chat-moderation-message-renderer,
+yt-live-chat-action-panel-renderer,
+yt-live-chat-renderer #action-panel,
+#reaction-control-panel-overlay,
+#separator,
+#timestamp,
+[is-deleted] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Typography & Base Message Layout (Editorial Hairline Rows)
+   ========================================================================== */
+@keyframes rainChatIn {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+yt-live-chat-text-message-renderer,
+yt-live-chat-text-message-renderer[is-highlighted] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--chat-hairline) !important;
+  border-left: 2px solid transparent !important;
+  padding: 10px 14px 11px 12px !important;
+  margin: 0 !important;
+  animation: rainChatIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+yt-live-chat-text-message-renderer #author-photo,
+yt-live-chat-membership-item-renderer #author-photo,
+yt-live-chat-paid-message-renderer #author-photo {
+  width: 22px !important;
+  height: 22px !important;
+  margin-right: 10px !important;
+  margin-top: 2px !important;
+  border-radius: 50% !important;
+  opacity: 0.92 !important;
+  flex-shrink: 0 !important;
+}
+
+yt-live-chat-text-message-renderer #content,
+yt-live-chat-membership-item-renderer #content {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+yt-live-chat-author-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 0 3px 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  vertical-align: middle !important;
+}
+
+yt-live-chat-author-chip #author-name {
+  background: transparent !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--font-chat) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.25 !important;
+  color: var(--role-regular-name) !important;
+  text-shadow: none !important;
+}
+
+yt-live-chat-author-badge-renderer {
+  margin: 0 0 0 5px !important;
+  transform: scale(0.88) !important;
+  transform-origin: left center !important;
+}
+
+yt-live-chat-text-message-renderer #message,
+yt-live-chat-text-message-renderer[is-highlighted] #message {
+  display: block !important;
+  font-family: var(--font-chat) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.48 !important;
+  color: var(--chat-ink) !important;
+  text-shadow: none !important;
+  word-break: break-word !important;
+}
+
+yt-live-chat-text-message-renderer #message a,
+yt-live-chat-paid-message-renderer #message a {
+  color: var(--role-mod-name) !important;
+  text-decoration: none !important;
+}
+
+yt-live-chat-text-message-renderer img.emoji,
+yt-live-chat-paid-message-renderer img.emoji,
+yt-live-chat-membership-item-renderer img.emoji {
+  width: 18px !important;
+  height: 18px !important;
+  vertical-align: -3px !important;
+}
+
+/* ==========================================================================
+   Role Differentiation (+ [is-highlighted] & Membership Fallback)
+   ========================================================================== */
+
+/* Membership */
+yt-live-chat-text-message-renderer[author-type="member"],
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]),
+yt-live-chat-text-message-renderer[is-highlighted]:has(yt-live-chat-author-chip[is-member]) {
+  background: var(--role-member-tint) !important;
+  border-left: 2px solid var(--role-member-accent) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] yt-live-chat-author-chip #author-name,
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted] yt-live-chat-author-chip #author-name,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) yt-live-chat-author-chip #author-name,
+yt-live-chat-text-message-renderer[is-highlighted]:has(yt-live-chat-author-chip[is-member]) yt-live-chat-author-chip #author-name {
+  color: var(--role-member-name) !important;
+  font-weight: 600 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #message,
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted] #message,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #message,
+yt-live-chat-text-message-renderer[is-highlighted]:has(yt-live-chat-author-chip[is-member]) #message {
+  color: var(--chat-ink) !important;
+}
+
+/* Moderator */
+yt-live-chat-text-message-renderer[author-type="moderator"],
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] {
+  background: var(--role-mod-tint) !important;
+  border-left: 2px solid var(--role-mod-accent) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] yt-live-chat-author-chip #author-name,
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] yt-live-chat-author-chip #author-name {
+  color: var(--role-mod-name) !important;
+  font-weight: 700 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #message,
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] #message {
+  color: var(--chat-ink) !important;
+  font-weight: 500 !important;
+}
+
+/* Owner */
+yt-live-chat-text-message-renderer[author-type="owner"],
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] {
+  background: var(--role-owner-tint) !important;
+  border-left: 2.5px solid var(--role-owner-accent) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] yt-live-chat-author-chip #author-name,
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] yt-live-chat-author-chip #author-name {
+  color: var(--role-owner-name) !important;
+  font-weight: 700 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #message,
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] #message {
+  color: var(--chat-ink) !important;
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   Membership Milestone & Gift Announcements
+   ========================================================================== */
+yt-live-chat-membership-item-renderer,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer,
+yt-live-chat-sponsorships-gift-redemption-announcement-renderer {
+  background: var(--role-member-tint) !important;
+  border-left: 2.5px solid var(--role-member-accent) !important;
+  border-bottom: 1px solid var(--chat-hairline) !important;
+  padding: 11px 14px 12px 12px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  animation: rainChatIn 0.30s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+yt-live-chat-membership-item-renderer #card,
+yt-live-chat-membership-item-renderer #header,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer #card,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer #header {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+yt-live-chat-membership-item-renderer yt-live-chat-author-chip #author-name,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer yt-live-chat-author-chip #author-name {
+  color: var(--role-member-name) !important;
+  font-weight: 700 !important;
+}
+
+yt-live-chat-membership-item-renderer #header-primary-text,
+yt-live-chat-membership-item-renderer #header-subtext,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer #primary-text {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--role-member-name) !important;
+  margin-top: 2px !important;
+}
+
+yt-live-chat-membership-item-renderer #message {
+  display: block !important;
+  margin-top: 5px !important;
+  font-family: var(--font-chat) !important;
+  font-size: 14px !important;
+  line-height: 1.48 !important;
+  color: var(--chat-ink) !important;
+  text-shadow: none !important;
+}
+
+/* ==========================================================================
+   Super Chat & Super Sticker (Restrained Editorial Accent)
+   ========================================================================== */
+yt-live-chat-paid-message-renderer,
+yt-live-chat-paid-sticker-renderer,
+yt-live-chat-legacy-paid-message-renderer {
+  background: var(--role-paid-tint) !important;
+  border-left: 2.5px solid var(--role-paid-accent) !important;
+  border-bottom: 1px solid var(--chat-hairline) !important;
+  border-radius: 0 !important;
+  padding: 12px 14px 13px 12px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  animation: rainChatIn 0.30s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+yt-live-chat-paid-message-renderer #card,
+yt-live-chat-paid-message-renderer #header,
+yt-live-chat-paid-message-renderer #content,
+yt-live-chat-paid-sticker-renderer #card,
+yt-live-chat-legacy-paid-message-renderer #card {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+yt-live-chat-paid-message-renderer #author-name,
+yt-live-chat-paid-sticker-renderer #author-name,
+yt-live-chat-legacy-paid-message-renderer #event-text {
+  font-family: var(--font-chat) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--chat-ink) !important;
+  text-shadow: none !important;
+}
+
+yt-live-chat-paid-message-renderer #purchase-amount,
+yt-live-chat-paid-message-renderer #purchase-amount-column,
+yt-live-chat-paid-sticker-renderer #purchase-amount-chip,
+yt-live-chat-legacy-paid-message-renderer #detail-text {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--role-owner-name) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  text-shadow: none !important;
+}
+
+yt-live-chat-paid-message-renderer #message {
+  display: block !important;
+  margin-top: 5px !important;
+  font-family: var(--font-chat) !important;
+  font-size: 14.5px !important;
+  line-height: 1.48 !important;
+  color: var(--chat-ink) !important;
+  text-shadow: none !important;
+}

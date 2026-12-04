@@ -1003,6 +1003,20 @@
           ]
         },
         {
+          id: "Droplets",
+          themes: ["light", "dark", "dusk", "moss", "noir", "dawn"],
+          darkThemes: ["dark", "dusk"],
+          scenes: [
+            { file: "starting.html", label: "Starting", desc: "Rain on glass — opening editorial dengan countdown, sosial, media, dan YouTube chat." },
+            { file: "ending.html", label: "Ending", desc: "Rain on glass sign-off dengan countdown offline opsional." },
+            { file: "justchatting.html", label: "Just Chatting", desc: "Rain on glass just chatting dengan panel kamera dan YouTube chat." }
+          ],
+          extras: [
+            { kind: "css", label: "Live Chat", file: "livechat.css", desc: "Stylesheet YouTube live chat rain-on-glass untuk browser source OBS." },
+            { kind: "source", label: "Alert", file: "tako/alert.html", desc: "Alert donasi rain on glass — tier, badge, dan media." }
+          ]
+        },
+        {
           id: "Halftone",
           scenes: [
             { file: "starting.html", label: "Starting", desc: "Editorial halftone — countdown, kolofon sosial, dan YouTube chat." },
@@ -1041,6 +1055,7 @@
         },
         {
           id: "Memphis",
+          themes: ["bacterio", "terrazzo", "casablanca"],
           scenes: [
             { file: "index.html", label: "Just Chatting", desc: "Orologio 1981 — just chatting overlay." },
             { file: "starting.html", label: "Starting Live", desc: "Starting live / pre-show screen." },
@@ -1381,7 +1396,7 @@
         minus: ["minus", "minutes", "min", "seconds", "sec"]
       };
 
-      const PARAM_READERS = /^(get|getParam|cleanParam|readValue|param|params|pick|flag|number|has|queryParam|searchParam|paramValue|readParam)$/i;
+      const PARAM_READERS = /^(get|getParam|cleanParam|readValue|param|paramStr|params|pick|flag|number|has|queryParam|searchParam|paramValue|readParam)$/i;
 
       const FIELD_IDS = {
         streamer: "p-streamer",
@@ -1535,6 +1550,35 @@
         if (selectedFile) sceneSelect.value = selectedFile;
       }
 
+      const FALLBACK_THEMES = ["light", "dark"];
+
+      function themeList(theme) {
+        return theme && theme.themes && theme.themes.length ? theme.themes : FALLBACK_THEMES;
+      }
+
+      function themeIsDark(theme, value) {
+        const dark = theme && theme.darkThemes ? theme.darkThemes : ["dark"];
+        return dark.indexOf(value) !== -1;
+      }
+
+      // Opsi theme mengikuti overlay yang aktif: Droplets punya dawn/dusk/moss/noir,
+      // Memphis memakai pola bacterio/terrazzo/casablanca, sisanya light/dark.
+      function populateThemeOptions(themeId) {
+        const theme = findTheme(themeId);
+        const list = themeList(theme);
+        const current = (inputs.theme.value || "").toLowerCase();
+
+        inputs.theme.innerHTML = "";
+        list.forEach(function (value, index) {
+          const option = document.createElement("option");
+          option.value = index === 0 ? "" : value;
+          option.textContent = index === 0 ? value + " (default)" : value;
+          inputs.theme.appendChild(option);
+        });
+
+        if (current && list.indexOf(current) > 0) inputs.theme.value = current;
+      }
+
       function syncTakoFields(file) {
         const isSong = file === TAKO_SONG;
         document.getElementById("tako-alert-fields").hidden = isSong;
@@ -1593,7 +1637,8 @@
         const chatId = readValue("chatId");
         const chatBg = (inputs.chatBg.value || "").toLowerCase();
         const crop = inputs.chatCrop.value;
-        const theme = inputs.theme.value || "light";
+        const activeTheme = findTheme(folderSelect.value);
+        const theme = inputs.theme.value || themeList(activeTheme)[0] || "light";
 
         if (/^https?:/i.test(chatId)) {
           notes.push("chatId harus video ID saja, bukan URL lengkap.");
@@ -1619,7 +1664,7 @@
         } else if (mediaAudio) {
           notes.push("Audio media bisa diblokir kebijakan autoplay; video akan fallback ke mute.");
         }
-        if (theme === "dark" && !chatBg && mode !== "hidden") {
+        if (themeIsDark(activeTheme, theme) && !chatBg && mode !== "hidden") {
           notes.push("Tema gelap otomatis memakai tone chat gelap.");
         }
         if (!readValue("minus") || parseFloat(readValue("minus")) === 0) {
@@ -2280,6 +2325,7 @@
 
       function setScene(folder, file, options) {
         const theme = findTheme(folder);
+        populateThemeOptions(theme.id);
 
         if (previewMode === "tako") {
           const overlays = themeTakoOverlays(theme);

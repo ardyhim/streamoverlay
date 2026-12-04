@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opening Scene — Photoreal Eyes + Glass Droplets (WebGL)</title>
+  <style>
+    :root {
+      --ink: #12151A;
+      --ink-muted: #464E59;
+      --rule: rgba(18, 21, 26, 0.16);
+      --rule-strong: rgba(18, 21, 26, 0.36);
+      --accent-amber: #B35216;
+      --accent-slate: #394C5D;
+      --edge-top: rgba(243, 240, 232, 0.84);
+      --edge-bot: rgba(243, 240, 232, 0.90);
+      --edge-mid: rgba(243, 240, 232, 0.54);
+      --chat-veil: rgba(238, 234, 225, 0.84);
+      --font-sans: "Helvetica Neue", "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "SF Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+    }
+
+    :root[data-theme="dark"] {
+      --ink: #F2EFE7;
+      --ink-muted: #A3ACB8;
+      --rule: rgba(242, 239, 231, 0.16);
+      --rule-strong: rgba(242, 239, 231, 0.36);
+      --accent-amber: #EA9445;
+      --accent-slate: #89A3B8;
+      --edge-top: rgba(7, 9, 13, 0.72);
+      --edge-bot: rgba(6, 8, 12, 0.86);
+      --edge-mid: rgba(6, 8, 12, 0.44);
+      --chat-veil: rgba(9, 11, 15, 0.82);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      user-select: none;
+    }
+
+    /* FULLSCREEN EYES + GLASS DROPLETS LAYER */
+    .eye-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-media-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      overflow: hidden;
+    }
+
+    .bg-media-layer.is-active {
+      display: block;
+    }
+
+    .bg-media-motion {
+      position: absolute;
+      inset: -3%;
+      width: 106%;
+      height: 106%;
+      will-change: transform;
+    }
+
+    .bg-media-el {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border: 0;
+    }
+
+    .bg-media-iframe-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .bg-media-iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border: 0;
+      pointer-events: none;
+      filter: contrast(1.06) saturate(0.95);
+    }
+
+    #eyeball-canvas {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* FOREGROUND EDITORIAL LAYOUT */
+    .scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(300px, 25%, 390px);
+      grid-template-rows: minmax(0, 1fr);
+      background: transparent;
+    }
+
+    .scene.is-chat-hidden {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      min-height: 0;
+      background: transparent;
+      container-type: inline-size;
+      position: relative;
+    }
+
+    .stage-topbar {
+      height: 54px;
+      padding: 0 36px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--edge-top);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    :root[data-bg="transparent"] .stage-topbar {
+      background: transparent;
+    }
+
+    .telemetry-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .specimen-code {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .specimen-code span {
+      color: var(--accent-amber);
+    }
+
+    .telemetry-readout {
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .socials-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .socials-strip[hidden] {
+      display: none;
+    }
+
+    .social-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .social-item + .social-item::before {
+      content: "/";
+      color: var(--rule-strong);
+      margin-right: 12px;
+    }
+
+    .social-key {
+      color: var(--accent-slate);
+      font-weight: 600;
+    }
+
+    .social-val {
+      color: var(--ink);
+      text-transform: none;
+      letter-spacing: 0.02em;
+    }
+
+    .stage-void {
+      flex: 1;
+      min-height: 0;
+      pointer-events: none;
+    }
+
+    .stage-footer {
+      padding: 34px 36px 32px;
+      border-top: 1px solid var(--rule);
+      background: linear-gradient(to top, var(--edge-bot) 0%, var(--edge-mid) 62%, transparent 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    :root[data-bg="transparent"] .stage-footer {
+      background: transparent;
+    }
+
+    :root[data-bg="transparent"] .stage-topbar,
+    :root[data-bg="transparent"] .stage-footer,
+    :root[data-bg="transparent"] .chat-header {
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    :root[data-theme="dark"][data-bg="transparent"] .stage-topbar,
+    :root[data-theme="dark"][data-bg="transparent"] .stage-footer,
+    :root[data-theme="dark"][data-bg="transparent"] .chat-header {
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .title-block {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .streamer-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-amber);
+      font-weight: 600;
+    }
+
+    .streamer-row::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 1px;
+      background: var(--accent-amber);
+      flex-shrink: 0;
+    }
+
+    .scene-title {
+      margin: 0;
+      font-size: clamp(2.1rem, 5.4cqi, 4.75rem);
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .countdown-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+      padding-left: 28px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .countdown-block[hidden] {
+      display: none;
+    }
+
+    .countdown-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .countdown-value {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 4.6cqi, 4.1rem);
+      font-weight: 500;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* CHAT PANEL */
+    .chat-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+      border-left: 1px solid var(--rule);
+      background: var(--chat-veil);
+      color: var(--ink);
+    }
+
+    .scene.is-chat-hidden .chat-panel {
+      display: none;
+    }
+
+    :root[data-chat-bg="light"] .chat-panel {
+      --ink: #12151A;
+      --ink-muted: #464E59;
+      --rule: rgba(18, 21, 26, 0.16);
+      background: rgba(238, 234, 225, 0.88);
+      color: #12151A;
+    }
+
+    :root[data-chat-bg="dark"] .chat-panel {
+      --ink: #F2EFE7;
+      --ink-muted: #A3ACB8;
+      --rule: rgba(242, 239, 231, 0.16);
+      background: rgba(9, 11, 15, 0.88);
+      color: #F2EFE7;
+    }
+
+    :root[data-bg="transparent"] .chat-panel,
+    :root[data-chat-cutout="1"] .chat-panel {
+      background: transparent;
+    }
+
+    .chat-header {
+      height: 54px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .chat-header-title {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .chat-slot {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .chat-box-markers {
+      position: absolute;
+      inset: 18px;
+      pointer-events: none;
+    }
+
+    .chat-box-markers::before,
+    .chat-box-markers::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--rule-strong);
+      border-style: solid;
+      opacity: 0.55;
+    }
+
+    .chat-box-markers::before {
+      top: 0;
+      left: 0;
+      border-width: 1px 0 0 1px;
+    }
+
+    .chat-box-markers::after {
+      right: 0;
+      bottom: 0;
+      border-width: 0 1px 1px 0;
+    }
+
+    .chat-iframe-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .chat-iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+    }
+
+    :root[data-iframe-tone="light"] .chat-iframe {
+      filter: contrast(1.02) saturate(0.92);
+    }
+
+    :root[data-iframe-tone="dark"] .chat-iframe {
+      filter: contrast(1.03) saturate(0.92);
+    }
+
+    :root[data-chat-crop="1"] .chat-iframe {
+      position: absolute;
+      left: 0;
+      top: -56px;
+      width: 100%;
+      height: calc(100% + 132px);
+    }
+
+    @media (max-width: 860px) {
+      .scene {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) 36%;
+      }
+      .chat-panel {
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+      }
+      .stage-topbar,
+      .stage-footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="eye-backdrop" id="eye-backdrop" aria-hidden="true">
+    <div class="bg-media-layer" id="bg-media-layer">
+      <div class="bg-media-motion" id="bg-media-motion"></div>
+    </div>
+    <canvas id="eyeball-canvas"></canvas>
+  </div>
+
+  <main class="scene" id="scene">
+    <section class="stage-panel" id="stage-panel" aria-label="Opening Stage">
+      <header class="stage-topbar">
+        <div class="telemetry-group">
+          <span class="specimen-code">OPTIC <span>//</span> 01</span>
+          <span class="telemetry-readout" id="telemetry-readout">Ø 3.4MM · +00° / +00°</span>
+        </div>
+        <div class="socials-strip" id="socials-strip" hidden></div>
+      </header>
+
+      <div class="stage-void" aria-hidden="true"></div>
+
+      <footer class="stage-footer">
+        <div class="title-block">
+          <div class="streamer-row" id="streamer-el">CHANNEL 01</div>
+          <h1 class="scene-title" id="title-el">STREAM STARTING</h1>
+        </div>
+        <div class="countdown-block" id="countdown-block" hidden>
+          <span class="countdown-label">T-MINUS</span>
+          <span class="countdown-value" id="countdown-value">00:00</span>
+        </div>
+      </footer>
+    </section>
+
+    <aside class="chat-panel" id="chat-panel" aria-label="Live Chat">
+      <div class="chat-header">
+        <span class="chat-header-title">LIVE CHAT</span>
+        <span id="chat-mode-label">OBS BOX</span>
+      </div>
+      <div class="chat-slot" id="chat-slot">
+        <div class="chat-box-markers" id="chat-box-markers"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ================================================================
+      // PENGATURAN UKURAN MATA (Silakan ubah nilai di sini)
+      // - eyeScale  : 1.0 = full screen; >1.0 = lebih zoom-in; <1.0 = lebih zoom-out
+      // - pupilScale: 1.0 = ukuran pupil default; 0.75 = lebih kecil; 1.35 = lebih besar
+      // - amberReach: sebaran ring amber (0.35 = ringkas; 0.55 = lebih lebar)
+      // ================================================================
+      const EYE_CONFIG = {
+        eyeScale: 0.8,
+        pupilScale: 1.0,
+        amberReach: 0.44
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const root = document.documentElement;
+      const sceneEl = document.getElementById("scene");
+      const stagePanelEl = document.getElementById("stage-panel");
+
+      const paramStr = (key, fallback = "") => {
+        const val = params.get(key);
+        return val === null ? fallback : val.trim();
+      };
+
+      const cleanHandle = (raw) => raw.replace(/^@+/, "");
+
+      // 1. Theme & Background
+      const theme = paramStr("theme", "light").toLowerCase() === "dark" ? "dark" : "light";
+      const isDarkTheme = theme === "dark";
+      if (isDarkTheme) {
+        root.setAttribute("data-theme", "dark");
+      } else {
+        root.removeAttribute("data-theme");
+      }
+
+      const isTransparentBg = paramStr("bg").toLowerCase() === "transparent";
+      if (isTransparentBg) {
+        root.setAttribute("data-bg", "transparent");
+      }
+
+      // 2. Identity & Title
+      const streamer = paramStr("streamer") || "CHANNEL 01";
+      const titleText = paramStr("title") || "STREAM STARTING";
+      document.getElementById("streamer-el").textContent = streamer;
+      document.getElementById("title-el").textContent = titleText;
+
+      // 3. Social Handles
+      const socials = [
+        { key: "IG", val: cleanHandle(paramStr("ig")) },
+        { key: "TT", val: cleanHandle(paramStr("tt")) },
+        { key: "YT", val: cleanHandle(paramStr("yt")) }
+      ].filter((s) => s.val.length > 0);
+
+      const socialsStrip = document.getElementById("socials-strip");
+      if (socials.length > 0) {
+        socialsStrip.hidden = false;
+        for (const item of socials) {
+          const span = document.createElement("span");
+          span.className = "social-item";
+          const k = document.createElement("span");
+          k.className = "social-key";
+          k.textContent = item.key;
+          const v = document.createElement("span");
+          v.className = "social-val";
+          v.textContent = "@" + item.val;
+          span.appendChild(k);
+          span.appendChild(v);
+          socialsStrip.appendChild(span);
+        }
+      }
+
+      // 4. Countdown (minus)
+      const minusRaw = paramStr("minus");
+      const minusVal = minusRaw ? parseFloat(minusRaw) : 0;
+      const countdownBlock = document.getElementById("countdown-block");
+      const countdownValueEl = document.getElementById("countdown-value");
+
+      const formatTime = (totalSec) => {
+        const s = Math.max(0, Math.ceil(totalSec));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+      };
+
+      let countdownEndMs = 0;
+      let countdownFinished = false;
+      if (Number.isFinite(minusVal) && minusVal > 0) {
+        const totalMs = minusVal * 60 * 1000;
+        countdownEndMs = performance.now() + totalMs;
+        countdownBlock.hidden = false;
+        countdownValueEl.textContent = formatTime(totalMs / 1000);
+      }
+
+      // 5. Chat Resolution
+      const rawChat = paramStr("chat").toLowerCase();
+      const chatId = paramStr("chatId");
+      let chatMode = "box";
+      if (rawChat === "off" || rawChat === "none" || rawChat === "hide") {
+        chatMode = "off";
+      } else if (rawChat === "box") {
+        chatMode = "box";
+      } else if (!rawChat && chatId) {
+        chatMode = "iframe";
+      }
+
+      const rawChatBg = paramStr("chatBg").toLowerCase();
+      const chatCrop = paramStr("chatCrop") === "1";
+      const chatSlot = document.getElementById("chat-slot");
+      const chatMarkers = document.getElementById("chat-box-markers");
+      const chatModeLabel = document.getElementById("chat-mode-label");
+
+      let resolvedChatTone = theme;
+      let isChatCutout = false;
+
+      if (rawChatBg === "light" || rawChatBg === "dark") {
+        resolvedChatTone = rawChatBg;
+        root.setAttribute("data-chat-bg", resolvedChatTone);
+      }
+      root.setAttribute("data-iframe-tone", resolvedChatTone);
+
+      if (chatMode === "off") {
+        sceneEl.classList.add("is-chat-hidden");
+      } else if (chatMode === "iframe") {
+        chatMarkers.hidden = true;
+        chatModeLabel.textContent = "YOUTUBE LIVE";
+        if (chatCrop) {
+          root.setAttribute("data-chat-crop", "1");
+        }
+        const host = window.location.hostname || "localhost";
+        const darkQuery = resolvedChatTone === "dark" ? "&dark_theme=1" : "";
+        const chatUrl = `https://www.youtube.com/live_chat?is_popout=1&v=${encodeURIComponent(chatId)}&embed_domain=${encodeURIComponent(host)}${darkQuery}`;
+
+        const wrap = document.createElement("div");
+        wrap.className = "chat-iframe-wrap";
+        const iframe = document.createElement("iframe");
+        iframe.className = "chat-iframe";
+        iframe.src = chatUrl;
+        iframe.title = "YouTube Live Chat";
+        iframe.allow = "autoplay";
+        wrap.appendChild(iframe);
+        chatSlot.appendChild(wrap);
+      } else {
+        if (rawChatBg === "transparent") {
+          isChatCutout = true;
+          root.setAttribute("data-chat-cutout", "1");
+          chatModeLabel.textContent = "CUTOUT";
+        } else {
+          chatModeLabel.textContent = "OBS BOX";
+        }
+      }
+
+      // 6. Custom Fullscreen Media (media / legacy img alias)
+      const mediaUrl = paramStr("media") || paramStr("img");
+      const mediaAudio = paramStr("mediaAudio") === "1";
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
+
+      const bgMediaLayer = document.getElementById("bg-media-layer");
+      const bgMediaMotion = document.getElementById("bg-media-motion");
+      let externalMediaActive = false;
+      let ytMediaIframe = null;
+
+      const extractYouTubeId = (urlStr) => {
+        try {
+          const u = new URL(urlStr, window.location.href);
+          const h = u.hostname.replace(/^www\./, "").toLowerCase();
+          if (h === "youtu.be") {
+            return u.pathname.split("/").filter(Boolean)[0] || "";
+          }
+          if (h === "youtube.com" || h === "m.youtube.com" || h === "youtube-nocookie.com") {
+            if (u.pathname === "/watch") return u.searchParams.get("v") || "";
+            const parts = u.pathname.split("/").filter(Boolean);
+            if (parts.length >= 2 && (parts[0] === "shorts" || parts[0] === "embed" || parts[0] === "live")) {
+              return parts[1];
+            }
+          }
+        } catch (_) {
+          return "";
+        }
+        return "";
+      };
+
+      const getUrlPathname = (urlStr) => {
+        try {
+          return new URL(urlStr, window.location.href).pathname.toLowerCase();
+        } catch (_) {
+          return urlStr.split("?")[0].split("#")[0].toLowerCase();
+        }
+      };
+
+      const layoutYoutubeCoverIframe = () => {
+        if (!ytMediaIframe) return;
+        const w = bgMediaMotion.clientWidth || window.innerWidth;
+        const h = bgMediaMotion.clientHeight || window.innerHeight;
+        if (w <= 0 || h <= 0) return;
+        if (w / h >= 16 / 9) {
+          ytMediaIframe.style.width = `${Math.ceil(w)}px`;
+          ytMediaIframe.style.height = `${Math.ceil((w * 9) / 16)}px`;
+        } else {
+          ytMediaIframe.style.height = `${Math.ceil(h)}px`;
+          ytMediaIframe.style.width = `${Math.ceil((h * 16) / 9)}px`;
+        }
+      };
+
+      const activateMediaLayer = (el) => {
+        bgMediaMotion.innerHTML = "";
+        bgMediaMotion.appendChild(el);
+        bgMediaLayer.classList.add("is-active");
+        externalMediaActive = true;
+        layoutYoutubeCoverIframe();
+      };
+
+      const fallbackToProceduralEye = () => {
+        bgMediaLayer.classList.remove("is-active");
+        bgMediaMotion.innerHTML = "";
+        ytMediaIframe = null;
+        externalMediaActive = false;
+      };
+
+      if (mediaUrl) {
+        const ytId = extractYouTubeId(mediaUrl);
+        const pathLower = getUrlPathname(mediaUrl);
+        const isVideo = /\.(mp4|webm|mov|m4v|ogv)$/.test(pathLower);
+
+        if (ytId) {
+          const wrap = document.createElement("div");
+          wrap.className = "bg-media-iframe-wrap";
+          const iframe = document.createElement("iframe");
+          iframe.className = "bg-media-iframe";
+          const muteFlag = mediaAudio ? 0 : 1;
+          iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=${muteFlag}&loop=1&playlist=${encodeURIComponent(ytId)}&controls=0&modestbranding=1&rel=0`;
+          iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+          iframe.title = "Media Background";
+          iframe.addEventListener("error", fallbackToProceduralEye);
+          ytMediaIframe = iframe;
+          wrap.appendChild(iframe);
+          activateMediaLayer(wrap);
+        } else if (isVideo) {
+          const video = document.createElement("video");
+          video.className = "bg-media-el";
+          video.autoplay = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.muted = !mediaAudio;
+          if (!mediaAudio) video.setAttribute("muted", "");
+          video.src = mediaUrl;
+          video.addEventListener("error", fallbackToProceduralEye);
+          activateMediaLayer(video);
+          const p = video.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              if (!video.muted) {
+                video.muted = true;
+                video.setAttribute("muted", "");
+                video.play().catch(fallbackToProceduralEye);
+              }
+            });
+          }
+        } else {
+          const img = document.createElement("img");
+          img.className = "bg-media-el";
+          img.alt = "Custom Ocular Background";
+          img.addEventListener("error", fallbackToProceduralEye);
+          img.src = mediaUrl;
+          activateMediaLayer(img);
+        }
+      }
+
+      // 7. WebGL1 Photorealistic Fullscreen Iris + Refractive Glass Droplets Engine
+      const canvas = document.getElementById("eyeball-canvas");
+      const gl = canvas.getContext("webgl", {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false
+      }) || canvas.getContext("experimental-webgl", {
+        alpha: true,
+        premultipliedAlpha: true
+      });
+
+      const bgMediaMotionEl = document.getElementById("bg-media-motion");
+      const telemetryEl = document.getElementById("telemetry-readout");
+
+      const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const mulberry32 = (seed) => {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      };
+
+      // Droplets physics (24 hero & medium droplets + wet trail canvas)
+      const NUM_DROPS = 24;
+      const drops = [];
+      const dropData = new Float32Array(NUM_DROPS * 4);
+      const dropRand = mulberry32(4207);
+
+      for (let i = 0; i < 16; i++) {
+        drops.push({
+          u: 0.04 + dropRand() * 0.92,
+          v: 0.05 + dropRand() * 0.90,
+          r: 7.5 + dropRand() * 11.5,
+          elong: 1.08 + dropRand() * 0.16,
+          sliding: false,
+          vy: 0,
+          pauseUntil: 0,
+          phase: dropRand() * Math.PI * 2
+        });
+      }
+
+      for (let i = 0; i < 8; i++) {
+        drops.push({
+          u: 0.07 + dropRand() * 0.86,
+          v: dropRand(),
+          r: 13.0 + dropRand() * 12.0,
+          elong: 1.22 + dropRand() * 0.16,
+          sliding: true,
+          vy: 0.008 + dropRand() * 0.014,
+          pauseUntil: 0,
+          phase: dropRand() * Math.PI * 2
+        });
+      }
+
+      // Wet condensation-clearing trail texture (256 x 256 POT)
+      const trailCanvas = document.createElement("canvas");
+      trailCanvas.width = 256;
+      trailCanvas.height = 256;
+      const trailCtx = trailCanvas.getContext("2d");
+      trailCtx.fillStyle = "#000000";
+      trailCtx.fillRect(0, 0, 256, 256);
+
+      const updateDropletsAndTrails = (dt, now, scaleUnit, W, H) => {
+        // Slowly heal/refog wiped trails over time
+        trailCtx.fillStyle = "rgba(0, 0, 0, 0.012)";
+        trailCtx.fillRect(0, 0, 256, 256);
+
+        for (let i = 0; i < NUM_DROPS; i++) {
+          const d = drops[i];
+          if (d.sliding && now >= d.pauseUntil) {
+            if (Math.random() < 0.011) {
+              d.pauseUntil = now + 450 + Math.random() * 1300;
+            } else {
+              const prevU = d.u;
+              const prevV = d.v;
+              d.v += d.vy * dt;
+              d.u += Math.sin(now * 0.002 + d.phase) * 0.00018;
+
+              // Draw clear wet trail where droplet wiped condensation
+              const tr = Math.max(2.5, (d.r * 0.42 * scaleUnit / Math.max(1, W)) * 256.0);
+              trailCtx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+              trailCtx.lineWidth = tr * 2.0;
+              trailCtx.lineCap = "round";
+              trailCtx.beginPath();
+              trailCtx.moveTo(prevU * 256, prevV * 256);
+              trailCtx.lineTo(d.u * 256, d.v * 256);
+              trailCtx.stroke();
+
+              if (d.v > 1.07) {
+                d.v = -0.05;
+                d.u = 0.07 + Math.random() * 0.86;
+              }
+            }
+          }
+          dropData[i * 4 + 0] = d.u;
+          dropData[i * 4 + 1] = d.v;
+          dropData[i * 4 + 2] = d.r * scaleUnit;
+          dropData[i * 4 + 3] = d.elong;
+        }
+      };
+
+      // WebGL Shaders
+      const quadVS = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      // Bake Shader: 2048 x 1024 Seamless Organic Macro Iris Texture (3D Domain-Warped FBM + Micro-Relief + Freckles + Feathery Stroma)
+      const bakeIrisFS = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform float uAmberReach;
+
+        float hash13(vec3 p3) {
+          p3 = fract(p3 * 0.1031);
+          p3 += dot(p3, p3.zyx + 31.32);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        float noise3(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          vec3 u = f * f * (3.0 - 2.0 * f);
+          float n000 = hash13(i + vec3(0.0, 0.0, 0.0));
+          float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
+          float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
+          float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
+          float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
+          float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
+          float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
+          float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
+          float nx00 = mix(n000, n100, u.x);
+          float nx10 = mix(n010, n110, u.x);
+          float nx01 = mix(n001, n101, u.x);
+          float nx11 = mix(n011, n111, u.x);
+          float nxy0 = mix(nx00, nx10, u.y);
+          float nxy1 = mix(nx01, nx11, u.y);
+          return mix(nxy0, nxy1, u.z);
+        }
+
+        float fbm3(vec3 p) {
+          float sum = 0.0;
+          float amp = 0.5;
+          float norm = 0.0;
+          for (int i = 0; i < 5; i++) {
+            sum += amp * noise3(p);
+            norm += amp;
+            p = p * 2.07 + vec3(13.7, 7.3, 5.1);
+            amp *= 0.52;
+          }
+          return sum / norm;
+        }
+
+        float irisHeight(float theta, float v) {
+          float ca = cos(theta);
+          float sa = sin(theta);
+          vec3 baseP = vec3(ca * 7.5, sa * 7.5, v * 4.4);
+          vec3 warp = vec3(
+            fbm3(baseP) - 0.5,
+            fbm3(baseP + vec3(11.4, 6.2, 3.1)) - 0.5,
+            fbm3(baseP + vec3(4.7, 15.8, 8.3)) - 0.5
+          );
+          float fibA = fbm3(vec3(ca * 15.0 + warp.x * 3.4, sa * 15.0 + warp.y * 3.4, v * 5.6 + warp.z * 1.4));
+          float fibB = fbm3(vec3(ca * 30.0 + warp.x * 4.8, sa * 30.0 + warp.y * 4.8, v * 11.2 + warp.z * 2.1));
+          float fibC = noise3(vec3(ca * 58.0 + warp.x * 5.5, sa * 58.0 + warp.y * 5.5, v * 22.0 + warp.z * 2.4));
+          return fibA * 0.44 + fibB * 0.36 + fibC * 0.20;
+        }
+
+        void main() {
+          float theta = vUv.x * 6.28318530718;
+          float v = vUv.y;
+          float ca = cos(theta);
+          float sa = sin(theta);
+
+          // Sample main height + slight angular offset for realistic 3D fiber micro-relief shading
+          float dTheta = 0.0042;
+          float hC = irisHeight(theta, v);
+          float hR = irisHeight(theta + dTheta, v);
+          float hL = irisHeight(theta - dTheta, v);
+          float relief = clamp((hR - hL) * 4.8, -0.35, 0.35);
+
+          // Sharp organic contrast S-curve on fibrous collagen
+          float f = smoothstep(0.32, 0.72, hC);
+          float fineFilament = smoothstep(0.45, 0.85, hC);
+
+          // Scattered dark pigment freckles & branching stromal crypt fissures (Fuchs' crypts)
+          float nSpotA = noise3(vec3(ca * 24.0, sa * 24.0, v * 28.0));
+          float nSpotB = noise3(vec3(ca * 14.0 + 7.1, sa * 14.0 + 3.4, v * 16.0 + 9.2));
+          float freckles = smoothstep(0.22, 0.06, nSpotA * nSpotB);
+
+          float cryptBroad = fbm3(vec3(ca * 8.5 + 3.1, sa * 8.5 + 9.4, v * 6.2 + 2.0));
+          float cryptPits = smoothstep(0.41, 0.24, cryptBroad) * smoothstep(0.18, 0.55, v);
+
+          // Starburst collarette boundary (jagged feathered boundary from amber to ivory/slate)
+          float collNoise = fbm3(vec3(ca * 4.8 + 1.5, sa * 4.8 + 4.2, 1.8)) - 0.5;
+          float fineColl = fbm3(vec3(ca * 13.0, sa * 13.0, 3.1)) - 0.5;
+          float collV = uAmberReach + collNoise * 0.34 + fineColl * 0.16;
+
+          float amberCore = 1.0 - smoothstep(collV - 0.14, collV + 0.09, v);
+          float amberRays = smoothstep(0.38, 0.78, hC) * (1.0 - smoothstep(0.0, 0.24, abs(v - collV)));
+          float amberMix = clamp(amberCore + amberRays * 0.58, 0.0, 1.0);
+
+          // Color palette extracted directly from reference iris image
+          vec3 amberDark = vec3(0.30, 0.14, 0.06);
+          vec3 amberMid  = vec3(0.76, 0.45, 0.18);
+          vec3 amberHi   = vec3(0.95, 0.80, 0.55);
+
+          vec3 outerDark = vec3(0.18, 0.22, 0.25);
+          vec3 outerMid  = vec3(0.54, 0.60, 0.63);
+          vec3 outerHi   = vec3(0.91, 0.91, 0.88);
+
+          float midGlow = sin(clamp((v - 0.04) / 0.82, 0.0, 1.0) * 3.14159265);
+
+          vec3 innerCol = mix(amberDark, amberMid, f);
+          innerCol = mix(innerCol, amberHi, fineFilament * (0.42 + 0.52 * midGlow));
+
+          vec3 outerCol = mix(outerDark, outerMid, f);
+          outerCol = mix(outerCol, outerHi, fineFilament * (0.50 + 0.45 * midGlow));
+
+          vec3 col = mix(outerCol, innerCol, amberMix);
+
+          // Micro-relief bevel lighting on individual collagen strands
+          col += relief * mix(vec3(0.16, 0.18, 0.20), vec3(0.24, 0.17, 0.10), amberMix);
+
+          // Apply dark espresso freckles in amber & deep charcoal crypts in outer stroma
+          vec3 freckCol = mix(vec3(0.13, 0.15, 0.17), vec3(0.17, 0.07, 0.03), amberMix);
+          float darkMask = clamp(freckles * 0.76 + cryptPits * 0.68, 0.0, 0.88);
+          col = mix(col, freckCol, darkMask);
+
+          // Inner pupil sphincter ruff darkening (deep furrowed creases near v = 0)
+          float ruff = 1.0 - smoothstep(0.0, 0.08, v);
+          col = mix(col, vec3(0.22, 0.10, 0.04), ruff * 0.72);
+
+          // Outer steel-slate limbal ring (v = 0.78 .. 1.0)
+          float limb = smoothstep(0.76, 1.0, v);
+          vec3 limbalSlate = mix(vec3(0.24, 0.31, 0.37), vec3(0.36, 0.45, 0.53), f * 0.45);
+          col = mix(col, limbalSlate, limb * limb * 0.85);
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      // Pass 1: Fullscreen 3D Eye Renderer (native resolution, bicubic-sharpened texture sampling, zero pixelation!)
+      const eyeSceneFS = `
+        precision highp float;
+        varying vec2 vUv;
+
+        uniform sampler2D uIrisTex;
+        uniform vec2 uResolution;
+        uniform vec2 uEyeCenter;
+        uniform float uIrisRadius;
+        uniform float uPupilR;
+        uniform vec2 uGaze;
+        uniform float uBlink;
+        uniform float uTransparentBg;
+        uniform float uDarkTheme;
+
+        // 4-tap smooth Catmull-Rom-inspired offset filter on polar iris texture
+        vec3 sampleIrisSmooth(vec2 uv) {
+          vec2 texSize = vec2(2048.0, 1024.0);
+          vec2 invTex = 1.0 / texSize;
+          vec3 c0 = texture2D(uIrisTex, uv).rgb;
+          vec3 c1 = texture2D(uIrisTex, uv + vec2(invTex.x * 0.5, 0.0)).rgb;
+          vec3 c2 = texture2D(uIrisTex, uv - vec2(invTex.x * 0.5, 0.0)).rgb;
+          vec3 c3 = texture2D(uIrisTex, uv + vec2(0.0, invTex.y * 0.5)).rgb;
+          vec3 c4 = texture2D(uIrisTex, uv - vec2(0.0, invTex.y * 0.5)).rgb;
+          return c0 * 0.52 + (c1 + c2 + c3 + c4) * 0.12;
+        }
+
+        void main() {
+          vec2 pUv = vec2(vUv.x, 1.0 - vUv.y);
+          vec2 px = pUv * uResolution;
+          vec2 centerPx = uEyeCenter * uResolution;
+          vec2 d = (px - centerPx) / max(1.0, uIrisRadius);
+          float dLen = length(d);
+
+          float eyeAlpha = 1.0;
+          if (uTransparentBg > 0.5) {
+            eyeAlpha = 1.0 - smoothstep(0.955, 1.0, dLen);
+            if (eyeAlpha <= 0.001) {
+              gl_FragColor = vec4(0.0);
+              return;
+            }
+          }
+
+          // 3D sphere rotation
+          float rClamp = min(dLen, 0.998);
+          float nz = sqrt(max(0.001, 1.0 - rClamp * rClamp));
+          float cy = cos(-uGaze.x);
+          float sy = sin(-uGaze.x);
+          float cp = cos(-uGaze.y);
+          float sp = sin(-uGaze.y);
+
+          float lx = d.x * cy - nz * sy;
+          float rz = d.x * sy + nz * cy;
+          float ly = d.y * cp - rz * sp;
+
+          float rNorm = length(vec2(lx, ly));
+          float theta = atan(ly, lx);
+          float uAngle = fract(theta / 6.28318530718 + 1.0);
+
+          // Organic scalloped pupil edge (smooth multi-harmonic)
+          float pJitter = (
+            sin(theta * 7.0 + 1.2) * 0.35 +
+            sin(theta * 17.0 + 2.8) * 0.40 +
+            sin(theta * 31.0 + 0.5) * 0.25
+          ) * 0.0042;
+          float pEdge = uPupilR + pJitter;
+
+          // Anti-aliased pixel width in normalized radius units
+          float aa = max(0.0018, 1.4 / max(1.0, uIrisRadius));
+
+          float vLin = clamp((max(rNorm, pEdge) - pEdge) / max(0.001, 1.0 - pEdge), 0.0, 1.0);
+          float vMapped = pow(vLin, 0.68);
+          vec3 irisCol = sampleIrisSmooth(vec2(uAngle, clamp(vMapped, 0.002, 0.998)));
+
+          // Smooth deep abyssal pupil (#01050e)
+          vec3 pupilCol = vec3(0.004, 0.020, 0.055);
+          float pupilMask = smoothstep(pEdge - aa, pEdge + aa, rNorm);
+          vec3 col = mix(pupilCol, irisCol, pupilMask);
+
+          // If user zooms out so dLen > 0.955 on opaque canvas, feather cleanly into shaded sclera
+          if (uTransparentBg < 0.5 && dLen > 0.95) {
+            float limbBlend = smoothstep(0.95, 1.015, dLen);
+            vec3 scleraBase = uDarkTheme > 0.5 ? vec3(0.075, 0.090, 0.112) : vec3(0.89, 0.87, 0.84);
+            float rimShade = smoothstep(1.35, 0.96, dLen);
+            vec3 outerTone = mix(scleraBase * 0.72, scleraBase, rimShade);
+            col = mix(col, outerTone, limbBlend);
+          }
+
+          // Azimuthal 3D caustic lighting (top-right cool illumination, bottom-left limbal shadow)
+          float diag = (pUv.x - 0.5) * 0.7 + (0.5 - pUv.y) * 0.7;
+          col *= 1.0 - smoothstep(0.2, -0.8, diag) * 0.24;
+          col += vec3(0.11, 0.15, 0.19) * smoothstep(0.15, 0.85, diag) * 0.55 * pupilMask;
+
+          // Studio corneal specular catchlight (-148 deg matching reference photo)
+          float visR = min(uResolution.x, uResolution.y) * 0.45;
+          vec2 catchPos = centerPx + vec2(-0.37 + uGaze.x * 0.12, -0.33 + uGaze.y * 0.12) * visR;
+          float catchDist = length(px - catchPos) / (visR * 0.13);
+          float catchGlow = exp(-catchDist * catchDist * 2.1);
+          col = mix(col, vec3(1.0, 0.995, 0.985), clamp(catchGlow * 0.92, 0.0, 0.96));
+
+          // Subtle secondary lower-right aqueous reflection
+          vec2 secPos = centerPx + vec2(0.44 + uGaze.x * 0.08, 0.34 + uGaze.y * 0.08) * visR;
+          float secDist = length(px - secPos) / (visR * 0.065);
+          col += vec3(0.76, 0.84, 0.92) * exp(-secDist * secDist * 2.5) * 0.20;
+
+          // Soft corner vignette to anchor fullscreen composition
+          if (uTransparentBg < 0.5) {
+            float edgeDist = length((pUv - uEyeCenter) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0));
+            col *= 1.0 - smoothstep(0.45, 1.25, edgeDist) * 0.28;
+          }
+
+          // Cinematic eyelid blink shutter
+          if (uBlink > 0.004) {
+            float meetY = uEyeCenter.y + 0.07;
+            float topY = mix(-0.06, meetY, uBlink);
+            float botY = mix(1.06, meetY, uBlink);
+            float arch = 0.055 * sin(uBlink * 3.14159265) * (1.0 - pow(abs(pUv.x - uEyeCenter.x) * 1.5, 2.0));
+            float uEdge = topY + arch;
+            float lEdge = botY + arch;
+
+            if (uTransparentBg > 0.5) {
+              float openMask = smoothstep(uEdge - 0.008, uEdge + 0.008, pUv.y) *
+                               (1.0 - smoothstep(lEdge - 0.008, lEdge + 0.008, pUv.y));
+              eyeAlpha *= openMask;
+            } else {
+              float lidShadow = smoothstep(uEdge + 0.05, uEdge - 0.01, pUv.y) * 0.45;
+              col *= (1.0 - lidShadow);
+              float lidCovTop = smoothstep(uEdge + 0.016, uEdge - 0.005, pUv.y);
+              float lidCovBot = smoothstep(lEdge - 0.016, lEdge + 0.005, pUv.y);
+              float lidCov = clamp(lidCovTop + lidCovBot, 0.0, 1.0);
+              col = mix(col, vec3(0.022, 0.026, 0.036), lidCov);
+            }
+          }
+
+          gl_FragColor = vec4(col * eyeAlpha, eyeAlpha);
+        }
+      `;
+
+      // Pass 2: Optical Glass + Procedural Micro-Mist + 24 Refractive Water Droplets Compositor
+      const glassFS = `
+        precision highp float;
+        varying vec2 vUv;
+
+        uniform sampler2D uEyeTex;
+        uniform sampler2D uTrailTex;
+        uniform vec2 uResolution;
+        uniform vec4 uDrops[24];
+        uniform vec4 uCutoutRect;
+        uniform float uDropScale;
+        uniform float uMediaMode;
+        uniform float uTransparentBg;
+        uniform float uBlink;
+        uniform vec2 uEyeCenter;
+        uniform vec2 uGaze;
+
+        float hash12(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        vec2 hash22(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.xx + p3.yz) * p3.zy);
+        }
+
+        // Seamless jittered micro-condensation droplets across glass
+        void evalMicroLayer(vec2 px, float gridPx, float seedOffset, out float mask, out vec2 nxy) {
+          vec2 g = px / gridPx;
+          vec2 id = floor(g);
+          vec2 f = fract(g);
+          mask = 0.0;
+          nxy = vec2(0.0);
+
+          for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+              vec2 nb = vec2(float(x), float(y));
+              vec2 cellId = id + nb;
+              float rnd = hash12(cellId + seedOffset);
+              if (rnd > 0.42) {
+                vec2 j = hash22(cellId * 1.37 + seedOffset);
+                vec2 center = nb + 0.22 + j * 0.56 - f;
+                center.y /= 1.12; // slight vertical gravity sag
+                float r = mix(0.09, 0.28, fract(rnd * 17.3));
+                float d = length(center);
+                if (d < r) {
+                  float m = smoothstep(r, r - 0.045, d);
+                  mask = max(mask, m);
+                  nxy = center / max(0.001, r);
+                }
+              }
+            }
+          }
+        }
+
+        // Organic sagging teardrop SDF for medium & hero drops
+        float evalDropSDF(vec2 deltaPx, float r, float elong) {
+          float ny = deltaPx.y / (r * elong);
+          float sag = 1.0 + clamp(ny, -0.8, 0.9) * 0.16;
+          vec2 q = vec2(deltaPx.x / (r * sag), ny);
+          return (length(q) - 1.0) * r;
+        }
+
+        void main() {
+          vec2 pUv = vec2(vUv.x, 1.0 - vUv.y);
+          vec2 px = pUv * uResolution;
+
+          // True alpha=0 cutout for chatBg=transparent
+          if (uCutoutRect.z > uCutoutRect.x &&
+              pUv.x >= uCutoutRect.x && pUv.x <= uCutoutRect.z &&
+              pUv.y >= uCutoutRect.y && pUv.y <= uCutoutRect.w) {
+            gl_FragColor = vec4(0.0);
+            return;
+          }
+
+          vec4 baseSample = uMediaMode > 0.5 ? vec4(0.0) : texture2D(uEyeTex, vUv);
+          if (uTransparentBg > 0.5 && uMediaMode < 0.5 && baseSample.a <= 0.002) {
+            gl_FragColor = vec4(0.0);
+            return;
+          }
+
+          vec3 col = baseSample.rgb;
+          float outAlpha = uMediaMode > 0.5 ? 0.0 : baseSample.a;
+
+          // Subtle diagonal glass reflection sweep
+          if (uTransparentBg < 0.5) {
+            float glassBand = exp(-pow((pUv.x * 0.72 + pUv.y * 0.48) - 0.42, 2.0) * 18.0);
+            if (uMediaMode > 0.5) {
+              col += vec3(0.88, 0.93, 0.98) * glassBand * 0.08;
+              outAlpha = max(outAlpha, glassBand * 0.08);
+            } else {
+              col += vec3(0.88, 0.93, 0.98) * glassBand * 0.055;
+            }
+          }
+
+          // Sample cleared sliding trails
+          float trailClear = texture2D(uTrailTex, pUv).r;
+
+          // Subtle misty condensation haze wiped clean by sliding trails
+          if (uTransparentBg < 0.5 && uMediaMode < 0.5) {
+            float mist = (1.0 - trailClear * 0.92) * 0.045;
+            col = mix(col, vec3(0.78, 0.84, 0.89), mist);
+          }
+
+          // Micro condensation beads (2 scales)
+          float m1, m2;
+          vec2 n1, n2;
+          evalMicroLayer(px, 24.0 * uDropScale, 11.3, m1, n1);
+          evalMicroLayer(px, 14.0 * uDropScale, 47.9, m2, n2);
+
+          float microMask = max(m1, m2 * 0.85) * (1.0 - smoothstep(0.18, 0.65, trailClear));
+          vec2 microN = m1 >= m2 * 0.85 ? n1 : n2;
+
+          if (microMask > 0.01) {
+            float mr2 = dot(microN, microN);
+            float mRim = smoothstep(0.55, 0.98, mr2);
+            float mGlint = exp(-length(microN - vec2(-0.38, -0.38)) * 5.2);
+            float mCaustic = smoothstep(0.25, 0.88, dot(microN, vec2(0.65, 0.75))) * 0.35;
+
+            if (uMediaMode < 0.5) {
+              vec2 rUv = clamp(vUv + vec2(-microN.x, microN.y) * 0.0055, 0.002, 0.998);
+              vec3 refrCol = texture2D(uEyeTex, rUv).rgb;
+              refrCol = mix(refrCol, refrCol * 0.55, mRim * 0.65);
+              refrCol += vec3(1.0, 0.98, 0.94) * (mCaustic * 0.45 + mGlint * 0.88);
+              col = mix(col, refrCol, microMask * 0.88);
+            } else {
+              vec3 beadCol = vec3(0.85, 0.90, 0.95) * (mCaustic + mGlint) - vec3(0.15) * mRim;
+              float beadA = clamp((mRim * 0.38 + mGlint * 0.85 + mCaustic * 0.35) * microMask, 0.0, 0.85);
+              col = mix(col, clamp(beadCol, 0.0, 1.0), beadA);
+              outAlpha = max(outAlpha, beadA);
+            }
+          }
+
+          // Subtle glistening wet sheen along wiped trails
+          if (trailClear > 0.12) {
+            float trailEdge = smoothstep(0.15, 0.55, trailClear) * (1.0 - smoothstep(0.55, 0.92, trailClear));
+            col += vec3(0.95, 0.97, 1.0) * trailEdge * 0.08;
+            if (uMediaMode > 0.5) outAlpha = max(outAlpha, trailEdge * 0.14);
+          }
+
+          // 24 Hero & Medium Refractive Water Droplets
+          vec2 lightDir = normalize(vec2(-0.62, -0.68));
+          vec2 halfVec = normalize(vec2(-0.42, -0.46));
+
+          for (int i = 0; i < 24; i++) {
+            vec4 d = uDrops[i];
+            if (d.z <= 0.5) continue;
+
+            vec2 dCenterPx = d.xy * uResolution;
+            vec2 delta = px - dCenterPx;
+            float r = d.z;
+            float elong = d.w;
+
+            // Fast bounding reject
+            if (abs(delta.x) > r * 1.45 || abs(delta.y) > r * elong * 1.55) continue;
+
+            float sdf = evalDropSDF(delta, r, elong);
+
+            // External drop shadow & focused lower caustic on glass beneath droplet
+            if (sdf > -1.0 && sdf < r * 0.45) {
+              vec2 shDelta = delta - vec2(r * 0.15, r * 0.20);
+              float shSdf = evalDropSDF(shDelta, r * 1.02, elong);
+              float shMask = (1.0 - smoothstep(-0.5, r * 0.28, shSdf)) * smoothstep(-1.0, 1.5, sdf);
+              col *= (1.0 - shMask * 0.36);
+
+              vec2 cPos = delta - vec2(r * 0.14, r * elong * 0.72);
+              float cGlow = exp(-dot(cPos, cPos) / max(1.0, r * r * 0.48)) * smoothstep(-0.5, r * 0.35, sdf);
+              col += vec3(1.0, 0.96, 0.88) * cGlow * 0.26;
+
+              if (uMediaMode > 0.5) {
+                outAlpha = max(outAlpha, clamp(shMask * 0.36 + cGlow * 0.24, 0.0, 0.65));
+              }
+            }
+
+            // Inside convex droplet dome
+            if (sdf < 1.2) {
+              float dropMask = 1.0 - smoothstep(-0.8, 1.0, sdf);
+              vec2 normXY = vec2(delta.x / (r * 1.05), delta.y / (r * elong));
+              float r2 = clamp(dot(normXY, normXY), 0.0, 0.995);
+              float nz = sqrt(1.0 - r2);
+              vec3 N = normalize(vec3(normXY, nz * 0.85));
+
+              float rim = smoothstep(0.55, 0.99, r2);
+              float innerCaustic = pow(max(0.0, dot(normXY, -lightDir)), 2.2) * smoothstep(0.15, 0.85, r2);
+              float specPrimary = pow(max(0.0, dot(N, normalize(vec3(halfVec, 0.82)))), 95.0);
+              float specSoft = pow(max(0.0, dot(N, normalize(vec3(halfVec, 0.76)))), 18.0) * 0.22;
+              float specBottom = exp(-length(normXY - vec2(0.35, 0.56)) * 6.5) * 0.42;
+
+              if (uMediaMode < 0.5) {
+                // Live inverted & convex-magnified iris refraction from eyeSceneFBO!
+                vec2 refractPx = delta * -1.18 - N.xy * (r * 0.42);
+                vec2 samplePosPx = dCenterPx + refractPx;
+                vec2 rUv = clamp(vec2(samplePosPx.x / uResolution.x, 1.0 - samplePosPx.y / uResolution.y), 0.002, 0.998);
+                vec3 refr = texture2D(uEyeTex, rUv).rgb;
+
+                refr *= (1.0 - rim * 0.52);
+                refr += vec3(1.0, 0.97, 0.90) * (innerCaustic * 0.28 + specSoft + specBottom);
+                refr = mix(refr, vec3(1.0), clamp(specPrimary * 0.96, 0.0, 0.98));
+                // Crisp outer glass meniscus highlight
+                refr += vec3(0.92, 0.96, 1.0) * smoothstep(0.84, 0.97, r2) * 0.16;
+
+                col = mix(col, refr, dropMask);
+              } else {
+                // Pure optical glass droplet overlay over external DOM media
+                vec3 glassCol = vec3(0.04, 0.06, 0.09) * rim * 0.75 +
+                                vec3(1.0, 0.98, 0.94) * (innerCaustic * 0.45 + specSoft + specBottom + specPrimary);
+                float gAlpha = clamp((rim * 0.52 + innerCaustic * 0.34 + specSoft + specBottom + specPrimary) * dropMask, 0.0, 0.95);
+                col = mix(col, clamp(glassCol, 0.0, 1.0), gAlpha);
+                outAlpha = max(outAlpha, gAlpha);
+              }
+            }
+          }
+
+          // When external media is active, also render studio catchlight & eyelid blink over media
+          if (uMediaMode > 0.5) {
+            float visR = min(uResolution.x, uResolution.y) * 0.45;
+            vec2 centerPx = uEyeCenter * uResolution;
+            vec2 catchPos = centerPx + vec2(-0.37 + uGaze.x * 0.12, -0.33 + uGaze.y * 0.12) * visR;
+            float catchDist = length(px - catchPos) / (visR * 0.13);
+            float catchGlow = exp(-catchDist * catchDist * 2.1) * 0.85;
+            col = mix(col, vec3(1.0), catchGlow);
+            outAlpha = max(outAlpha, catchGlow);
+
+            if (uBlink > 0.004) {
+              float meetY = uEyeCenter.y + 0.07;
+              float topY = mix(-0.06, meetY, uBlink);
+              float botY = mix(1.06, meetY, uBlink);
+              float arch = 0.055 * sin(uBlink * 3.14159265) * (1.0 - pow(abs(pUv.x - uEyeCenter.x) * 1.5, 2.0));
+              float lidCov = clamp(
+                smoothstep(topY + arch + 0.015, topY + arch - 0.005, pUv.y) +
+                smoothstep(botY + arch - 0.015, botY + arch + 0.005, pUv.y),
+                0.0, 1.0
+              );
+              col = mix(col, vec3(0.022, 0.026, 0.036), lidCov);
+              outAlpha = max(outAlpha, lidCov);
+            }
+          }
+
+          gl_FragColor = vec4(col * outAlpha, outAlpha);
+        }
+      `;
+
+      const compileShader = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error("Shader compile error:", gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      };
+
+      const createProgram = (vsSrc, fsSrc) => {
+        const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+        const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) return null;
+        const p = gl.createProgram();
+        gl.attachShader(p, vs);
+        gl.attachShader(p, fs);
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+          console.error("Program link error:", gl.getProgramInfoLog(p));
+          return null;
+        }
+        return p;
+      };
+
+      if (gl) {
+        const quadBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+        const bakeProg = createProgram(quadVS, bakeIrisFS);
+        const eyeProg = createProgram(quadVS, eyeSceneFS);
+        const glassProg = createProgram(quadVS, glassFS);
+
+        // 1. Pre-bake High-Resolution 2048 x 1024 Iris Texture ONCE on GPU
+        const IRIS_W = 2048;
+        const IRIS_H = 1024;
+        const irisTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, irisTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, IRIS_W, IRIS_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        const bakeFBO = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bakeFBO);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, irisTex, 0);
+
+        gl.viewport(0, 0, IRIS_W, IRIS_H);
+        gl.useProgram(bakeProg);
+        const bakePos = gl.getAttribLocation(bakeProg, "aPos");
+        gl.enableVertexAttribArray(bakePos);
+        gl.vertexAttribPointer(bakePos, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(gl.getUniformLocation(bakeProg, "uAmberReach"), EYE_CONFIG.amberReach);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        gl.bindTexture(gl.TEXTURE_2D, irisTex);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+        // 2. Trail Texture (256 x 256 POT)
+        const trailTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, trailTex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trailCanvas);
+
+        // 3. Fullscreen Eye Scene FBO (NPOT safe: CLAMP_TO_EDGE + LINEAR)
+        const eyeSceneTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, eyeSceneTex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        const eyeSceneFBO = gl.createFramebuffer();
+
+        let viewW = window.innerWidth;
+        let viewH = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const updateViewportSize = () => {
+          viewW = Math.max(320, window.innerWidth);
+          viewH = Math.max(240, window.innerHeight);
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const pw = Math.round(viewW * dpr);
+          const ph = Math.round(viewH * dpr);
+          canvas.width = pw;
+          canvas.height = ph;
+
+          gl.bindTexture(gl.TEXTURE_2D, eyeSceneTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, pw, ph, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, eyeSceneFBO);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, eyeSceneTex, 0);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+          layoutYoutubeCoverIframe();
+        };
+
+        window.addEventListener("resize", updateViewportSize);
+        updateViewportSize();
+
+        // Uniform Locations Cache
+        const uEye = {
+          tex: gl.getUniformLocation(eyeProg, "uIrisTex"),
+          res: gl.getUniformLocation(eyeProg, "uResolution"),
+          center: gl.getUniformLocation(eyeProg, "uEyeCenter"),
+          rad: gl.getUniformLocation(eyeProg, "uIrisRadius"),
+          pupil: gl.getUniformLocation(eyeProg, "uPupilR"),
+          gaze: gl.getUniformLocation(eyeProg, "uGaze"),
+          blink: gl.getUniformLocation(eyeProg, "uBlink"),
+          transBg: gl.getUniformLocation(eyeProg, "uTransparentBg"),
+          dark: gl.getUniformLocation(eyeProg, "uDarkTheme")
+        };
+
+        const uGlass = {
+          eyeTex: gl.getUniformLocation(glassProg, "uEyeTex"),
+          trailTex: gl.getUniformLocation(glassProg, "uTrailTex"),
+          res: gl.getUniformLocation(glassProg, "uResolution"),
+          drops: gl.getUniformLocation(glassProg, "uDrops"),
+          cutout: gl.getUniformLocation(glassProg, "uCutoutRect"),
+          dropScale: gl.getUniformLocation(glassProg, "uDropScale"),
+          mediaMode: gl.getUniformLocation(glassProg, "uMediaMode"),
+          transBg: gl.getUniformLocation(glassProg, "uTransparentBg"),
+          blink: gl.getUniformLocation(glassProg, "uBlink"),
+          center: gl.getUniformLocation(glassProg, "uEyeCenter"),
+          gaze: gl.getUniformLocation(glassProg, "uGaze")
+        };
+
+        // Gaze, Saccades, Hippus & Eyelid Blink State
+        const startTs = performance.now();
+        let lastTs = startTs;
+        let gazeX = 0;
+        let gazeY = 0;
+        let targetGazeX = 0;
+        let targetGazeY = 0;
+        let nextSaccadeTs = startTs + 1100;
+        let pointerActiveUntil = 0;
+        let pointerGazeX = 0;
+        let pointerGazeY = 0;
+
+        let blinkVal = 1.0;
+        let blinkPhase = "opening";
+        let blinkStartTs = startTs + 120;
+        let nextBlinkTs = startTs + 4600;
+        let doubleBlinkQueued = false;
+        let pupilPulse = 0.08;
+
+        const gazeTargets = [
+          [0.0, 0.0],
+          [0.03, -0.02],
+          [-0.14, 0.06],
+          [0.15, -0.04],
+          [0.0, 0.0],
+          [-0.09, -0.06],
+          [0.11, 0.05],
+          [0.0, 0.0]
+        ];
+        let gazeSeqIdx = 0;
+
+        window.addEventListener("pointermove", (ev) => {
+          const stageRect = stagePanelEl.getBoundingClientRect();
+          const cx = stageRect.left + stageRect.width * 0.5;
+          const cy = stageRect.top + stageRect.height * 0.5;
+          const dx = (ev.clientX - cx) / Math.max(240, stageRect.width);
+          const dy = (ev.clientY - cy) / Math.max(200, stageRect.height);
+          pointerGazeX = Math.max(-0.22, Math.min(0.22, dx * 0.36));
+          pointerGazeY = Math.max(-0.16, Math.min(0.16, dy * 0.30));
+          pointerActiveUntil = performance.now() + 2600;
+        }, { passive: true });
+
+        const drawFrame = (now) => {
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+          lastTs = now;
+
+          // 1. Update Countdown
+          if (countdownEndMs > 0 && !countdownFinished) {
+            const remMs = countdownEndMs - now;
+            if (remMs <= 0) {
+              countdownFinished = true;
+              countdownValueEl.textContent = "00:00";
+              targetGazeX = 0;
+              targetGazeY = 0;
+              pupilPulse = 0.04;
+            } else {
+              countdownValueEl.textContent = formatTime(remMs / 1000);
+            }
+          }
+
+          // 2. Saccades
+          if (now < pointerActiveUntil) {
+            targetGazeX = pointerGazeX;
+            targetGazeY = pointerGazeY;
+          } else if (now >= nextSaccadeTs) {
+            gazeSeqIdx = (gazeSeqIdx + 1) % gazeTargets.length;
+            const [bx, by] = gazeTargets[gazeSeqIdx];
+            targetGazeX = bx + (Math.random() - 0.5) * 0.04;
+            targetGazeY = by + (Math.random() - 0.5) * 0.03;
+            pupilPulse = Math.max(pupilPulse, 0.014);
+            nextSaccadeTs = now + 1200 + Math.random() * 2400;
+          }
+
+          gazeX += (targetGazeX - gazeX) * 0.13;
+          gazeY += (targetGazeY - gazeY) * 0.13;
+
+          const microX = Math.sin(now * 0.0023) * 0.004 + Math.cos(now * 0.0057) * 0.002;
+          const microY = Math.cos(now * 0.0019) * 0.003 + Math.sin(now * 0.0049) * 0.002;
+          const yaw = gazeX + microX;
+          const pitch = gazeY + microY;
+
+          // 3. Blinking
+          if (blinkPhase === "idle" && now >= nextBlinkTs) {
+            blinkPhase = "closing";
+            blinkStartTs = now;
+            doubleBlinkQueued = Math.random() < 0.16;
+          } else if (blinkPhase === "closing") {
+            const p = clamp01((now - blinkStartTs) / 105);
+            blinkVal = p * p;
+            if (p >= 1) {
+              blinkPhase = "opening";
+              blinkStartTs = now;
+            }
+          } else if (blinkPhase === "opening") {
+            const dur = now - startTs < 1400 ? 780 : 165;
+            const p = clamp01((now - blinkStartTs) / dur);
+            blinkVal = 1.0 - (1 - Math.pow(1 - p, 2.4));
+            if (p >= 1) {
+              blinkVal = 0;
+              blinkPhase = "idle";
+              if (doubleBlinkQueued) {
+                doubleBlinkQueued = false;
+                nextBlinkTs = now + 130;
+              } else {
+                nextBlinkTs = now + 3800 + Math.random() * 4400;
+              }
+            }
+          }
+
+          // 4. Layout & Scale Metrics
+          const W = canvas.width;
+          const H = canvas.height;
+          const stageRect = stagePanelEl.getBoundingClientRect();
+          const eyeCenterU = (stageRect.left + stageRect.width * 0.5) / Math.max(1, viewW);
+          const eyeCenterV = (stageRect.top + stageRect.height * 0.5) / Math.max(1, viewH);
+          const eyeCxPx = eyeCenterU * W;
+          const eyeCyPx = eyeCenterV * H;
+          const stageWPx = Math.max(200, stageRect.width * dpr);
+          const stageHPx = Math.max(200, stageRect.height * dpr);
+
+          const maxCornerDist = Math.max(
+            Math.hypot(0 - eyeCxPx, 0 - eyeCyPx),
+            Math.hypot(W - eyeCxPx, 0 - eyeCyPx),
+            Math.hypot(0 - eyeCxPx, H - eyeCyPx),
+            Math.hypot(W - eyeCxPx, H - eyeCyPx)
+          );
+          const coverR = (maxCornerDist / 0.88) * EYE_CONFIG.eyeScale;
+          const orbR = Math.min(stageWPx * 0.42, stageHPx * 0.45) * EYE_CONFIG.eyeScale;
+          const activeIrisR = isTransparentBg ? orbR : coverR;
+
+          const rVertMax = (H * 0.5) / Math.max(1, activeIrisR);
+          const rawPupil = isTransparentBg ? 0.33 : Math.min(0.20, Math.max(0.11, rVertMax * 0.36));
+          const basePupil = rawPupil * EYE_CONFIG.pupilScale;
+
+          pupilPulse *= 0.94;
+          const hippus = Math.sin(now * 0.0016) * 0.007 + Math.sin(now * 0.0037) * 0.003;
+          const pupilR = clamp01(basePupil + hippus + pupilPulse);
+
+          // 5. Update Droplets & Trails
+          const dropScale = Math.max(0.75, Math.min(1.6, Math.min(W, H) / 760)) * dpr;
+          updateDropletsAndTrails(dt, now, dropScale, W, H);
+
+          gl.bindTexture(gl.TEXTURE_2D, trailTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trailCanvas);
+
+          // 6. Cutout rect for chatBg=transparent
+          let cX0 = 0, cY0 = 0, cX1 = 0, cY1 = 0;
+          if (isChatCutout) {
+            const slotRect = chatSlot.getBoundingClientRect();
+            if (slotRect.width > 0 && slotRect.height > 0) {
+              cX0 = slotRect.left / Math.max(1, viewW);
+              cY0 = slotRect.top / Math.max(1, viewH);
+              cX1 = slotRect.right / Math.max(1, viewW);
+              cY1 = slotRect.bottom / Math.max(1, viewH);
+            }
+          }
+
+          if (externalMediaActive) {
+            const shiftX = (yaw * 10).toFixed(2);
+            const shiftY = (pitch * 10).toFixed(2);
+            bgMediaMotionEl.style.transform = `translate3d(${shiftX}%, ${shiftY}%, 0)`;
+          } else {
+            // Pass 1: Render Fullscreen 3D Iris into eyeSceneFBO
+            gl.bindFramebuffer(gl.FRAMEBUFFER, eyeSceneFBO);
+            gl.viewport(0, 0, W, H);
+            gl.useProgram(eyeProg);
+
+            const eyePosAttr = gl.getAttribLocation(eyeProg, "aPos");
+            gl.enableVertexAttribArray(eyePosAttr);
+            gl.vertexAttribPointer(eyePosAttr, 2, gl.FLOAT, false, 0, 0);
+
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, irisTex);
+            gl.uniform1i(uEye.tex, 0);
+            gl.uniform2f(uEye.res, W, H);
+            gl.uniform2f(uEye.center, eyeCenterU, eyeCenterV);
+            gl.uniform1f(uEye.rad, activeIrisR);
+            gl.uniform1f(uEye.pupil, pupilR);
+            gl.uniform2f(uEye.gaze, yaw, pitch);
+            gl.uniform1f(uEye.blink, blinkVal);
+            gl.uniform1f(uEye.transBg, isTransparentBg ? 1.0 : 0.0);
+            gl.uniform1f(uEye.dark, isDarkTheme ? 1.0 : 0.0);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
+
+          // Pass 2: Render Optical Glass + Live Refractive Droplets onto Display Canvas
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, W, H);
+          gl.useProgram(glassProg);
+
+          const glassPosAttr = gl.getAttribLocation(glassProg, "aPos");
+          gl.enableVertexAttribArray(glassPosAttr);
+          gl.vertexAttribPointer(glassPosAttr, 2, gl.FLOAT, false, 0, 0);
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, eyeSceneTex);
+          gl.uniform1i(uGlass.eyeTex, 0);
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, trailTex);
+          gl.uniform1i(uGlass.trailTex, 1);
+
+          gl.uniform2f(uGlass.res, W, H);
+          gl.uniform4fv(uGlass.drops, dropData);
+          gl.uniform4f(uGlass.cutout, cX0, cY0, cX1, cY1);
+          gl.uniform1f(uGlass.dropScale, dropScale);
+          gl.uniform1f(uGlass.mediaMode, externalMediaActive ? 1.0 : 0.0);
+          gl.uniform1f(uGlass.transBg, isTransparentBg ? 1.0 : 0.0);
+          gl.uniform1f(uGlass.blink, blinkVal);
+          gl.uniform2f(uGlass.center, eyeCenterU, eyeCenterV);
+          gl.uniform2f(uGlass.gaze, yaw, pitch);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          // 7. Live Telemetry Readout
+          const mm = (pupilR * 16.5).toFixed(1);
+          const degX = Math.round(yaw * 57.3);
+          const degY = Math.round(-pitch * 57.3);
+          const fmtDeg = (d) => `${d >= 0 ? "+" : "-"}${String(Math.abs(d)).padStart(2, "0")}°`;
+          telemetryEl.textContent = `Ø ${mm}MM · ${fmtDeg(degX)} / ${fmtDeg(degY)}`;
+
+          requestAnimationFrame(drawFrame);
+        };
+
+        requestAnimationFrame(drawFrame);
+      }
+    })();
+  </script>
+</body>
+</html>

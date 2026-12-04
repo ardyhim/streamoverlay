@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-chat-bg="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Chatting Scene — Rain on Glass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink-primary: #092330;
+      --ink-secondary: #2b4b5c;
+      --ink-accent: #133e52;
+      --ink-muted: rgba(9, 35, 48, 0.60);
+      --cam-ink-primary: #092330;
+      --cam-ink-secondary: #244354;
+      --cam-ink-accent: #133e52;
+      --cam-ink-muted: rgba(9, 35, 48, 0.62);
+      --cam-scrim-top: rgba(210, 228, 240, 0.82);
+      --cam-scrim-bot: rgba(210, 228, 240, 0.84);
+      --cam-hairline: rgba(9, 35, 48, 0.22);
+      --hairline: rgba(9, 35, 48, 0.18);
+      --progress-track: rgba(9, 35, 48, 0.18);
+      --progress-fill: #092330;
+      --chat-pane-bg: linear-gradient(180deg, #cfe1ef 0%, #b4cde0 48%, #587b8f 82%, #0b2936 100%);
+      --media-veil: rgba(212, 228, 240, 0.36);
+      --glass-sheen: rgba(255, 255, 255, 0.12);
+      --mist-rgb: 228, 240, 248;
+      --font-serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", "SF Pro Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+      --pad-x: clamp(22px, 2.5vw, 44px);
+      --pad-y: clamp(18px, 2.4vh, 34px);
+    }
+
+    html[data-theme="dark"] {
+      --ink-primary: #e4f0f8;
+      --ink-secondary: #98b8cc;
+      --ink-accent: #78aee8;
+      --ink-muted: rgba(228, 240, 248, 0.60);
+      --cam-ink-primary: #edf5fb;
+      --cam-ink-secondary: #aac6d8;
+      --cam-ink-accent: #ebb072;
+      --cam-ink-muted: rgba(237, 245, 251, 0.62);
+      --cam-scrim-top: rgba(5, 14, 20, 0.72);
+      --cam-scrim-bot: rgba(5, 14, 20, 0.78);
+      --cam-hairline: rgba(224, 239, 249, 0.22);
+      --hairline: rgba(220, 236, 246, 0.16);
+      --progress-track: rgba(228, 240, 248, 0.20);
+      --progress-fill: #ebb072;
+      --chat-pane-bg: linear-gradient(180deg, #0b1a24 0%, #112533 48%, #091822 86%, #040e14 100%);
+      --media-veil: rgba(8, 22, 31, 0.44);
+      --glass-sheen: rgba(196, 226, 245, 0.08);
+    }
+
+    html[data-theme="dusk"] {
+      --ink-primary: #f6ede2;
+      --ink-secondary: #d4bfaa;
+      --ink-accent: #ebb072;
+      --ink-muted: rgba(246, 237, 226, 0.62);
+      --cam-ink-primary: #f6ede2;
+      --cam-ink-secondary: #dcc7b2;
+      --cam-ink-accent: #ebb072;
+      --cam-ink-muted: rgba(246, 237, 226, 0.64);
+      --cam-scrim-top: rgba(16, 11, 12, 0.72);
+      --cam-scrim-bot: rgba(16, 11, 12, 0.78);
+      --cam-hairline: rgba(246, 237, 226, 0.22);
+      --hairline: rgba(246, 237, 226, 0.18);
+      --progress-track: rgba(246, 237, 226, 0.20);
+      --progress-fill: #ebb072;
+      --chat-pane-bg: linear-gradient(180deg, #1f1b24 0%, #342b31 54%, #3c2720 82%, #120b09 100%);
+      --media-veil: rgba(26, 18, 16, 0.44);
+      --glass-sheen: rgba(255, 230, 198, 0.09);
+    }
+
+    html[data-theme="moss"] {
+      --ink-primary: #0b211a;
+      --ink-secondary: #304d42;
+      --ink-accent: #14664f;
+      --ink-muted: rgba(11, 33, 26, 0.58);
+      --cam-ink-primary: #0b211a;
+      --cam-ink-secondary: #264439;
+      --cam-ink-accent: #14664f;
+      --cam-ink-muted: rgba(11, 33, 26, 0.62);
+      --cam-scrim-top: rgba(210, 224, 217, 0.82);
+      --cam-scrim-bot: rgba(210, 224, 217, 0.84);
+      --cam-hairline: rgba(11, 33, 26, 0.22);
+      --hairline: rgba(11, 33, 26, 0.18);
+      --progress-track: rgba(11, 33, 26, 0.18);
+      --progress-fill: #14664f;
+      --chat-pane-bg: linear-gradient(180deg, #d2dfd8 0%, #b5cabf 48%, #436156 82%, #06140f 100%);
+      --media-veil: rgba(206, 222, 214, 0.36);
+      --glass-sheen: rgba(245, 255, 250, 0.12);
+    }
+
+    html[data-theme="noir"] {
+      --ink-primary: #0e1012;
+      --ink-secondary: #3c4248;
+      --ink-accent: #1c2024;
+      --ink-muted: rgba(14, 16, 18, 0.58);
+      --cam-ink-primary: #0e1012;
+      --cam-ink-secondary: #32383e;
+      --cam-ink-accent: #0e1012;
+      --cam-ink-muted: rgba(14, 16, 18, 0.62);
+      --cam-scrim-top: rgba(224, 227, 230, 0.84);
+      --cam-scrim-bot: rgba(224, 227, 230, 0.86);
+      --cam-hairline: rgba(14, 16, 18, 0.22);
+      --hairline: rgba(14, 16, 18, 0.18);
+      --progress-track: rgba(14, 16, 18, 0.18);
+      --progress-fill: #0e1012;
+      --chat-pane-bg: linear-gradient(180deg, #e0e3e6 0%, #bcc2c7 48%, #4b5258 82%, #07090b 100%);
+      --media-veil: rgba(218, 222, 226, 0.38);
+      --glass-sheen: rgba(255, 255, 255, 0.12);
+    }
+
+    html[data-theme="dawn"] {
+      --ink-primary: #1d1424;
+      --ink-secondary: #4d3f59;
+      --ink-accent: #5e3d63;
+      --ink-muted: rgba(29, 20, 36, 0.58);
+      --cam-ink-primary: #1d1424;
+      --cam-ink-secondary: #42344d;
+      --cam-ink-accent: #5e3d63;
+      --cam-ink-muted: rgba(29, 20, 36, 0.62);
+      --cam-scrim-top: rgba(232, 222, 230, 0.82);
+      --cam-scrim-bot: rgba(232, 222, 230, 0.84);
+      --cam-hairline: rgba(29, 20, 36, 0.22);
+      --hairline: rgba(29, 20, 36, 0.17);
+      --progress-track: rgba(29, 20, 36, 0.18);
+      --progress-fill: #5e3d63;
+      --chat-pane-bg: linear-gradient(180deg, #e8dee6 0%, #cabbd0 48%, #5c4d66 82%, #0f0b14 100%);
+      --media-veil: rgba(226, 214, 228, 0.38);
+      --glass-sheen: rgba(255, 246, 252, 0.12);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ---------- Optional Custom Media Layer (only shown if ?media=... is passed) ---------- */
+    .media-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      overflow: hidden;
+      background: #081c26;
+      perspective: 1100px;
+      perspective-origin: 50% 50%;
+    }
+
+    html[data-has-media="1"]:not([data-bg="transparent"]) .media-backdrop {
+      display: block;
+    }
+
+    .media-3d-rig {
+      position: absolute;
+      inset: -9%;
+      width: 118%;
+      height: 118%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .media-3d-rig img,
+    .media-3d-rig video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: blur(5px) saturate(0.86) contrast(0.96);
+    }
+
+    .media-3d-rig iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: blur(5px) saturate(0.86) contrast(0.96);
+    }
+
+    .media-veil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--media-veil);
+    }
+
+    /* ---------- Layer 2: Perimeter Rain Canvas over Camera + Chat Column ---------- */
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* ---------- Layer 3: Just Chatting Stage (Matches 76.8% Camera | 23.2% Chat) ---------- */
+    .stage {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: 1fr clamp(280px, 23.2%, 450px);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .stage.is-ready {
+      opacity: 1;
+    }
+
+    html[data-chat-mode="off"] .stage {
+      grid-template-columns: 1fr;
+    }
+
+    /* Camera Aperture: Center remains completely transparent & clear for Camera Source */
+    .camera-pane {
+      position: relative;
+      height: 100%;
+      padding: var(--pad-y) var(--pad-x);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      background: transparent;
+    }
+
+    /* Soft atmospheric edge scrims (top & bottom only, never blocking the center face or Song Share) */
+    .camera-pane::before,
+    .camera-pane::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .camera-pane::before {
+      top: 0;
+      height: 170px;
+      background: linear-gradient(180deg, var(--cam-scrim-top) 0%, transparent 100%);
+    }
+
+    .camera-pane::after {
+      bottom: 0;
+      height: 120px;
+      background: linear-gradient(0deg, var(--cam-scrim-bot) 0%, transparent 100%);
+    }
+
+    html[data-bg="transparent"] .camera-pane::before,
+    html[data-bg="transparent"] .camera-pane::after {
+      display: none;
+    }
+
+    /* Top-Left Camera Header (Title, Streamer, Optional Countdown) */
+    .cam-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: min(560px, 68%);
+    }
+
+    .cam-eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--cam-hairline);
+      min-width: min(260px, 100%);
+    }
+
+    .eyebrow {
+      font-family: var(--font-sans);
+      font-size: clamp(10.5px, 0.8vw, 12px);
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--cam-ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scene-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(1.75rem, 2.8vw, 3.1rem);
+      line-height: 0.96;
+      letter-spacing: -0.024em;
+      color: var(--cam-ink-primary);
+      overflow-wrap: break-word;
+    }
+
+    .scene-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cam-ink-accent);
+      letter-spacing: -0.014em;
+    }
+
+    .countdown-block {
+      margin-top: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 220px;
+    }
+
+    .countdown-block.is-visible {
+      display: flex;
+    }
+
+    .countdown-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .countdown-label {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cam-ink-muted);
+    }
+
+    .countdown-digits {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.05rem, 1.45vw, 1.45rem);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--cam-ink-primary);
+      line-height: 1;
+    }
+
+    .countdown-progress-track {
+      position: relative;
+      width: 100%;
+      height: 1px;
+      background: var(--progress-track);
+      overflow: hidden;
+    }
+
+    .countdown-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--progress-fill);
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+
+    /* Bottom-Left Socials (Max 58% width so bottom-right remains 100% open for Song Share) */
+    .cam-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      max-width: 58%;
+      min-height: 24px;
+    }
+
+    .socials-strip {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      padding-top: 12px;
+      border-top: 1px solid var(--cam-hairline);
+    }
+
+    .socials-strip.has-socials {
+      display: flex;
+    }
+
+    .social-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: clamp(12.5px, 0.95vw, 14.5px);
+      color: var(--cam-ink-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .social-icon {
+      width: clamp(14px, 1.02vw, 16px);
+      height: clamp(14px, 1.02vw, 16px);
+      flex-shrink: 0;
+      color: var(--cam-ink-accent);
+      display: block;
+    }
+
+    .social-handle {
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    /* Subtle Architectural Corner Frame Ticks around Camera Aperture */
+    .frame-tick {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.48;
+    }
+
+    .frame-tick.tr {
+      top: var(--pad-y);
+      right: 18px;
+      border-top: 1px solid var(--cam-hairline);
+      border-right: 1px solid var(--cam-hairline);
+    }
+
+    /* ---------- Right Windowpane (Live Chat Column) ---------- */
+    .chat-pane {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--hairline);
+      background: var(--chat-pane-bg);
+      min-width: 0;
+      z-index: 2;
+    }
+
+    html[data-chat-mode="off"] .chat-pane {
+      display: none;
+    }
+
+    html[data-bg="transparent"] .chat-pane,
+    html[data-chat-cutout="1"] .chat-pane,
+    html[data-has-media="1"] .chat-pane {
+      background: transparent;
+    }
+
+    html:not([data-bg="transparent"]):not([data-chat-cutout="1"])[data-chat-polarity="light"][data-chat-bg="dark"] .chat-pane {
+      --ink-primary: #e4f0f8;
+      --ink-secondary: #98b8cc;
+      --hairline: rgba(220, 236, 246, 0.18);
+      background: linear-gradient(180deg, #0b1a24 0%, #112533 48%, #091822 86%, #040e14 100%);
+    }
+
+    html:not([data-bg="transparent"]):not([data-chat-cutout="1"])[data-chat-polarity="dark"][data-chat-bg="light"] .chat-pane {
+      --ink-primary: #092330;
+      --ink-secondary: #2b4b5c;
+      --hairline: rgba(9, 35, 48, 0.22);
+      background: linear-gradient(180deg, #cfe1ef 0%, #b4cde0 48%, #587b8f 82%, #0b2936 100%);
+    }
+
+    /* Header only shown in iframe mode so OBS external chat browser source can use full height from y=0 */
+    .chat-header {
+      display: none;
+      padding: var(--pad-y) 20px 14px;
+      border-bottom: 1px solid var(--hairline);
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    html[data-chat-mode="iframe"] .chat-header {
+      display: flex;
+    }
+
+    .chat-header-label {
+      font-family: var(--font-sans);
+      font-size: clamp(10px, 0.78vw, 11.5px);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .chat-pane-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    html[data-chat-cutout="1"] .chat-pane-body {
+      box-shadow: inset 0 0 0 1px var(--hairline);
+    }
+
+    .chat-iframe-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: none;
+    }
+
+    html[data-chat-mode="iframe"] .chat-iframe-wrap {
+      display: block;
+    }
+
+    .chat-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+    }
+
+    html[data-chat-crop="1"] .chat-iframe {
+      top: -50px;
+      height: calc(100% + 164px);
+    }
+
+    html[data-iframe-tone="light"] .chat-iframe {
+      filter: saturate(0.90) contrast(0.98);
+    }
+
+    html[data-iframe-tone="dark"] .chat-iframe {
+      filter: saturate(0.86) contrast(0.96) brightness(0.96);
+    }
+
+    /* ---------- Portrait / Narrow Layout Support (9:16 OBS / Mobile) ---------- */
+    @media (max-aspect-ratio: 4/5), (max-width: 780px) {
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr minmax(220px, 34%);
+      }
+
+      html[data-chat-mode="off"] .stage {
+        grid-template-rows: 1fr;
+      }
+
+      .cam-top,
+      .cam-bottom {
+        max-width: 100%;
+      }
+
+      .frame-tick.tr {
+        display: none;
+      }
+
+      .chat-pane {
+        border-left: 0;
+        border-top: 1px solid var(--hairline);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="media-backdrop" id="media-backdrop">
+    <div class="media-3d-rig" id="media-3d-rig"></div>
+    <div class="media-veil"></div>
+  </div>
+
+  <canvas id="rain-canvas"></canvas>
+
+  <main class="stage" id="stage">
+    <section class="camera-pane" id="camera-pane">
+      <span class="frame-tick tr" aria-hidden="true"></span>
+
+      <header class="cam-top">
+        <div class="cam-eyebrow-row">
+          <span class="eyebrow" id="streamer-el">JUST CHATTING</span>
+        </div>
+        <h1 class="scene-title" id="title-el"></h1>
+
+        <div class="countdown-block" id="countdown-block">
+          <div class="countdown-row">
+            <span class="countdown-label" id="countdown-label">BREAK TIMER</span>
+            <span class="countdown-digits" id="countdown-digits">00:00</span>
+          </div>
+          <div class="countdown-progress-track">
+            <div class="countdown-progress-fill" id="countdown-fill"></div>
+          </div>
+        </div>
+      </header>
+
+      <footer class="cam-bottom">
+        <div class="socials-strip" id="socials-el"></div>
+      </footer>
+    </section>
+
+    <aside class="chat-pane" id="chat-pane">
+      <div class="chat-header">
+        <span class="chat-header-label">LIVE CHAT</span>
+      </div>
+      <div class="chat-pane-body" id="chat-pane-body">
+        <div class="chat-iframe-wrap" id="chat-iframe-wrap">
+          <iframe
+            class="chat-iframe"
+            id="chat-iframe"
+            title="YouTube Live Chat"
+            allow="autoplay"
+            referrerpolicy="origin"
+          ></iframe>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const stageEl = document.getElementById("stage");
+      const params = new URLSearchParams(window.location.search);
+
+      const THEME_CONFIGS = {
+        light: {
+          polarity: "light",
+          mistRgb: [228, 240, 248],
+          trailBody: "rgba(224, 241, 252, ",
+          trailHi: "rgba(252, 254, 255, ",
+          trailLo: "rgba(10, 36, 50, ",
+          rimTop: "rgba(8, 30, 44, 0.90)",
+          rimMid: "rgba(26, 58, 76, 0.45)",
+          rimBot: "rgba(38, 72, 92, 0.72)",
+          skyStops: [
+            [0.00, "#0b2638"],
+            [0.20, "#1c4357"],
+            [0.38, "#6f94aa"],
+            [0.58, "#b9d3e4"],
+            [0.82, "#dff1fc"],
+            [0.94, "#f4fafe"],
+            [1.00, "#9abbd0"]
+          ],
+          horizonStops: [
+            [0.00, "#759bb2"],
+            [0.22, "#2f5368"],
+            [0.46, "#b8d7ec"],
+            [0.66, "#eff8fe"],
+            [0.86, "#8ab0c8"],
+            [1.00, "#07222f"]
+          ],
+          belly: "rgba(255, 255, 255, 0.60)",
+          causticSky: "rgba(244, 251, 255, 0.56)",
+          causticHor: "rgba(220, 240, 255, 0.22)"
+        },
+        dark: {
+          polarity: "dark",
+          mistRgb: [195, 218, 234],
+          trailBody: "rgba(155, 198, 224, ",
+          trailHi: "rgba(218, 238, 252, ",
+          trailLo: "rgba(4, 14, 20, ",
+          rimTop: "rgba(2, 8, 12, 0.95)",
+          rimMid: "rgba(7, 22, 32, 0.62)",
+          rimBot: "rgba(4, 15, 22, 0.85)",
+          skyStops: [
+            [0.00, "#030b10"],
+            [0.22, "#0c222f"],
+            [0.45, "#284c60"],
+            [0.74, "#6792ab"],
+            [0.92, "#b5d6ea"],
+            [1.00, "#355a6f"]
+          ],
+          horizonStops: [
+            [0.00, "#24475b"],
+            [0.24, "#0d222f"],
+            [0.56, "#88b2ca"],
+            [0.76, "#cde5f4"],
+            [1.00, "#051219"]
+          ],
+          belly: "rgba(218, 240, 252, 0.65)",
+          causticSky: "rgba(155, 198, 224, 0.22)",
+          causticHor: "rgba(170, 210, 235, 0.24)"
+        },
+        dusk: {
+          polarity: "dark",
+          mistRgb: [228, 204, 184],
+          trailBody: "rgba(228, 186, 148, ",
+          trailHi: "rgba(255, 232, 204, ",
+          trailLo: "rgba(18, 10, 8, ",
+          rimTop: "rgba(14, 8, 8, 0.95)",
+          rimMid: "rgba(42, 26, 22, 0.62)",
+          rimBot: "rgba(20, 12, 10, 0.86)",
+          skyStops: [
+            [0.00, "#120c0d"],
+            [0.22, "#2c1d1a"],
+            [0.46, "#5e433c"],
+            [0.74, "#a87e62"],
+            [0.92, "#e8be92"],
+            [1.00, "#4a3228"]
+          ],
+          horizonStops: [
+            [0.00, "#4d3834"],
+            [0.24, "#241614"],
+            [0.54, "#cf8f57"],
+            [0.76, "#f7d4aa"],
+            [1.00, "#140b08"]
+          ],
+          belly: "rgba(255, 222, 186, 0.58)",
+          causticSky: "rgba(244, 198, 150, 0.24)",
+          causticHor: "rgba(250, 196, 134, 0.26)"
+        },
+        moss: {
+          polarity: "light",
+          mistRgb: [226, 238, 232],
+          trailBody: "rgba(218, 236, 226, ",
+          trailHi: "rgba(248, 254, 250, ",
+          trailLo: "rgba(10, 34, 26, ",
+          rimTop: "rgba(7, 28, 21, 0.92)",
+          rimMid: "rgba(24, 54, 44, 0.44)",
+          rimBot: "rgba(32, 64, 52, 0.72)",
+          skyStops: [
+            [0.00, "#092119"],
+            [0.20, "#1d4236"],
+            [0.38, "#67877b"],
+            [0.58, "#b7ccc1"],
+            [0.82, "#deede5"],
+            [0.94, "#f2faf6"],
+            [1.00, "#97b2a6"]
+          ],
+          horizonStops: [
+            [0.00, "#708e81"],
+            [0.22, "#29483c"],
+            [0.46, "#b4cfc2"],
+            [0.66, "#ecf7f1"],
+            [0.86, "#83a194"],
+            [1.00, "#061b14"]
+          ],
+          belly: "rgba(246, 255, 250, 0.60)",
+          causticSky: "rgba(238, 252, 245, 0.56)",
+          causticHor: "rgba(216, 242, 230, 0.22)"
+        },
+        noir: {
+          polarity: "light",
+          mistRgb: [232, 235, 238],
+          trailBody: "rgba(226, 230, 234, ",
+          trailHi: "rgba(252, 253, 255, ",
+          trailLo: "rgba(12, 14, 16, ",
+          rimTop: "rgba(10, 12, 14, 0.94)",
+          rimMid: "rgba(38, 42, 46, 0.46)",
+          rimBot: "rgba(48, 52, 56, 0.72)",
+          skyStops: [
+            [0.00, "#0e1012"],
+            [0.20, "#24282c"],
+            [0.38, "#747b82"],
+            [0.58, "#c2c7cc"],
+            [0.82, "#e5e8eb"],
+            [0.94, "#f7f8fa"],
+            [1.00, "#a0a7ad"]
+          ],
+          horizonStops: [
+            [0.00, "#7e858c"],
+            [0.22, "#32373c"],
+            [0.46, "#c4c9ce"],
+            [0.66, "#f2f4f6"],
+            [0.86, "#8e959c"],
+            [1.00, "#0a0c0e"]
+          ],
+          belly: "rgba(255, 255, 255, 0.64)",
+          causticSky: "rgba(248, 250, 252, 0.56)",
+          causticHor: "rgba(230, 234, 238, 0.22)"
+        },
+        dawn: {
+          polarity: "light",
+          mistRgb: [236, 226, 238],
+          trailBody: "rgba(234, 220, 238, ",
+          trailHi: "rgba(254, 248, 255, ",
+          trailLo: "rgba(26, 18, 34, ",
+          rimTop: "rgba(22, 14, 28, 0.92)",
+          rimMid: "rgba(52, 38, 64, 0.44)",
+          rimBot: "rgba(62, 46, 74, 0.72)",
+          skyStops: [
+            [0.00, "#1c1324"],
+            [0.20, "#382845"],
+            [0.38, "#837290"],
+            [0.58, "#cbbdd0"],
+            [0.82, "#eadfeb"],
+            [0.94, "#faf4fb"],
+            [1.00, "#ae9eb6"]
+          ],
+          horizonStops: [
+            [0.00, "#8a7a96"],
+            [0.22, "#3f304c"],
+            [0.46, "#cbbcd2"],
+            [0.66, "#f7eef9"],
+            [0.86, "#9c8ba6"],
+            [1.00, "#120c18"]
+          ],
+          belly: "rgba(255, 248, 255, 0.62)",
+          causticSky: "rgba(252, 242, 254, 0.56)",
+          causticHor: "rgba(238, 224, 244, 0.22)"
+        }
+      };
+
+      const THEME_ALIASES = {
+        amber: "dusk",
+        golden: "dusk",
+        forest: "moss",
+        pine: "moss",
+        mono: "noir",
+        bw: "noir",
+        sakura: "dawn",
+        rose: "dawn"
+      };
+
+      function resolveTheme(raw) {
+        const clean = (raw || "").trim().toLowerCase();
+        const mapped = THEME_ALIASES[clean] || clean;
+        return THEME_CONFIGS[mapped] ? mapped : "light";
+      }
+
+      function sanitizeHandle(value) {
+        const clean = (value || "").trim();
+        if (!clean) return "";
+        return clean.startsWith("@") ? clean : "@" + clean;
+      }
+
+      function createPlatformIcon(platform) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("class", "social-icon");
+        svg.setAttribute("aria-hidden", "true");
+
+        if (platform === "ig") {
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "1.9");
+          svg.setAttribute("stroke-linecap", "round");
+          svg.setAttribute("stroke-linejoin", "round");
+
+          const rect = document.createElementNS(svgNS, "rect");
+          rect.setAttribute("x", "2.5");
+          rect.setAttribute("y", "2.5");
+          rect.setAttribute("width", "19");
+          rect.setAttribute("height", "19");
+          rect.setAttribute("rx", "5.5");
+
+          const lens = document.createElementNS(svgNS, "circle");
+          lens.setAttribute("cx", "12");
+          lens.setAttribute("cy", "12");
+          lens.setAttribute("r", "4.2");
+
+          const dot = document.createElementNS(svgNS, "circle");
+          dot.setAttribute("cx", "17.4");
+          dot.setAttribute("cy", "6.6");
+          dot.setAttribute("r", "1.15");
+          dot.setAttribute("fill", "currentColor");
+          dot.setAttribute("stroke", "none");
+
+          svg.appendChild(rect);
+          svg.appendChild(lens);
+          svg.appendChild(dot);
+          return svg;
+        }
+
+        if (platform === "tt") {
+          svg.setAttribute("fill", "currentColor");
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute(
+            "d",
+            "M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"
+          );
+          svg.appendChild(path);
+          return svg;
+        }
+
+        svg.setAttribute("fill", "currentColor");
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("fill-rule", "evenodd");
+        path.setAttribute("clip-rule", "evenodd");
+        path.setAttribute(
+          "d",
+          "M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.19 26.2 26.2 0 0 0 2 12a26.2 26.2 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26.2 26.2 0 0 0 22 12a26.2 26.2 0 0 0-.42-4.81zM10 15V9l5.2 3L10 15z"
+        );
+        svg.appendChild(path);
+        return svg;
+      }
+
+      function extractYouTubeId(input) {
+        const raw = (input || "").trim();
+        if (!raw) return "";
+        if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+        try {
+          const url = new URL(raw);
+          const host = url.hostname.replace(/^www\./, "").toLowerCase();
+          if (host === "youtu.be") {
+            const id = url.pathname.split("/").filter(Boolean)[0] || "";
+            return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+          }
+          if (host.endsWith("youtube.com")) {
+            const v = url.searchParams.get("v");
+            if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+            const parts = url.pathname.split("/").filter(Boolean);
+            const idx = parts.findIndex((p) => p === "shorts" || p === "embed" || p === "live");
+            if (idx !== -1 && parts[idx + 1] && /^[A-Za-z0-9_-]{11}$/.test(parts[idx + 1])) {
+              return parts[idx + 1];
+            }
+          }
+        } catch (err) {
+          return "";
+        }
+        return "";
+      }
+
+      function isSafeUrl(raw) {
+        const val = (raw || "").trim();
+        if (!val) return false;
+        if (/^(\/|\.\/|\.\.\/)/.test(val)) return true;
+        try {
+          const parsed = new URL(val, window.location.href);
+          return (
+            parsed.protocol === "http:" ||
+            parsed.protocol === "https:" ||
+            parsed.protocol === "blob:" ||
+            (parsed.protocol === "data:" && val.startsWith("data:image/"))
+          );
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function detectMediaType(url) {
+        const ytId = extractYouTubeId(url);
+        if (ytId && /youtube\.com|youtu\.be/i.test(url)) {
+          return { type: "youtube", id: ytId };
+        }
+        const pathOnly = url.split("?")[0].split("#")[0].toLowerCase();
+        if (/\.(mp4|webm|mov|m4v|ogv)$/.test(pathOnly)) {
+          return { type: "video", url };
+        }
+        return { type: "image", url };
+      }
+
+      function renderEditorialTitle(targetEl, rawTitle) {
+        targetEl.textContent = "";
+        const text = rawTitle || "Just Chatting";
+
+        if (/\*[^*]+\*/.test(text)) {
+          const parts = text.split(/(\*[^*]+\*)/g);
+          parts.forEach((part) => {
+            if (!part) return;
+            if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+              const em = document.createElement("em");
+              em.textContent = part.slice(1, -1);
+              targetEl.appendChild(em);
+            } else {
+              targetEl.appendChild(document.createTextNode(part));
+            }
+          });
+          return;
+        }
+
+        const words = text.trim().split(/\s+/);
+        if (words.length >= 2) {
+          const lastWord = words.pop();
+          targetEl.appendChild(document.createTextNode(words.join(" ") + " "));
+          const em = document.createElement("em");
+          em.textContent = lastWord;
+          targetEl.appendChild(em);
+        } else {
+          targetEl.textContent = text;
+        }
+      }
+
+      const theme = resolveTheme(params.get("theme"));
+      const themeCfg = THEME_CONFIGS[theme];
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-chat-polarity", themeCfg.polarity);
+
+      const rawBg = (params.get("bg") || "").trim().toLowerCase();
+      const isTransparentBg = rawBg === "transparent";
+      if (isTransparentBg) {
+        root.setAttribute("data-bg", "transparent");
+      }
+
+      const streamerText = (params.get("streamer") || "").trim();
+      const titleText = (params.get("title") || "").trim();
+      if (streamerText) {
+        document.getElementById("streamer-el").textContent = streamerText;
+      }
+      renderEditorialTitle(document.getElementById("title-el"), titleText || "Just Chatting");
+
+      const socialsEl = document.getElementById("socials-el");
+      const socialEntries = [
+        { key: "ig", label: "Instagram", value: sanitizeHandle(params.get("ig")) },
+        { key: "tt", label: "TikTok", value: sanitizeHandle(params.get("tt")) },
+        { key: "yt", label: "YouTube", value: sanitizeHandle(params.get("yt")) }
+      ].filter((item) => Boolean(item.value));
+
+      if (socialEntries.length > 0) {
+        socialsEl.classList.add("has-socials");
+        socialEntries.forEach((item) => {
+          const wrap = document.createElement("span");
+          wrap.className = "social-item";
+          wrap.setAttribute("aria-label", item.label + ": " + item.value);
+
+          const icon = createPlatformIcon(item.key);
+          const handleSpan = document.createElement("span");
+          handleSpan.className = "social-handle";
+          handleSpan.textContent = item.value;
+
+          wrap.appendChild(icon);
+          wrap.appendChild(handleSpan);
+          socialsEl.appendChild(wrap);
+        });
+      }
+
+      const rawChat = (params.get("chat") || "").trim().toLowerCase();
+      const chatId = extractYouTubeId(params.get("chatId") || "");
+      let chatMode = "box";
+      if (rawChat === "off" || rawChat === "none" || rawChat === "hide") {
+        chatMode = "off";
+      } else if (rawChat === "box") {
+        chatMode = "box";
+      } else if (!rawChat && chatId) {
+        chatMode = "iframe";
+      } else if (chatId && rawChat !== "box") {
+        chatMode = "iframe";
+      }
+      root.setAttribute("data-chat-mode", chatMode);
+
+      const rawChatBg = (params.get("chatBg") || "").trim().toLowerCase();
+      const effectiveChatBg =
+        rawChatBg === "dark" || rawChatBg === "light" ? rawChatBg : themeCfg.polarity;
+      root.setAttribute("data-chat-bg", effectiveChatBg);
+
+      const isCutout = chatMode === "box" && rawChatBg === "transparent";
+      if (isCutout) {
+        root.setAttribute("data-chat-cutout", "1");
+      }
+
+      if (chatMode === "iframe" && chatId) {
+        const chatCrop = params.get("chatCrop") === "1";
+        if (chatCrop) {
+          root.setAttribute("data-chat-crop", "1");
+        }
+        root.setAttribute("data-iframe-tone", effectiveChatBg);
+        const host = window.location.hostname || "localhost";
+        const darkParam = effectiveChatBg === "dark" ? "&dark_theme=1" : "";
+        const iframe = document.getElementById("chat-iframe");
+        iframe.src =
+          "https://www.youtube.com/live_chat?is_popout=1&v=" +
+          encodeURIComponent(chatId) +
+          "&embed_domain=" +
+          encodeURIComponent(host) +
+          darkParam;
+      }
+
+      const mediaRaw = (params.get("media") || params.get("img") || "").trim();
+      const mediaAudio = params.get("mediaAudio") === "1";
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
+
+      const mediaBackdrop = document.getElementById("media-backdrop");
+      const mediaRig = document.getElementById("media-3d-rig");
+      let activeYouTubeCoverEl = null;
+      let hasMediaActive = false;
+      let pointerTargetX = 0;
+      let pointerTargetY = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      function fallbackMedia() {
+        hasMediaActive = false;
+        root.removeAttribute("data-has-media");
+        activeYouTubeCoverEl = null;
+        mediaRig.innerHTML = "";
+        mediaRig.style.transform = "";
+      }
+
+      function layoutYouTubeCover() {
+        if (!activeYouTubeCoverEl) return;
+        const vw = (window.innerWidth || 1920) * 1.18;
+        const vh = (window.innerHeight || 1080) * 1.18;
+        const targetRatio = 16 / 9;
+        const viewRatio = vw / vh;
+        if (viewRatio >= targetRatio) {
+          activeYouTubeCoverEl.style.width = Math.ceil(vw) + "px";
+          activeYouTubeCoverEl.style.height = Math.ceil(vw / targetRatio) + "px";
+        } else {
+          activeYouTubeCoverEl.style.height = Math.ceil(vh) + "px";
+          activeYouTubeCoverEl.style.width = Math.ceil(vh * targetRatio) + "px";
+        }
+      }
+
+      if (!isTransparentBg && mediaRaw && isSafeUrl(mediaRaw)) {
+        const detected = detectMediaType(mediaRaw);
+        hasMediaActive = true;
+        root.setAttribute("data-has-media", "1");
+
+        if (detected.type === "youtube") {
+          const iframe = document.createElement("iframe");
+          const muteFlag = mediaAudio ? 0 : 1;
+          iframe.allow = "autoplay; encrypted-media";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.src =
+            "https://www.youtube.com/embed/" +
+            encodeURIComponent(detected.id) +
+            "?autoplay=1&mute=" +
+            muteFlag +
+            "&loop=1&playlist=" +
+            encodeURIComponent(detected.id) +
+            "&controls=0&modestbranding=1&rel=0&playsinline=1";
+          iframe.addEventListener("error", fallbackMedia);
+          mediaRig.appendChild(iframe);
+          activeYouTubeCoverEl = iframe;
+          layoutYouTubeCover();
+        } else if (detected.type === "video") {
+          const video = document.createElement("video");
+          video.autoplay = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.setAttribute("playsinline", "");
+          if (!mediaAudio) {
+            video.muted = true;
+            video.setAttribute("muted", "");
+          } else {
+            video.muted = false;
+          }
+          video.addEventListener("error", fallbackMedia);
+          video.src = detected.url;
+          mediaRig.appendChild(video);
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function () {
+              video.muted = true;
+              video.setAttribute("muted", "");
+              video.play().catch(fallbackMedia);
+            });
+          }
+        } else {
+          const img = document.createElement("img");
+          img.alt = "";
+          img.addEventListener("error", fallbackMedia);
+          img.src = detected.url;
+          mediaRig.appendChild(img);
+        }
+
+        window.addEventListener("pointermove", function (e) {
+          if (!hasMediaActive) return;
+          const w = window.innerWidth || 1;
+          const h = window.innerHeight || 1;
+          pointerTargetX = (e.clientX / w - 0.5) * 2;
+          pointerTargetY = (e.clientY / h - 0.5) * 2;
+        });
+
+        window.addEventListener("pointerleave", function () {
+          pointerTargetX = 0;
+          pointerTargetY = 0;
+        });
+      }
+
+      function updateMedia3D(now, dt) {
+        if (!hasMediaActive || isTransparentBg) return;
+        const t = now * 0.001;
+        pointerX += (pointerTargetX - pointerX) * Math.min(1, dt * 3.5);
+        pointerY += (pointerTargetY - pointerY) * Math.min(1, dt * 3.5);
+
+        const autoRx = Math.sin(t * 0.22) * 2.0 + Math.cos(t * 0.10) * 0.8;
+        const autoRy = Math.cos(t * 0.17) * 2.6 + Math.sin(t * 0.08) * 1.0;
+        const autoTx = Math.sin(t * 0.19) * 16 + Math.cos(t * 0.11) * 7;
+        const autoTy = Math.cos(t * 0.23) * 11 + Math.sin(t * 0.12) * 5;
+        const autoTz = Math.sin(t * 0.14) * 30 + Math.cos(t * 0.07) * 12;
+
+        const rx = autoRx - pointerY * 2.4;
+        const ry = autoRy + pointerX * 3.2;
+        const tx = autoTx - pointerX * 18;
+        const ty = autoTy - pointerY * 14;
+        const tz = autoTz;
+
+        mediaRig.style.transform =
+          "translate3d(" + tx.toFixed(2) + "px, " + ty.toFixed(2) + "px, " + tz.toFixed(2) + "px) " +
+          "rotateX(" + rx.toFixed(3) + "deg) rotateY(" + ry.toFixed(3) + "deg)";
+      }
+
+      function markStageReady() {
+        stageEl.classList.add("is-ready");
+      }
+      if (document.fonts && document.fonts.ready) {
+        Promise.race([
+          document.fonts.ready,
+          new Promise(function (resolve) { setTimeout(resolve, 350); })
+        ]).then(markStageReady);
+      } else {
+        markStageReady();
+      }
+
+      const minusRaw = params.get("minus");
+      const minusMinutes = minusRaw !== null ? parseFloat(minusRaw) : 0;
+      const countdownBlock = document.getElementById("countdown-block");
+      const countdownDigits = document.getElementById("countdown-digits");
+      const countdownFill = document.getElementById("countdown-fill");
+      const countdownLabel = document.getElementById("countdown-label");
+
+      let countdownTotalMs = 0;
+      let countdownStartPerf = 0;
+
+      function formatClock(totalSeconds) {
+        const clamped = Math.max(0, totalSeconds);
+        const hrs = Math.floor(clamped / 3600);
+        const mins = Math.floor((clamped % 3600) / 60);
+        const secs = clamped % 60;
+        const mm = String(mins).padStart(2, "0");
+        const ss = String(secs).padStart(2, "0");
+        if (hrs > 0) {
+          return String(hrs).padStart(2, "0") + ":" + mm + ":" + ss;
+        }
+        return mm + ":" + ss;
+      }
+
+      if (Number.isFinite(minusMinutes) && minusMinutes > 0) {
+        countdownTotalMs = Math.round(minusMinutes * 60 * 1000);
+        countdownStartPerf = performance.now();
+        countdownBlock.classList.add("is-visible");
+        countdownDigits.textContent = formatClock(Math.ceil(countdownTotalMs / 1000));
+      }
+
+      /* Cutout tracking for chatBg=transparent */
+      const chatBodyEl = document.getElementById("chat-pane-body");
+      const cameraPaneEl = document.getElementById("camera-pane");
+      let cutoutRect = null;
+      let chatPaneRect = null;
+      let camRect = null;
+
+      function updateLayoutRects() {
+        camRect = cameraPaneEl.getBoundingClientRect();
+        const chatPaneEl = document.getElementById("chat-pane");
+        chatPaneRect = chatMode === "off" ? null : chatPaneEl.getBoundingClientRect();
+
+        if (!isCutout || isTransparentBg) {
+          cutoutRect = null;
+          mediaBackdrop.style.clipPath = "";
+          return;
+        }
+        const rect = chatBodyEl.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        if (rect.width <= 0 || rect.height <= 0) {
+          cutoutRect = null;
+          return;
+        }
+        cutoutRect = { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
+        const x1 = rect.left.toFixed(1) + "px";
+        const y1 = rect.top.toFixed(1) + "px";
+        const x2 = rect.right.toFixed(1) + "px";
+        const y2 = rect.bottom.toFixed(1) + "px";
+        const wPx = vw.toFixed(1) + "px";
+        const hPx = vh.toFixed(1) + "px";
+        mediaBackdrop.style.clipPath =
+          "polygon(evenodd, 0px 0px, " + wPx + " 0px, " + wPx + " " + hPx + ", 0px " + hPx + ", 0px 0px, " +
+          x1 + " " + y1 + ", " + x2 + " " + y1 + ", " + x2 + " " + y2 + ", " + x1 + " " + y2 + ", " + x1 + " " + y1 + ")";
+      }
+
+      /* ========================================================================
+         Perimeter-Aware Rain Simulation (Keeps Center Camera Clear for Face)
+         ======================================================================== */
+      const canvas = document.getElementById("rain-canvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      const SPRITE_RADII = [1.4, 2.1, 2.9, 3.9, 5.1, 6.6, 8.4];
+      let glassSprites = null;
+      let chatSprites = null;
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      const staticDrops = [];
+      const runners = [];
+      const fadingTrails = [];
+
+      function traceDropletShape(c, r, variant) {
+        const topY = variant === 1 ? -1.10 * r : -1.04 * r;
+        const botY = 0.96 * r;
+        const sideW = variant === 1 ? 0.98 * r : 1.04 * r;
+        const waistY = variant === 1 ? 0.22 * r : 0.14 * r;
+        c.beginPath();
+        c.moveTo(0, topY);
+        c.bezierCurveTo(0.48 * sideW, topY, sideW, -0.38 * r, sideW, waistY);
+        c.bezierCurveTo(sideW, 0.72 * r, 0.56 * sideW, botY, 0, botY);
+        c.bezierCurveTo(-0.56 * sideW, botY, -sideW, 0.72 * r, -sideW, waistY);
+        c.bezierCurveTo(-sideW, -0.38 * r, -0.48 * sideW, topY, 0, topY);
+        c.closePath();
+      }
+
+      function createClearGlassSprite(r, variant) {
+        const pad = Math.max(4, Math.ceil(r * 0.65));
+        const half = Math.ceil(r * 1.15) + pad;
+        const size = half * 2;
+        const off = document.createElement("canvas");
+        const sDpr = 2;
+        off.width = size * sDpr;
+        off.height = size * sDpr;
+        const c = off.getContext("2d");
+        c.scale(sDpr, sDpr);
+        c.translate(half, half);
+
+        const darkOuter = themeCfg.polarity === "dark" ? "rgba(6, 16, 22, 0.68)" : "rgba(6, 24, 34, 0.60)";
+        const glassMid = themeCfg.polarity === "dark" ? "rgba(42, 68, 86, 0.20)" : "rgba(32, 62, 78, 0.16)";
+        const [mr, mg, mb] = themeCfg.mistRgb;
+        const sheenLow = "rgba(" + mr + "," + mg + "," + mb + ", 0.42)";
+        const sheenRim = "rgba(255, 255, 255, 0.68)";
+
+        c.save();
+        traceDropletShape(c, r, variant);
+        c.clip();
+
+        const g = c.createLinearGradient(0, -r, 0, r);
+        g.addColorStop(0.00, darkOuter);
+        g.addColorStop(0.36, glassMid);
+        g.addColorStop(0.76, sheenLow);
+        g.addColorStop(1.00, sheenRim);
+        c.fillStyle = g;
+        c.fillRect(-half, -half, size, size);
+
+        const rim = c.createLinearGradient(0, -r, 0, r);
+        rim.addColorStop(0.00, themeCfg.rimTop);
+        rim.addColorStop(0.55, themeCfg.rimMid);
+        rim.addColorStop(1.00, themeCfg.rimBot);
+        traceDropletShape(c, r, variant);
+        c.lineWidth = Math.max(0.85, r * 0.24);
+        c.strokeStyle = rim;
+        c.stroke();
+        c.restore();
+
+        if (r >= 1.9) {
+          c.save();
+          c.translate(-0.26 * r, -0.32 * r);
+          c.rotate(-0.44);
+          c.fillStyle = "rgba(255, 255, 255, 0.88)";
+          c.beginPath();
+          c.ellipse(0, 0, Math.max(0.55, r * 0.16), Math.max(0.38, r * 0.10), 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+        return { canvas: off, half, r };
+      }
+
+      function createOpaqueGlassSprite(r, zone, variant) {
+        const pad = Math.max(4, Math.ceil(r * 0.65));
+        const half = Math.ceil(r * 1.15) + pad;
+        const size = half * 2;
+        const off = document.createElement("canvas");
+        const sDpr = 2;
+        off.width = size * sDpr;
+        off.height = size * sDpr;
+        const c = off.getContext("2d");
+        c.scale(sDpr, sDpr);
+        c.translate(half, half);
+
+        const caustic = c.createRadialGradient(0, 0.85 * r, 0.08 * r, 0, 0.92 * r, 1.1 * r);
+        caustic.addColorStop(0, zone === "horizon" ? themeCfg.causticHor : themeCfg.causticSky);
+        caustic.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = caustic;
+        c.beginPath();
+        c.ellipse(0, 0.88 * r, 0.92 * r, 0.56 * r, 0, 0, Math.PI * 2);
+        c.fill();
+
+        c.save();
+        traceDropletShape(c, r, variant);
+        c.clip();
+
+        const grad = c.createLinearGradient(0, -1.08 * r, 0, 0.96 * r);
+        const stops = zone === "sky" ? themeCfg.skyStops : themeCfg.horizonStops;
+        for (let i = 0; i < stops.length; i++) {
+          grad.addColorStop(stops[i][0], stops[i][1]);
+        }
+        c.fillStyle = grad;
+        c.fillRect(-half, -half, size, size);
+
+        const bellyY = zone === "horizon" ? 0.14 * r : 0.36 * r;
+        const belly = c.createRadialGradient(0.05 * r, bellyY, 0.05 * r, 0.05 * r, bellyY, 0.68 * r);
+        belly.addColorStop(0, themeCfg.belly);
+        belly.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = belly;
+        c.fillRect(-half, -half, size, size);
+
+        const rimGrad = c.createLinearGradient(0, -1.06 * r, 0, 0.96 * r);
+        rimGrad.addColorStop(0, themeCfg.rimTop);
+        rimGrad.addColorStop(0.48, themeCfg.rimMid);
+        rimGrad.addColorStop(1, themeCfg.rimBot);
+        traceDropletShape(c, r, variant);
+        c.lineWidth = Math.max(0.85, r * 0.23);
+        c.strokeStyle = rimGrad;
+        c.stroke();
+        c.restore();
+
+        if (r >= 1.8) {
+          c.save();
+          c.translate(-0.26 * r, -0.34 * r);
+          c.rotate(-0.42);
+          c.fillStyle = themeCfg.polarity === "dark" ? "rgba(236, 244, 252, 0.86)" : "rgba(255, 255, 255, 0.92)";
+          c.beginPath();
+          c.ellipse(0, 0, Math.max(0.5, r * 0.16), Math.max(0.35, r * 0.095), 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+        return { canvas: off, half, r };
+      }
+
+      function buildSpriteAtlas() {
+        glassSprites = [
+          SPRITE_RADII.map((r) => createClearGlassSprite(r, 0)),
+          SPRITE_RADII.map((r) => createClearGlassSprite(r, 1))
+        ];
+        chatSprites = {
+          sky: [
+            SPRITE_RADII.map((r) => createOpaqueGlassSprite(r, "sky", 0)),
+            SPRITE_RADII.map((r) => createOpaqueGlassSprite(r, "sky", 1))
+          ],
+          horizon: [
+            SPRITE_RADII.map((r) => createOpaqueGlassSprite(r, "horizon", 0)),
+            SPRITE_RADII.map((r) => createOpaqueGlassSprite(r, "horizon", 1))
+          ]
+        };
+      }
+
+      function getTierIndex(r) {
+        for (let i = 0; i < SPRITE_RADII.length; i++) {
+          if (r <= SPRITE_RADII[i] * 1.15) return i;
+        }
+        return SPRITE_RADII.length - 1;
+      }
+
+      function isInsideClearCameraCore(x, y) {
+        if (!camRect || camRect.width < 120) return false;
+        const marginLeft = camRect.left + camRect.width * 0.055;
+        const marginRight = camRect.right - camRect.width * 0.045;
+        const marginTop = camRect.top + camRect.height * 0.09;
+        const marginBot = camRect.bottom - camRect.height * 0.07;
+        return x > marginLeft && x < marginRight && y > marginTop && y < marginBot;
+      }
+
+      function drawDroplet(x, y, r, variant, stretchY, alpha) {
+        if (r < 0.55 || alpha <= 0.02) return;
+        const tier = getTierIndex(r);
+        const inChatPane = chatPaneRect && x >= chatPaneRect.left;
+        const useClearGlass = !inChatPane || isTransparentBg || hasMediaActive;
+
+        const baseSp = useClearGlass ? glassSprites[variant][tier] : chatSprites.sky[variant][tier];
+        const scale = r / baseSp.r;
+        const drawSize = baseSp.half * 2 * scale;
+        const drawW = drawSize;
+        const drawH = drawSize * stretchY;
+        const dx = x - drawW * 0.5;
+        const dy = y - drawH * 0.5;
+
+        if (useClearGlass) {
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(baseSp.canvas, dx, dy, drawW, drawH);
+          ctx.globalAlpha = 1;
+          return;
+        }
+
+        const yNorm = height > 0 ? y / height : 0;
+        let hMix = 0;
+        if (yNorm > 0.72) {
+          const t = Math.min(1, (yNorm - 0.72) / 0.16);
+          hMix = t * t * (3 - 2 * t);
+        }
+
+        if (hMix <= 0.04) {
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(chatSprites.sky[variant][tier].canvas, dx, dy, drawW, drawH);
+        } else if (hMix >= 0.96) {
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(chatSprites.horizon[variant][tier].canvas, dx, dy, drawW, drawH);
+        } else {
+          ctx.globalAlpha = alpha * (1 - hMix);
+          ctx.drawImage(chatSprites.sky[variant][tier].canvas, dx, dy, drawW, drawH);
+          ctx.globalAlpha = alpha * hMix;
+          ctx.drawImage(chatSprites.horizon[variant][tier].canvas, dx, dy, drawW, drawH);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function pickPerimeterX() {
+        const camW = camRect ? camRect.width : width * 0.768;
+        const u = Math.random();
+        if (chatPaneRect && u < 0.36) {
+          return chatPaneRect.left + Math.random() * chatPaneRect.width;
+        }
+        if (u < 0.68) {
+          return Math.random() * camW * 0.052;
+        }
+        return camW * (0.955 + Math.random() * 0.045);
+      }
+
+      function createPerimeterDrop(freshCondense) {
+        const u = Math.random();
+        let x, y;
+        const camW = camRect ? camRect.width : width * 0.768;
+        if (u < 0.35 && chatPaneRect) {
+          x = chatPaneRect.left + Math.random() * chatPaneRect.width;
+          y = Math.random() * height;
+        } else if (u < 0.60) {
+          x = Math.random() * camW * 0.052;
+          y = Math.random() * height;
+        } else if (u < 0.80) {
+          x = camW * (0.955 + Math.random() * 0.045);
+          y = Math.random() * height;
+        } else if (u < 0.92) {
+          x = Math.random() * camW;
+          y = Math.random() * height * 0.075;
+        } else {
+          x = Math.random() * camW * 0.48;
+          y = height * (0.93 + Math.random() * 0.07);
+        }
+
+        const targetR = 1.1 + Math.random() * 3.8;
+        return {
+          x,
+          y,
+          r: freshCondense ? 0.7 : targetR,
+          targetR,
+          variant: Math.random() < 0.6 ? 0 : 1,
+          condenseRate: 0.015 + Math.random() * 0.025,
+          alpha: freshCondense ? 0.08 : 0.85 + Math.random() * 0.12
+        };
+      }
+
+      function spawnPerimeterRunner(startY) {
+        const x = pickPerimeterX();
+        const sy = startY !== undefined ? startY : -10 - Math.random() * 25;
+        const r = 3.6 + Math.random() * 2.4;
+        return {
+          x,
+          y: sy,
+          r,
+          vy: 10 + Math.random() * 12,
+          targetVy: 12 + Math.random() * 12,
+          driftVx: 0,
+          targetDriftVx: (Math.random() - 0.5) * 3.5,
+          driftTimer: 0.6 + Math.random() * 1.4,
+          state: Math.random() < 0.3 ? "stalled" : "gliding",
+          stateTimer: 1.5 + Math.random() * 3.2,
+          lastTrailY: sy,
+          trail: [{ x, y: sy, w: Math.max(0.9, r * 0.28), t: performance.now() }],
+          variant: 1
+        };
+      }
+
+      function seedSimulation() {
+        staticDrops.length = 0;
+        runners.length = 0;
+        fadingTrails.length = 0;
+
+        const areaScale = Math.max(0.5, (width * height) / (1920 * 1080));
+        const staticCount = Math.max(70, Math.min(200, Math.round(145 * areaScale)));
+        for (let i = 0; i < staticCount; i++) {
+          staticDrops.push(createPerimeterDrop(false));
+        }
+
+        const runnerCount = Math.max(3, Math.min(6, Math.round(4 * areaScale)));
+        for (let i = 0; i < runnerCount; i++) {
+          const sy = (0.12 + Math.random() * 0.62) * height;
+          const r = spawnPerimeterRunner(sy);
+          const now = performance.now();
+          r.trail = [];
+          const y0 = Math.max(0, sy - (60 + Math.random() * 140));
+          for (let py = y0; py <= sy; py += 8) {
+            r.trail.push({
+              x: r.x + Math.sin(py * 0.02) * 1.5,
+              y: py,
+              w: Math.max(0.9, r.r * 0.28),
+              t: now - ((sy - py) / 22) * 1800
+            });
+          }
+          r.lastTrailY = sy;
+          runners.push(r);
+        }
+      }
+
+      function traceSmoothChunk(points, startIdx, endIdx, offsetX) {
+        ctx.beginPath();
+        const firstW = points[startIdx].w;
+        ctx.moveTo(points[startIdx].x + offsetX * firstW, points[startIdx].y);
+        for (let k = startIdx + 1; k < endIdx; k++) {
+          const pCur = points[k];
+          const pNext = points[k + 1];
+          const xCur = pCur.x + offsetX * pCur.w;
+          const xNext = pNext.x + offsetX * pNext.w;
+          const mx = (xCur + xNext) * 0.5;
+          const my = (pCur.y + pNext.y) * 0.5;
+          ctx.quadraticCurveTo(xCur, pCur.y, mx, my);
+        }
+        const last = points[endIdx];
+        ctx.lineTo(last.x + offsetX * last.w, last.y);
+      }
+
+      function drawTrailSegments(points, now, maxAgeMs) {
+        if (points.length < 2) return;
+        const step = 4;
+        for (let i = 0; i < points.length - 1; i += step) {
+          const endIdx = Math.min(points.length - 1, i + step);
+          const midPt = points[Math.floor((i + endIdx) * 0.5)];
+          const age = now - midPt.t;
+          if (age >= maxAgeMs) continue;
+          const fade = 1 - age / maxAgeMs;
+          const alpha = fade * fade;
+          if (alpha <= 0.015) continue;
+
+          const w = midPt.w;
+          traceSmoothChunk(points, i, endIdx, 0);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = w * 1.3;
+          ctx.strokeStyle = themeCfg.trailBody + (0.20 * alpha).toFixed(3) + ")";
+          ctx.stroke();
+
+          traceSmoothChunk(points, i, endIdx, -0.38);
+          ctx.lineWidth = Math.max(0.65, w * 0.28);
+          ctx.strokeStyle = themeCfg.trailHi + (0.42 * alpha).toFixed(3) + ")";
+          ctx.stroke();
+
+          traceSmoothChunk(points, i, endIdx, 0.40);
+          ctx.lineWidth = Math.max(0.65, w * 0.28);
+          ctx.strokeStyle = themeCfg.trailLo + (0.34 * alpha).toFixed(3) + ")";
+          ctx.stroke();
+        }
+      }
+
+      function stepPhysics(dt, now) {
+        const trailMaxAgeMs = 22000;
+
+        for (let i = 0; i < staticDrops.length; i++) {
+          const s = staticDrops[i];
+          if (s.alpha < 0.92) {
+            s.alpha = Math.min(0.92, s.alpha + dt * 0.12);
+          }
+          if (s.r < s.targetR) {
+            s.r = Math.min(s.targetR, s.r + s.condenseRate * dt);
+          }
+        }
+
+        const areaScale = Math.max(0.5, (width * height) / (1920 * 1080));
+        const targetRunners = Math.max(3, Math.min(6, Math.round(4 * areaScale)));
+
+        for (let i = runners.length - 1; i >= 0; i--) {
+          const d = runners[i];
+          d.stateTimer -= dt;
+
+          if (d.state === "stalled") {
+            d.vy += (0 - d.vy) * Math.min(1, dt * 6.0);
+            if (d.stateTimer <= 0) {
+              d.state = "gliding";
+              d.stateTimer = 1.6 + Math.random() * 3.2;
+              d.targetVy = 11 + Math.random() * 14;
+            }
+          } else {
+            if (d.stateTimer <= 0) {
+              if (Math.random() < 0.6) {
+                d.state = "stalled";
+                d.stateTimer = 1.4 + Math.random() * 4.0;
+              } else {
+                d.stateTimer = 1.5 + Math.random() * 3.0;
+                d.targetVy = 10 + Math.random() * 12;
+              }
+            }
+            d.vy += (d.targetVy - d.vy) * Math.min(1, dt * 2.4);
+          }
+
+          d.y += d.vy * dt;
+          if (d.vy > 0.6) {
+            d.driftTimer -= dt;
+            if (d.driftTimer <= 0) {
+              d.driftTimer = 0.6 + Math.random() * 1.4;
+              d.targetDriftVx = (Math.random() - 0.5) * 4;
+            }
+            d.driftVx += (d.targetDriftVx - d.driftVx) * Math.min(1, dt * 2.5);
+            const nextX = d.x + d.driftVx * dt;
+            if (!isInsideClearCameraCore(nextX, d.y)) {
+              d.x = nextX;
+            }
+          }
+
+          const reach = d.r + 3.5;
+          for (let j = 0; j < staticDrops.length; j++) {
+            const s = staticDrops[j];
+            if (Math.abs(s.y - d.y) < reach && Math.abs(s.x - d.x) < reach) {
+              const distSq = (s.x - d.x) * (s.x - d.x) + (s.y - d.y) * (s.y - d.y);
+              if (distSq <= (d.r + s.r * 0.8) * (d.r + s.r * 0.8)) {
+                d.r = Math.min(7.8, Math.cbrt(d.r * d.r * d.r + s.r * s.r * s.r * 0.6));
+                staticDrops[j] = createPerimeterDrop(true);
+              }
+            }
+          }
+
+          d.r -= d.vy * dt * 0.0020;
+
+          if (d.y - d.lastTrailY >= 6.0) {
+            d.lastTrailY = d.y;
+            d.trail.push({ x: d.x, y: d.y, w: Math.max(0.85, d.r * 0.28), t: now });
+            if (d.trail.length > 200) d.trail.shift();
+          }
+
+          while (d.trail.length > 0 && now - d.trail[0].t > trailMaxAgeMs) {
+            d.trail.shift();
+          }
+
+          if (d.y > height + 20 || (d.r < 2.5 && d.y > height * 0.2)) {
+            if (d.trail.length >= 2) {
+              fadingTrails.push(d.trail);
+              if (fadingTrails.length > 16) fadingTrails.shift();
+            }
+            runners.splice(i, 1);
+          }
+        }
+
+        if (runners.length < targetRunners && Math.random() < dt * 0.7) {
+          runners.push(spawnPerimeterRunner());
+        }
+
+        for (let i = fadingTrails.length - 1; i >= 0; i--) {
+          const pts = fadingTrails[i];
+          while (pts.length > 0 && now - pts[0].t > trailMaxAgeMs) pts.shift();
+          if (pts.length < 2) fadingTrails.splice(i, 1);
+        }
+      }
+
+      function renderScene(now) {
+        const trailMaxAgeMs = 22000;
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < fadingTrails.length; i++) {
+          drawTrailSegments(fadingTrails[i], now, trailMaxAgeMs);
+        }
+        for (let i = 0; i < runners.length; i++) {
+          drawTrailSegments(runners[i].trail, now, trailMaxAgeMs);
+        }
+
+        for (let i = 0; i < staticDrops.length; i++) {
+          const s = staticDrops[i];
+          drawDroplet(s.x, s.y, s.r, s.variant, 1.0, s.alpha);
+        }
+
+        for (let i = 0; i < runners.length; i++) {
+          const d = runners[i];
+          const stretchY = 1.05 + Math.min(0.24, d.vy * 0.005);
+          drawDroplet(d.x, d.y, d.r, d.variant, stretchY, 1.0);
+        }
+
+        if (cutoutRect) {
+          ctx.clearRect(cutoutRect.x, cutoutRect.y, cutoutRect.w, cutoutRect.h);
+        }
+      }
+
+      function handleResize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        layoutYouTubeCover();
+        updateLayoutRects();
+
+        if (staticDrops.length === 0) {
+          seedSimulation();
+        } else {
+          seedSimulation();
+        }
+      }
+
+      buildSpriteAtlas();
+      handleResize();
+
+      window.addEventListener("resize", handleResize);
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(function () {
+          updateLayoutRects();
+        });
+        ro.observe(chatBodyEl);
+      }
+
+      let lastFramePerf = performance.now();
+      let lastFormattedClock = "";
+
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFramePerf) / 1000));
+        lastFramePerf = now;
+
+        updateMedia3D(now, dt);
+        stepPhysics(dt, now);
+        renderScene(now);
+
+        if (countdownTotalMs > 0) {
+          const elapsed = now - countdownStartPerf;
+          const remaining = Math.max(0, countdownTotalMs - elapsed);
+          const ratio = remaining / countdownTotalMs;
+          countdownFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+          const nextClock = formatClock(Math.ceil(remaining / 1000));
+          if (nextClock !== lastFormattedClock) {
+            lastFormattedClock = nextClock;
+            countdownDigits.textContent = nextClock;
+            if (remaining === 0) {
+              countdownLabel.textContent = "TIME UP";
+            }
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

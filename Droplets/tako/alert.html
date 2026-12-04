@@ -1,0 +1,574 @@
+<html data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink-primary: #e4f0f8 !important;
+      --ink-secondary: #98b8cc !important;
+      --ink-accent: #78aee8 !important;
+      --ink-amount: #ebb072 !important;
+      --ink-muted: rgba(228, 240, 248, 0.60) !important;
+      --hairline: rgba(224, 239, 249, 0.16) !important;
+      --hairline-strong: rgba(224, 239, 249, 0.34) !important;
+      --alert-wash: rgba(224, 239, 249, 0.2) !important;
+    }
+
+    html[data-theme="dark"] {
+      --ink-primary: #e4f0f8;
+      --ink-secondary: #98b8cc;
+      --ink-accent: #78aee8;
+      --ink-amount: #ebb072;
+      --ink-muted: rgba(228, 240, 248, 0.60);
+      --hairline: rgba(224, 239, 249, 0.16);
+      --hairline-strong: rgba(224, 239, 249, 0.34);
+      --alert-wash: rgba(224, 239, 249, 0.06);
+      --avatar-bg: rgba(224, 239, 249, 0.10);
+      --bead-dark: #051219;
+      --bead-mid: #6792ab;
+      --bead-light: #e2eff7;
+    }
+
+    html[data-theme="dusk"] {
+      --ink-primary: #f6ede2;
+      --ink-secondary: #d4bfaa;
+      --ink-accent: #ebb072;
+      --ink-amount: #ebb072;
+      --ink-muted: rgba(246, 237, 226, 0.62);
+      --hairline: rgba(246, 237, 226, 0.18);
+      --hairline-strong: rgba(235, 176, 114, 0.42);
+      --alert-wash: rgba(235, 176, 114, 0.09);
+      --avatar-bg: rgba(235, 176, 114, 0.12);
+      --bead-dark: #140b08;
+      --bead-mid: #b87e52;
+      --bead-light: #f7d4aa;
+    }
+
+    html[data-theme="moss"] {
+      --ink-primary: #0b211a;
+      --ink-secondary: #304d42;
+      --ink-accent: #14664f;
+      --ink-amount: #14664f;
+      --ink-muted: rgba(11, 33, 26, 0.58);
+      --hairline: rgba(11, 33, 26, 0.16);
+      --hairline-strong: rgba(11, 33, 26, 0.36);
+      --alert-wash: rgba(11, 33, 26, 0.05);
+      --avatar-bg: rgba(11, 33, 26, 0.08);
+      --bead-dark: #092119;
+      --bead-mid: #74988a;
+      --bead-light: #f2faf6;
+    }
+
+    html[data-theme="noir"] {
+      --ink-primary: #0e1012;
+      --ink-secondary: #3c4248;
+      --ink-accent: #1c2024;
+      --ink-amount: #0e1012;
+      --ink-muted: rgba(14, 16, 18, 0.58);
+      --hairline: rgba(14, 16, 18, 0.16);
+      --hairline-strong: rgba(14, 16, 18, 0.38);
+      --alert-wash: rgba(14, 16, 18, 0.05);
+      --avatar-bg: rgba(14, 16, 18, 0.08);
+      --bead-dark: #0e1012;
+      --bead-mid: #8c949c;
+      --bead-light: #f7f8fa;
+    }
+
+    html[data-theme="dawn"] {
+      --ink-primary: #1d1424;
+      --ink-secondary: #4d3f59;
+      --ink-accent: #5e3d63;
+      --ink-amount: #6b3d70;
+      --ink-muted: rgba(29, 20, 36, 0.58);
+      --hairline: rgba(29, 20, 36, 0.16);
+      --hairline-strong: rgba(29, 20, 36, 0.36);
+      --alert-wash: rgba(29, 20, 36, 0.05);
+      --avatar-bg: rgba(29, 20, 36, 0.08);
+      --bead-dark: #1c1324;
+      --bead-mid: #9a88a4;
+      --bead-light: #faf4fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    @keyframes alertEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(0.45rem);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes dropletGlide {
+      0% {
+        top: -0.6rem;
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.92;
+      }
+      80% {
+        opacity: 0.85;
+      }
+      100% {
+        top: 100%;
+        opacity: 0;
+      }
+    }
+
+    @keyframes progressSweep {
+      0% {
+        transform: scaleX(1);
+      }
+      100% {
+        transform: scaleX(0);
+      }
+    }
+
+    /* Transparent editorial strip matching Live Chat styling */
+    .alert-shell {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+      background: var(--alert-wash);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      border-left: 2.5px solid var(--ink-accent);
+      padding: 0.85rem 1.05rem 0.95rem 1.35rem;
+      animation: alertEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Subtle raindrop gliding along the left architectural rule */
+    .rain-channel {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0.25rem;
+      overflow: hidden;
+    }
+
+    .rain-bead {
+      position: absolute;
+      left: 50%;
+      width: 0.22rem;
+      height: 0.44rem;
+      margin-left: -0.11rem;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: linear-gradient(180deg, var(--bead-dark) 0%, var(--bead-mid) 55%, var(--bead-light) 100%);
+      border: 1px solid var(--hairline-strong);
+      animation: dropletGlide 4.8s cubic-bezier(0.35, 0.05, 0.55, 0.95) infinite;
+    }
+
+    .head-strip {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .event-kicker {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .amount {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--ink-amount);
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .gifter-row {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      padding-top: 0.68rem;
+    }
+
+    .avatar-box {
+      position: relative;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-fallback {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      background: var(--avatar-bg);
+      color: var(--ink-primary);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .gifter-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .gifter-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      width: 0.92rem;
+      height: 0.92rem;
+      color: var(--ink-accent);
+      flex-shrink: 0;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.32rem;
+      margin-top: 0.28rem;
+    }
+
+    .badges.is-empty {
+      display: none;
+    }
+
+    .badge-icon {
+      height: 1rem;
+      width: auto;
+      display: block;
+    }
+
+    .badge-tag {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      border: 1px solid var(--hairline-strong);
+      padding: 0.08rem 0.36rem;
+      line-height: 1.25;
+    }
+
+    .message-wrap {
+      margin-top: 0.68rem;
+      padding-top: 0.62rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .message-text {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 400;
+      line-height: 1.48;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .meta-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.65rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--hairline);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .meta-footer.is-hidden {
+      display: none;
+    }
+
+    .media-tag {
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .stamp {
+      margin-left: auto;
+    }
+
+    .progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0.1rem;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--ink-accent);
+      transform-origin: left center;
+      animation: progressSweep var(--alert-duration, 6s) linear forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="alert-shell" id="alert-shell">
+    <div class="rain-channel">
+      <div class="rain-bead"></div>
+    </div>
+
+    <div class="head-strip">
+      <span class="event-kicker">NEW SUPPORT</span>
+      <span class="amount" id="amount-el">{{formattedAmount}}</span>
+    </div>
+
+    <div class="gifter-row">
+      <div class="avatar-box">
+        <img class="avatar" id="avatar" src="{{gifterPicture}}" alt="" />
+        <span class="avatar-fallback" id="avatar-fallback"></span>
+      </div>
+
+      <div class="gifter-info">
+        <div class="name-line">
+          <span class="gifter-name" id="gifter-name">{{gifterName}}</span>
+          <svg class="verified-mark" id="verified-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.5l2.3 2.1 3.1-.3.9 3 2.7 1.6-.9 3 .9 3-2.7 1.6-.9 3-3.1-.3L12 21.5l-2.3-2.1-3.1.3-.9-3-2.7-1.6.9-3-.9-3 2.7-1.6.9-3 3.1.3L12 2.5zm-1.1 12.6l5-5-1.2-1.2-3.8 3.8-1.8-1.8-1.2 1.2 3 3z" />
+          </svg>
+        </div>
+        <div class="badges" id="badges"></div>
+      </div>
+    </div>
+
+    <div class="message-wrap" id="message-wrap">
+      <p class="message-text" id="message-el">{{message}}</p>
+    </div>
+
+    <div class="meta-footer" id="meta-footer">
+      <span class="media-tag" id="media-tag"></span>
+      <span class="stamp" id="stamp">{{timestamp}}</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var DEFAULT_THEME = "light";
+      var THEME_ALIASES = {
+        amber: "dusk",
+        golden: "dusk",
+        forest: "moss",
+        pine: "moss",
+        mono: "noir",
+        bw: "noir",
+        sakura: "dawn",
+        rose: "dawn"
+      };
+      var VALID_THEMES = {
+        light: true,
+        dark: true,
+        dusk: true,
+        moss: true,
+        noir: true,
+        dawn: true
+      };
+
+      var resolvedTheme = DEFAULT_THEME;
+      try {
+        var urlParams = new URLSearchParams(window.location.search);
+        var rawTheme = (urlParams.get("theme") || "").trim().toLowerCase();
+        var mappedTheme = THEME_ALIASES[rawTheme] || rawTheme;
+        if (VALID_THEMES[mappedTheme]) {
+          resolvedTheme = mappedTheme;
+        }
+      } catch (err) {
+        resolvedTheme = DEFAULT_THEME;
+      }
+      document.documentElement.setAttribute("data-theme", resolvedTheme);
+
+      var picture = "{{gifterPicture}}".trim();
+      var gifterRaw = "{{gifterName}}".trim();
+      var badgesRaw = "{{gifterBadges}}".trim();
+      var isVerified = "{{isGifterVerified}}" === "true";
+      var mediaDurationRaw = "{{mediaDuration}}".trim();
+      var showTimestamp = "{{showTimestamp}}" === "true";
+
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      var avatar = document.getElementById("avatar");
+      var avatarFallback = document.getElementById("avatar-fallback");
+      var verifiedMark = document.getElementById("verified-mark");
+      var badgesEl = document.getElementById("badges");
+      var messageWrap = document.getElementById("message-wrap");
+      var messageEl = document.getElementById("message-el");
+      var metaFooter = document.getElementById("meta-footer");
+      var mediaTag = document.getElementById("media-tag");
+      var stampEl = document.getElementById("stamp");
+      var progressFill = document.getElementById("progress-fill");
+
+      var cleanName = gifterRaw && gifterRaw.indexOf("{{") === -1 ? gifterRaw : "Supporter";
+      avatarFallback.textContent = cleanName.charAt(0).toUpperCase();
+
+      function showAvatarFallback() {
+        avatar.style.display = "none";
+        avatarFallback.style.display = "flex";
+      }
+
+      if (picture && picture.indexOf("{{") === -1) {
+        avatar.style.display = "block";
+        avatarFallback.style.display = "none";
+        avatar.onerror = showAvatarFallback;
+      } else {
+        showAvatarFallback();
+      }
+
+      if (isVerified) {
+        verifiedMark.style.display = "inline-block";
+      }
+
+      if (badgesRaw && badgesRaw.indexOf("{{") === -1) {
+        badgesRaw.split(",").forEach(function (rawItem) {
+          var item = rawItem.trim();
+          if (!item) return;
+
+          var isDirectUrl = /^https?:\/\//i.test(item) || item.charAt(0) === "/";
+          var iconUrl = isDirectUrl ? item : BADGE_ICON_URLS[item];
+
+          if (iconUrl) {
+            var icon = document.createElement("img");
+            icon.className = "badge-icon";
+            icon.src = iconUrl;
+            icon.alt = isDirectUrl ? "" : item;
+            icon.title = isDirectUrl ? "" : item;
+            icon.onerror = function () {
+              if (isDirectUrl) {
+                icon.style.display = "none";
+              } else {
+                var fallbackTag = document.createElement("span");
+                fallbackTag.className = "badge-tag";
+                fallbackTag.textContent = item;
+                if (icon.parentNode) {
+                  icon.parentNode.replaceChild(fallbackTag, icon);
+                }
+              }
+            };
+            badgesEl.appendChild(icon);
+          } else {
+            var tag = document.createElement("span");
+            tag.className = "badge-tag";
+            tag.textContent = item;
+            badgesEl.appendChild(tag);
+          }
+        });
+      }
+
+      if (!badgesEl.hasChildNodes()) {
+        badgesEl.classList.add("is-empty");
+      }
+
+      var msgText = messageEl.textContent.trim();
+      if (!msgText || msgText.indexOf("{{") !== -1) {
+        messageWrap.style.display = "none";
+      }
+
+      var hasMediaDur = false;
+      if (mediaDurationRaw && mediaDurationRaw.indexOf("{{") === -1) {
+        var dur = Number(mediaDurationRaw);
+        if (dur > 0) {
+          hasMediaDur = true;
+          mediaTag.textContent = "DURATION · " + dur + "S";
+          progressFill.style.setProperty("--alert-duration", dur + "s");
+        }
+      }
+      if (!hasMediaDur) {
+        mediaTag.style.display = "none";
+      }
+
+      var stampText = stampEl.textContent.trim();
+      var hasStamp = showTimestamp && stampText && stampText.indexOf("{{") === -1;
+      if (!hasStamp) {
+        stampEl.style.display = "none";
+      }
+
+      if (!hasMediaDur && !hasStamp) {
+        metaFooter.classList.add("is-hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
