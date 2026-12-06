@@ -230,16 +230,48 @@
     }
 
     .preview-stage.is-chat {
-      aspect-ratio: 420 / 760;
-      max-width: 21rem;
-      margin-left: auto;
-      margin-right: auto;
+      aspect-ratio: 16 / 9;
+      max-width: none;
+      margin-left: 0;
+      margin-right: 0;
     }
 
     .preview-stage.is-chat iframe {
       width: 420px;
       height: 760px;
+      transform-origin: top left;
     }
+
+    .chat-frame {
+      position: absolute;
+      z-index: 3;
+      border: 1px dashed rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .chat-frame[hidden] {
+      display: none;
+    }
+
+    .chat-handle {
+      position: absolute;
+      width: 0.55rem;
+      height: 0.55rem;
+      background: #ffffff;
+      border: 1px solid var(--ink);
+      box-sizing: border-box;
+    }
+
+    .chat-handle[data-handle="nw"] { left: -0.3rem; top: -0.3rem; cursor: nwse-resize; }
+    .chat-handle[data-handle="n"] { left: 50%; top: -0.3rem; margin-left: -0.3rem; cursor: ns-resize; }
+    .chat-handle[data-handle="ne"] { right: -0.3rem; top: -0.3rem; cursor: nesw-resize; }
+    .chat-handle[data-handle="e"] { right: -0.3rem; top: 50%; margin-top: -0.3rem; cursor: ew-resize; }
+    .chat-handle[data-handle="se"] { right: -0.3rem; bottom: -0.3rem; cursor: nwse-resize; }
+    .chat-handle[data-handle="s"] { left: 50%; bottom: -0.3rem; margin-left: -0.3rem; cursor: ns-resize; }
+    .chat-handle[data-handle="sw"] { left: -0.3rem; bottom: -0.3rem; cursor: nesw-resize; }
+    .chat-handle[data-handle="w"] { left: -0.3rem; top: 50%; margin-top: -0.3rem; cursor: ew-resize; }
 
     .preview-stage[data-backdrop="dark"] {
       background-color: #0b0b0c;
@@ -249,6 +281,20 @@
     .preview-stage[data-backdrop="light"] {
       background-color: #f2efe6;
       background-image: none;
+    }
+
+    .preview-stage[data-backdrop="bg1"] {
+      background-color: #0b1420;
+      background-image: url("https://ardyhim.github.io/assets/images/streaming-background-1.jpg");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .preview-stage[data-backdrop="bg2"] {
+      background-color: #1a120c;
+      background-image: url("https://ardyhim.github.io/assets/images/streaming-background-2.jpg");
+      background-size: cover;
+      background-position: center;
     }
 
     .url-out {
@@ -756,6 +802,16 @@
           title="Preview overlay"
           allow="autoplay; encrypted-media"
         ></iframe>
+        <div class="chat-frame" id="chat-frame" hidden>
+          <span class="chat-handle" data-handle="nw"></span>
+          <span class="chat-handle" data-handle="n"></span>
+          <span class="chat-handle" data-handle="ne"></span>
+          <span class="chat-handle" data-handle="e"></span>
+          <span class="chat-handle" data-handle="se"></span>
+          <span class="chat-handle" data-handle="s"></span>
+          <span class="chat-handle" data-handle="sw"></span>
+          <span class="chat-handle" data-handle="w"></span>
+        </div>
       </div>
 
       <div class="url-out">
@@ -903,6 +959,8 @@
         <p class="tako-intro">
           Stylesheet live chat ditempel ke markup YouTube tiruan — regular, member, moderator,
           owner, Super Chat, dan notifikasi membership — supaya tampilannya bisa dicek tanpa OBS.
+          Pilih latar streaming, lalu geser kotak chat atau tarik handle sudut untuk mengatur
+          posisi dan ukuran seperti di kanvas OBS (1920×1080).
         </p>
         <div class="field">
           <label for="c-backdrop">Latar preview</label>
@@ -910,6 +968,8 @@
             <option value="">transparan</option>
             <option value="dark">gelap</option>
             <option value="light">terang</option>
+            <option value="bg1">background 1</option>
+            <option value="bg2">background 2</option>
           </select>
         </div>
         <div class="field">
@@ -919,6 +979,28 @@
         <div class="field">
           <label>&nbsp;</label>
           <a class="btn" id="c-live" href="https://www.youtube.com/live_chat?is_popout=1&amp;v=KJ9ElIKCFxc" target="_blank" rel="noopener">Chat asli ↗</a>
+        </div>
+        <div class="tako-group">
+          <div class="field">
+            <label for="c-x">X</label>
+            <input id="c-x" type="number" min="0" step="10" value="1440" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="c-y">Y</label>
+            <input id="c-y" type="number" min="0" step="10" value="80" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="c-w">Lebar</label>
+            <input id="c-w" type="number" min="160" step="10" value="420" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="c-h">Tinggi</label>
+            <input id="c-h" type="number" min="160" step="10" value="900" autocomplete="off" />
+          </div>
+          <div class="field span-full">
+            <label>&nbsp;</label>
+            <button class="btn" type="button" id="c-reset">Reset posisi chat</button>
+          </div>
         </div>
       </div>
 
@@ -1439,6 +1521,14 @@
       const backdropSelect = document.getElementById("c-backdrop");
       const chatIdInput = document.getElementById("c-chatid");
       const liveChatLink = document.getElementById("c-live");
+      const chatFrameEl = document.getElementById("chat-frame");
+      const chatResetBtn = document.getElementById("c-reset");
+      const chatBoxInputs = {
+        x: document.getElementById("c-x"),
+        y: document.getElementById("c-y"),
+        w: document.getElementById("c-w"),
+        h: document.getElementById("c-h")
+      };
       const takoInputs = {
         name: document.getElementById("t-name"),
         amount: document.getElementById("t-amount"),
@@ -1464,6 +1554,18 @@
       let lastChatCss = "";
       let lastChatHtml = "";
 
+      // Posisi chat di kanvas preview (model 1920×1080, seperti transform OBS).
+      const CHAT_CANVAS = { width: 1920, height: 1080 };
+      const CHAT_DEFAULT_BOX = { x: 1440, y: 80, w: 420, h: 900 };
+      const chatBox = {
+        x: CHAT_DEFAULT_BOX.x,
+        y: CHAT_DEFAULT_BOX.y,
+        w: CHAT_DEFAULT_BOX.w,
+        h: CHAT_DEFAULT_BOX.h
+      };
+      let chatScale = 1;
+      let chatDrag = null;
+
       function applyMode(mode, themeId, file) {
         previewMode = mode === "tako" ? "tako" : mode === "chat" ? "chat" : "scene";
         modeSelect.value = previewMode;
@@ -1477,6 +1579,7 @@
         chatFieldsEl.hidden = !isChat;
         stage.classList.toggle("is-tako", isTako);
         stage.classList.toggle("is-chat", isChat);
+        if (!isChat) clearChatPreviewLayout();
         if (isChat && backdropSelect.value) stage.setAttribute("data-backdrop", backdropSelect.value);
         else stage.removeAttribute("data-backdrop");
         populateFolders();
@@ -2296,6 +2399,139 @@
         lastPreviewUrl = url;
       }
 
+      // ---------- Posisi & ukuran chat preview (mirip transform OBS) ----------
+
+      function clampChatBox() {
+        const min = 160;
+        chatBox.w = Math.max(min, Math.min(CHAT_CANVAS.width, chatBox.w));
+        chatBox.h = Math.max(min, Math.min(CHAT_CANVAS.height, chatBox.h));
+        chatBox.x = Math.max(0, Math.min(CHAT_CANVAS.width - chatBox.w, chatBox.x));
+        chatBox.y = Math.max(0, Math.min(CHAT_CANVAS.height - chatBox.h, chatBox.y));
+        ["x", "y", "w", "h"].forEach(function (key) {
+          chatBox[key] = Math.round(chatBox[key]);
+        });
+      }
+
+      function syncChatBoxInputs() {
+        chatBoxInputs.x.value = chatBox.x;
+        chatBoxInputs.y.value = chatBox.y;
+        chatBoxInputs.w.value = chatBox.w;
+        chatBoxInputs.h.value = chatBox.h;
+      }
+
+      function layoutChatPreview(syncInputs) {
+        if (previewMode !== "chat") return;
+        const stageWidth = stage.clientWidth || 960;
+        chatScale = stageWidth / CHAT_CANVAS.width;
+
+        frame.style.width = chatBox.w + "px";
+        frame.style.height = chatBox.h + "px";
+        frame.style.left = (chatBox.x * chatScale) + "px";
+        frame.style.top = (chatBox.y * chatScale) + "px";
+        frame.style.transform = "scale(" + chatScale + ")";
+        frame.style.transformOrigin = "top left";
+
+        chatFrameEl.style.left = (chatBox.x * chatScale) + "px";
+        chatFrameEl.style.top = (chatBox.y * chatScale) + "px";
+        chatFrameEl.style.width = (chatBox.w * chatScale) + "px";
+        chatFrameEl.style.height = (chatBox.h * chatScale) + "px";
+        chatFrameEl.hidden = false;
+
+        if (syncInputs !== false) syncChatBoxInputs();
+      }
+
+      function clearChatPreviewLayout() {
+        chatFrameEl.hidden = true;
+        chatDrag = null;
+        frame.style.width = "";
+        frame.style.height = "";
+        frame.style.left = "";
+        frame.style.top = "";
+        frame.style.transform = "";
+        frame.style.transformOrigin = "";
+      }
+
+      function applyChatBoxInputs() {
+        const x = parseFloat(chatBoxInputs.x.value);
+        const y = parseFloat(chatBoxInputs.y.value);
+        const w = parseFloat(chatBoxInputs.w.value);
+        const h = parseFloat(chatBoxInputs.h.value);
+        if (isFinite(x)) chatBox.x = x;
+        if (isFinite(y)) chatBox.y = y;
+        if (isFinite(w)) chatBox.w = w;
+        if (isFinite(h)) chatBox.h = h;
+        clampChatBox();
+        layoutChatPreview(false);
+      }
+
+      ["x", "y", "w", "h"].forEach(function (key) {
+        chatBoxInputs[key].addEventListener("input", applyChatBoxInputs);
+        chatBoxInputs[key].addEventListener("change", applyChatBoxInputs);
+      });
+
+      chatResetBtn.addEventListener("click", function () {
+        chatBox.x = CHAT_DEFAULT_BOX.x;
+        chatBox.y = CHAT_DEFAULT_BOX.y;
+        chatBox.w = CHAT_DEFAULT_BOX.w;
+        chatBox.h = CHAT_DEFAULT_BOX.h;
+        clampChatBox();
+        layoutChatPreview();
+      });
+
+      chatFrameEl.addEventListener("pointerdown", function (event) {
+        if (previewMode !== "chat") return;
+        chatDrag = {
+          id: event.pointerId,
+          handle: event.target.getAttribute("data-handle") || "move",
+          startX: event.clientX,
+          startY: event.clientY,
+          box: { x: chatBox.x, y: chatBox.y, w: chatBox.w, h: chatBox.h }
+        };
+        if (chatFrameEl.setPointerCapture) {
+          chatFrameEl.setPointerCapture(event.pointerId);
+        }
+        event.preventDefault();
+      });
+
+      chatFrameEl.addEventListener("pointermove", function (event) {
+        if (!chatDrag || event.pointerId !== chatDrag.id) return;
+        const dx = (event.clientX - chatDrag.startX) / chatScale;
+        const dy = (event.clientY - chatDrag.startY) / chatScale;
+        const start = chatDrag.box;
+        const handle = chatDrag.handle;
+        let x = start.x;
+        let y = start.y;
+        let w = start.w;
+        let h = start.h;
+
+        if (handle === "move") {
+          x += dx;
+          y += dy;
+        } else {
+          if (handle.indexOf("e") !== -1) w += dx;
+          if (handle.indexOf("s") !== -1) h += dy;
+          if (handle.indexOf("w") !== -1) { x += dx; w -= dx; }
+          if (handle.indexOf("n") !== -1) { y += dy; h -= dy; }
+        }
+
+        chatBox.x = x;
+        chatBox.y = y;
+        chatBox.w = w;
+        chatBox.h = h;
+        clampChatBox();
+        layoutChatPreview();
+        event.preventDefault();
+      });
+
+      function endChatDrag(event) {
+        if (!chatDrag) return;
+        if (event && event.pointerId !== chatDrag.id) return;
+        chatDrag = null;
+      }
+
+      chatFrameEl.addEventListener("pointerup", endChatDrag);
+      chatFrameEl.addEventListener("pointercancel", endChatDrag);
+
       function update(options) {
         if (previewMode === "tako") {
           updateTako(options);
@@ -2550,8 +2786,13 @@
 
       function fitPreview() {
         const width = stage.clientWidth || 960;
-        const baseWidth = previewMode === "tako" ? 800 : previewMode === "chat" ? 420 : 1920;
+        if (previewMode === "chat") {
+          layoutChatPreview();
+          return;
+        }
+        const baseWidth = previewMode === "tako" ? 800 : 1920;
         frame.style.transform = "scale(" + (width / baseWidth) + ")";
+        frame.style.transformOrigin = "top left";
       }
 
       fitPreview();
