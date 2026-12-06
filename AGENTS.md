@@ -110,7 +110,7 @@ dikirim.
 | `tt` | handle | kosong | Username TikTok (awalan `@` opsional). |
 | `yt` | handle | kosong | Username/channel YouTube (awalan `@` opsional). |
 | `title` | teks | khusus scene | Judul/status scene. |
-| `theme` | `light`, `dark` | `light` | Tema warna utama scene. |
+| `theme` | `light`, `dark`, atau variasi multi-tema | `light` (atau tema khas scene) | Tema warna utama scene. Jika scene mendukung *multiple theme*, sediakan opsi ganti tema via *shortcut keyboard* (mis. `T` atau `1`–`9`) untuk pratinjau/pergantian cepat. |
 | `bg` | `transparent` | kosong | Membuat seluruh background scene transparan. |
 | `chat` | `box`, `off`, `none`, `hide` | `box` | Mode panel chat. Mode iframe aktif otomatis jika `chatId` diisi. |
 | `chatId` | video ID YouTube | kosong | Mengaktifkan embed YouTube Live Chat. |
@@ -193,13 +193,22 @@ dikirim.
 - **`theme`**: scene wajib menurunkan warna background, ink, chat, dan tone iframe
   dari tema yang dipilih. `chatBg` boleh menimpa warna chat saja.
 
+  - **Multi-tema & Shortcut**: Apabila scene mendukung lebih dari dua tema
+    (*multiple theme*, tidak hanya `light`/`dark`), sediakan opsi pergantian
+    tema menggunakan *shortcut keyboard* (mis. tombol `T` untuk berpindah secara
+    berurutan dan angka `1`–`9` untuk memilih tema secara langsung) **tanpa
+    menampilkan tombol/UI kontrol permanen di kanvas** agar tampilan OBS tetap
+    bersih. Pergantian via *shortcut* wajib ikut memperbarui `data-theme`,
+    `data-palette` (jika dipakai), elemen canvas/grafis tema, dan tone iframe chat.
+
 
 ### 4.3 Atribut Internal Baku
 
 
 Selain URL parameter, gunakan atribut internal yang sama agar CSS/JS konsisten:
 
-- `data-theme="dark"` untuk tema gelap.
+- `data-theme="dark"` atau `data-theme="light"` untuk polaritas tema gelap/terang.
+- `data-palette="<nama_tema>"` *(opsional)* untuk menandai varian spesifik pada scene multi-tema.
 - `data-bg="transparent"` untuk scene transparan.
 - `data-chat-bg="light|dark"` untuk warna chat.
 - `data-chat-cutout="1"` untuk mode cutout chat.
