@@ -1,0 +1,1361 @@
+{
+    "name": "Home",
+    "DesktopAudioDevice1": {
+        "prev_ver": 537001985,
+        "name": "Desktop Audio",
+        "uuid": "f55062e0-3208-4097-8338-3146c570e479",
+        "id": "wasapi_output_capture",
+        "versioned_id": "wasapi_output_capture",
+        "settings": {
+            "device_id": "default"
+        },
+        "mixers": 255,
+        "sync": 0,
+        "flags": 0,
+        "volume": 0.5708745718002319,
+        "balance": 0.5,
+        "enabled": true,
+        "muted": false,
+        "push-to-mute": false,
+        "push-to-mute-delay": 0,
+        "push-to-talk": false,
+        "push-to-talk-delay": 0,
+        "hotkeys": {
+            "libobs.mute": [],
+            "libobs.unmute": [],
+            "libobs.push-to-mute": [],
+            "libobs.push-to-talk": []
+        },
+        "deinterlace_mode": 0,
+        "deinterlace_field_order": 0,
+        "monitoring_type": 0,
+        "private_settings": {}
+    },
+    "DesktopAudioDevice2": {
+        "prev_ver": 537001985,
+        "name": "Desktop Audio 2",
+        "uuid": "dd804ae1-b5c7-42b8-8202-6192d3e781fa",
+        "id": "wasapi_output_capture",
+        "versioned_id": "wasapi_output_capture",
+        "settings": {
+            "device_id": "default"
+        },
+        "mixers": 255,
+        "sync": 0,
+        "flags": 0,
+        "volume": 1.0,
+        "balance": 0.5,
+        "enabled": true,
+        "muted": true,
+        "push-to-mute": false,
+        "push-to-mute-delay": 0,
+        "push-to-talk": false,
+        "push-to-talk-delay": 0,
+        "hotkeys": {
+            "libobs.mute": [],
+            "libobs.unmute": [],
+            "libobs.push-to-mute": [],
+            "libobs.push-to-talk": []
+        },
+        "deinterlace_mode": 0,
+        "deinterlace_field_order": 0,
+        "monitoring_type": 0,
+        "private_settings": {}
+    },
+    "AuxAudioDevice1": {
+        "prev_ver": 537001985,
+        "name": "Mic/Aux",
+        "uuid": "5cdc5f43-fbdb-4418-bb52-6c6bfe445b27",
+        "id": "wasapi_input_capture",
+        "versioned_id": "wasapi_input_capture",
+        "settings": {
+            "device_id": "default"
+        },
+        "mixers": 255,
+        "sync": 0,
+        "flags": 0,
+        "volume": 0.5089089274406433,
+        "balance": 0.5,
+        "enabled": true,
+        "muted": true,
+        "push-to-mute": false,
+        "push-to-mute-delay": 0,
+        "push-to-talk": false,
+        "push-to-talk-delay": 0,
+        "hotkeys": {
+            "libobs.mute": [],
+            "libobs.unmute": [],
+            "libobs.push-to-mute": [],
+            "libobs.push-to-talk": []
+        },
+        "deinterlace_mode": 0,
+        "deinterlace_field_order": 0,
+        "monitoring_type": 0,
+        "private_settings": {}
+    },
+    "groups": [],
+    "scene_order": [
+        {
+            "name": "main"
+        },
+        {
+            "name": "ending"
+        },
+        {
+            "name": "starting"
+        }
+    ],
+    "current_scene": "main",
+    "current_program_scene": "main",
+    "canvases": [
+        {
+            "info": {
+                "name": "Aitum Vertical",
+                "uuid": "84b7285e-1a7b-4328-95e2-7e07da5892b0",
+                "private": false,
+                "flags": 14
+            }
+        }
+    ],
+    "current_transition": "Cut",
+    "transition_duration": 300,
+    "transitions": [],
+    "quick_transitions": [
+        {
+            "name": "Cut",
+            "duration": 300,
+            "hotkeys": [],
+            "id": 1,
+            "fade_to_black": false
+        },
+        {
+            "name": "Fade",
+            "duration": 300,
+            "hotkeys": [],
+            "id": 2,
+            "fade_to_black": false
+        }
+    ],
+    "saved_projectors": [],
+    "preview_locked": false,
+    "scaling_enabled": false,
+    "scaling_level": -10,
+    "scaling_off_x": 0.0,
+    "scaling_off_y": 0.0,
+    "virtual-camera": {
+        "type2": 1,
+        "scene": "Scene 2"
+    },
+    "modules": {
+        "scripts-tool": [],
+        "output-timer": {
+            "streamTimerHours": 0,
+            "streamTimerMinutes": 0,
+            "streamTimerSeconds": 30,
+            "recordTimerHours": 0,
+            "recordTimerMinutes": 0,
+            "recordTimerSeconds": 30,
+            "autoStartStreamTimer": false,
+            "autoStartRecordTimer": false,
+            "pauseRecordTimer": false
+        },
+        "auto-scene-switcher": {
+            "interval": 300,
+            "non_matching_scene": "",
+            "switch_if_not_matching": false,
+            "active": false,
+            "switches": []
+        },
+        "captions": {
+            "source": "",
+            "enabled": false,
+            "lang_id": 1033,
+            "provider": "mssapi"
+        }
+    },
+    "resolution": {
+        "x": 1920,
+        "y": 1080
+    },
+    "version": 2,
+    "sources": [
+        {
+            "prev_ver": 537001985,
+            "name": "alert",
+            "uuid": "12147b07-4606-4bde-bf9c-bae48289fdcd",
+            "id": "browser_source",
+            "versioned_id": "browser_source",
+            "settings": {
+                "url": "https://tako.id/overlay/alert-mediashare?overlay_key=x2009rd9ewd99n5987lzq2v0&lang=en&theme=dusk",
+                "height": 900,
+                "css": "",
+                "reroute_audio": true
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 0.5817656517028809,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": [],
+                "ObsBrowser.Refresh": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 2,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "ending",
+            "uuid": "5770a85f-f3cc-4c06-aadb-3534dedec282",
+            "id": "scene",
+            "versioned_id": "scene",
+            "settings": {
+                "id_counter": 4,
+                "custom_size": false,
+                "items": [
+                    {
+                        "name": "ending_overlay",
+                        "source_uuid": "dee8a80e-370d-49ff-a056-31bf1115fa05",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 1,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "livechat",
+                        "source_uuid": "1aa7d60d-b609-43a1-8c6c-72c0c39617a3",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 114,
+                        "crop_right": 0,
+                        "crop_bottom": 93,
+                        "id": 2,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 1410.0,
+                            "y": 117.0
+                        },
+                        "pos_rel": {
+                            "x": 0.8333333134651184,
+                            "y": -0.7833333015441895
+                        },
+                        "scale": {
+                            "x": 1.2142857313156128,
+                            "y": 1.213881015777588
+                        },
+                        "scale_rel": {
+                            "x": 1.2142857313156128,
+                            "y": 1.213881015777588
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "alert",
+                        "source_uuid": "12147b07-4606-4bde-bf9c-bae48289fdcd",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 3,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 1120.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": 0.29629629850387573,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "song share",
+                        "source_uuid": "4d762cb6-4891-46b3-9308-b392cd3de815",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 4,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 746.0,
+                            "y": 574.0
+                        },
+                        "pos_rel": {
+                            "x": -0.39629629254341125,
+                            "y": 0.06296300888061523
+                        },
+                        "scale": {
+                            "x": 0.7925000190734863,
+                            "y": 0.7933333516120911
+                        },
+                        "scale_rel": {
+                            "x": 0.7925000190734863,
+                            "y": 0.7933333516120911
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    }
+                ]
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "OBSBasic.SelectScene": [],
+                "libobs.show_scene_item.1": [],
+                "libobs.hide_scene_item.1": [],
+                "libobs.show_scene_item.2": [],
+                "libobs.hide_scene_item.2": [],
+                "libobs.show_scene_item.3": [],
+                "libobs.hide_scene_item.3": [],
+                "libobs.show_scene_item.4": [],
+                "libobs.hide_scene_item.4": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "canvas_uuid": "6c69626f-6273-4c00-9d88-c5136d61696e",
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "ending_overlay",
+            "uuid": "dee8a80e-370d-49ff-a056-31bf1115fa05",
+            "id": "browser_source",
+            "versioned_id": "browser_source",
+            "settings": {
+                "width": 1920,
+                "height": 1080,
+                "shutdown": true,
+                "restart_when_active": false,
+                "css": "",
+                "url": "https://ardyhim.github.io/streamoverlay/MangaPrint/ending.html?streamer=ARDY+HIM&ig=ardyhim&tt=ardyhim&yt=ardyhim&title=Thank+You+For+Watching&theme=dark&chat=box&media=https%3A%2F%2Fgithub.com%2Fardyhim%2Fassets%2Fraw%2Frefs%2Fheads%2Fmaster%2Fclips%2Fspace-cowboy.mp4&mediaAudio=1"
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": [],
+                "ObsBrowser.Refresh": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "just chatting overlay v2",
+            "uuid": "64aa4bc9-0f89-424f-b889-7f0e48f39caf",
+            "id": "browser_source",
+            "versioned_id": "browser_source",
+            "settings": {
+                "width": 1920,
+                "height": 1080,
+                "css": "",
+                "url": "https://ardyhim.github.io/streamoverlay/MangaPrint/justchatting.html?streamer=ARDY+HIM&ig=ardyhim&tt=ardyhim&yt=ardyhim&theme=dark&chat=box&chatBg=dark",
+                "undo_uuid": "64aa4bc9-0f89-424f-b889-7f0e48f39caf"
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": [],
+                "ObsBrowser.Refresh": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "livechat",
+            "uuid": "1aa7d60d-b609-43a1-8c6c-72c0c39617a3",
+            "id": "browser_source",
+            "versioned_id": "browser_source",
+            "settings": {
+                "width": 420,
+                "height": 1200,
+                "css": "@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');\n\n:root {\n  --ink: #111114;\n  --ink-soft: rgba(17, 17, 20, 0.72);\n  --ink-muted: rgba(17, 17, 20, 0.54);\n  --line: rgba(17, 17, 20, 0.14);\n  --line-strong: rgba(17, 17, 20, 0.42);\n  --row-highlight: rgba(17, 17, 20, 0.06);\n  --owner-bg: rgba(17, 17, 20, 0.08);\n  --member-bg: rgba(17, 17, 20, 0.045);\n  --text-shadow: none;\n  --font-mincho: \"Shippori Mincho\", \"Yu Mincho\", \"Hiragino Mincho ProN\", serif;\n  --font-gothic: \"Zen Kaku Gothic New\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic UI\", \"Segoe UI\", sans-serif;\n  --font-condensed: \"Barlow Condensed\", \"Zen Kaku Gothic New\", sans-serif;\n}\n\nhtml[dark],\nyt-live-chat-app[dark],\nyt-live-chat-renderer[dark] {\n  --ink: #f2f0e8;\n  --ink-soft: rgba(242, 240, 232, 0.8);\n  --ink-muted: rgba(242, 240, 232, 0.62);\n  --line: rgba(242, 240, 232, 0.14);\n  --line-strong: rgba(242, 240, 232, 0.46);\n  --row-highlight: rgba(242, 240, 232, 0.08);\n  --owner-bg: rgba(242, 240, 232, 0.1);\n  --member-bg: rgba(242, 240, 232, 0.05);\n  --text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);\n}\n\n/* 1. Kanvas Transparan & Sembunyikan Scrollbar */\nhtml,\nbody,\nyt-live-chat-app,\nyt-live-chat-renderer,\n#chat,\n#item-scroller,\n#items,\nyt-live-chat-item-list-renderer {\n  background: #0b0b0dd5 !important;\n  background-color: transparent !important;\n  font-family: var(--font-gothic) !important;\n  overflow-x: hidden !important;\n}\n\n::-webkit-scrollbar {\n  display: none !important;\n  width: 0 !important;\n  height: 0 !important;\n}\n\n/* 2. Bersihkan UI Bawaan YouTube */\nyt-live-chat-header-renderer,\nyt-live-chat-message-input-renderer,\n#ticker,\nyt-live-chat-ticker-renderer,\n#reaction-control-panel,\n#separator,\nyt-live-chat-viewer-engagement-message-renderer,\nyt-live-chat-banner-manager {\n  display: none !important;\n}\n\n#item-list.yt-live-chat-renderer {\n  height: 100% !important;\n}\n\n/* 3. Reset Dasar Baris Chat (Regular) */\nyt-live-chat-text-message-renderer {\n  position: relative !important;\n  background: transparent !important;\n  padding: 9px 10px 9px 12px !important;\n  margin: 0 !important;\n  border-left: 2px solid transparent !important;\n  border-bottom: 1px solid var(--line) !important;\n  align-items: flex-start !important;\n  font-size: 14px !important;\n  line-height: 1.45 !important;\n  text-shadow: var(--text-shadow) !important;\n  animation: animeChatIn 0.22s ease-out both !important;\n}\n\nyt-live-chat-text-message-renderer[is-highlighted] {\n  background: var(--row-highlight) !important;\n  border-left: 3px solid var(--ink) !important;\n}\n\n/* Avatar Kotak Monokrom Ala Cel Frame */\nyt-live-chat-text-message-renderer #author-photo {\n  width: 22px !important;\n  height: 22px !important;\n  margin-right: 10px !important;\n  margin-top: 2px !important;\n  border-radius: 0 !important;\n  border: 1px solid var(--line-strong) !important;\n  filter: grayscale(1) contrast(1.2) !important;\n  flex-shrink: 0 !important;\n}\n\n/* Reset Chip Nama YouTube */\nyt-live-chat-author-chip {\n  margin-right: 8px !important;\n  vertical-align: baseline !important;\n}\n\nyt-live-chat-author-chip #author-name {\n  background: transparent !important;\n  padding: 0 !important;\n  border-radius: 0 !important;\n  font-family: var(--font-condensed) !important;\n  font-size: 14px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.08em !important;\n  text-transform: uppercase !important;\n  color: var(--ink-muted) !important;\n}\n\nyt-live-chat-author-chip #chat-badges,\nyt-live-chat-author-badge-renderer {\n  filter: grayscale(1) contrast(1.25) !important;\n  vertical-align: middle !important;\n}\n\nyt-live-chat-text-message-renderer #timestamp {\n  display: none !important;\n}\n\nyt-live-chat-text-message-renderer #message {\n  color: var(--ink) !important;\n  font-family: var(--font-gothic) !important;\n  font-size: 14px !important;\n  font-weight: 500 !important;\n  line-height: 1.48 !important;\n  word-break: break-word !important;\n}\n\nyt-live-chat-text-message-renderer #message img.emoji {\n  width: 18px !important;\n  height: 18px !important;\n  vertical-align: text-bottom !important;\n}\n\n/* 4. Membership Role (Termasuk Fallback :has & [is-highlighted]) */\nyt-live-chat-text-message-renderer[author-type=\"member\"],\nyt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) {\n  border-left: 2px solid var(--line-strong) !important;\n  background: var(--member-bg) !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"member\"][is-highlighted],\nyt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member])[is-highlighted] {\n  border-left: 4px solid var(--ink) !important;\n  background: var(--row-highlight) !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"member\"] yt-live-chat-author-chip #author-name,\nyt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) yt-live-chat-author-chip #author-name {\n  color: var(--ink-soft) !important;\n  font-weight: 800 !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"member\"] yt-live-chat-author-chip #author-name::before,\nyt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) yt-live-chat-author-chip #author-name::before {\n  content: \"◆ \" !important;\n  font-size: 10px !important;\n  vertical-align: 1px !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"member\"] #message,\nyt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #message {\n  color: var(--ink) !important;\n}\n\n/* 5. Moderator Role */\nyt-live-chat-text-message-renderer[author-type=\"moderator\"] {\n  border-left: 3px solid var(--ink) !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"moderator\"][is-highlighted] {\n  background: var(--row-highlight) !important;\n  border-left: 4px solid var(--ink) !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"moderator\"] yt-live-chat-author-chip #author-name {\n  color: var(--ink) !important;\n  font-weight: 800 !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"moderator\"] yt-live-chat-author-chip #author-name::after {\n  content: \" // MOD\" !important;\n  font-size: 11px !important;\n  font-weight: 600 !important;\n  letter-spacing: 0.12em !important;\n  opacity: 0.65 !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"moderator\"] #message {\n  color: var(--ink) !important;\n  font-weight: 500 !important;\n}\n\n/* 6. Owner / Streamer Role */\nyt-live-chat-text-message-renderer[author-type=\"owner\"] {\n  background: var(--owner-bg) !important;\n  border-left: 4px solid var(--ink) !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"owner\"][is-highlighted] {\n  background: var(--owner-bg) !important;\n  border-left: 5px solid var(--ink) !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"owner\"] yt-live-chat-author-chip #author-name {\n  color: var(--ink) !important;\n  font-family: var(--font-mincho) !important;\n  font-weight: 800 !important;\n  letter-spacing: 0.06em !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"owner\"] yt-live-chat-author-chip #author-name::after {\n  content: \" // HOST\" !important;\n  font-family: var(--font-condensed) !important;\n  font-size: 11px !important;\n  font-weight: 700 !important;\n  letter-spacing: 0.14em !important;\n  opacity: 0.72 !important;\n}\n\nyt-live-chat-text-message-renderer[author-type=\"owner\"] #message {\n  color: var(--ink) !important;\n  font-weight: 700 !important;\n}\n\n/* 7. Notifikasi Member Baru */\nyt-live-chat-membership-item-renderer {\n  margin: 6px 0 !important;\n  padding: 0 !important;\n  border-top: 1px solid var(--ink) !important;\n  border-bottom: 1px solid var(--ink) !important;\n  border-left: 4px solid var(--ink) !important;\n  background: var(--owner-bg) !important;\n  text-shadow: var(--text-shadow) !important;\n  animation: animeChatIn 0.25s ease-out both !important;\n}\n\nyt-live-chat-membership-item-renderer #card,\nyt-live-chat-membership-item-renderer #header {\n  background: transparent !important;\n  box-shadow: none !important;\n  border: none !important;\n  border-radius: 0 !important;\n  padding: 8px 10px !important;\n}\n\nyt-live-chat-membership-item-renderer #author-photo {\n  width: 24px !important;\n  height: 24px !important;\n  border-radius: 0 !important;\n  border: 1px solid var(--ink) !important;\n  filter: grayscale(1) contrast(1.2) !important;\n}\n\nyt-live-chat-membership-item-renderer #author-name,\nyt-live-chat-membership-item-renderer #header-primary-text,\nyt-live-chat-membership-item-renderer #header-subtext,\nyt-live-chat-membership-item-renderer #message {\n  color: var(--ink) !important;\n  font-family: var(--font-gothic) !important;\n}\n\nyt-live-chat-membership-item-renderer #header-subtext {\n  color: var(--ink-soft) !important;\n  font-family: var(--font-condensed) !important;\n  letter-spacing: 0.1em !important;\n  text-transform: uppercase !important;\n}\n\n/* 8. Super Chat / Paid Message Monokrom */\nyt-live-chat-paid-message-renderer {\n  margin: 6px 0 !important;\n  border: 1px solid var(--ink) !important;\n  border-left: 4px solid var(--ink) !important;\n  background: var(--owner-bg) !important;\n  text-shadow: var(--text-shadow) !important;\n}\n\nyt-live-chat-paid-message-renderer #card,\nyt-live-chat-paid-message-renderer #header,\nyt-live-chat-paid-message-renderer #content {\n  background: transparent !important;\n  box-shadow: none !important;\n  border-radius: 0 !important;\n}\n\nyt-live-chat-paid-message-renderer #author-photo {\n  border-radius: 0 !important;\n  filter: grayscale(1) contrast(1.2) !important;\n}\n\nyt-live-chat-paid-message-renderer #author-name,\nyt-live-chat-paid-message-renderer #purchase-amount,\nyt-live-chat-paid-message-renderer #message {\n  color: var(--ink) !important;\n}\n\nyt-live-chat-paid-message-renderer #purchase-amount {\n  font-family: var(--font-condensed) !important;\n  font-weight: 800 !important;\n  letter-spacing: 0.08em !important;\n}\n\n@keyframes animeChatIn {\n  from {\n    opacity: 0;\n    transform: translateY(6px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}",
+                "url": "https://www.youtube.com/live_chat?is_popout=1&v=zmCgvi-Hwrs"
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": [],
+                "ObsBrowser.Refresh": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "main",
+            "uuid": "f1fa86c8-9214-4f0e-8ac4-1b36150061b0",
+            "id": "scene",
+            "versioned_id": "scene",
+            "settings": {
+                "custom_size": false,
+                "id_counter": 31,
+                "items": [
+                    {
+                        "name": "Window Capture",
+                        "source_uuid": "e99b6d6b-7e8a-41f5-bcba-2f5cf5ba1340",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 26,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "Wallpaper (delete option)",
+                        "source_uuid": "b00df02b-9243-4366-8cc1-dc814ed14dd6",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 31,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.3994169235229492,
+                            "y": 1.3989636898040771
+                        },
+                        "scale_rel": {
+                            "x": 1.3994169235229492,
+                            "y": 1.3989636898040771
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "just chatting overlay v2",
+                        "source_uuid": "64aa4bc9-0f89-424f-b889-7f0e48f39caf",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 28,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "livechat",
+                        "source_uuid": "1aa7d60d-b609-43a1-8c6c-72c0c39617a3",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 148,
+                        "crop_right": 0,
+                        "crop_bottom": 98,
+                        "id": 24,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 1490.0,
+                            "y": 72.5
+                        },
+                        "pos_rel": {
+                            "x": 0.9814814925193787,
+                            "y": -0.8655689358711243
+                        },
+                        "scale": {
+                            "x": 1.0545905828475952,
+                            "y": 1.0559824705123901
+                        },
+                        "scale_rel": {
+                            "x": 1.0545905828475952,
+                            "y": 1.0559824705123901
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "alert",
+                        "source_uuid": "12147b07-4606-4bde-bf9c-bae48289fdcd",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 20,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 928.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -0.05925925821065903,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 0.7024999856948853,
+                            "y": 0.7022222280502319
+                        },
+                        "scale_rel": {
+                            "x": 0.7024999856948853,
+                            "y": 0.7022222280502319
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "song share",
+                        "source_uuid": "4d762cb6-4891-46b3-9308-b392cd3de815",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 22,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 938.0,
+                            "y": 662.0
+                        },
+                        "pos_rel": {
+                            "x": -0.040740739554166794,
+                            "y": 0.22592592239379883
+                        },
+                        "scale": {
+                            "x": 0.6962500214576721,
+                            "y": 0.6966666579246521
+                        },
+                        "scale_rel": {
+                            "x": 0.6962500214576721,
+                            "y": 0.6966666579246521
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    }
+                ]
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "OBSBasic.SelectScene": [],
+                "libobs.show_scene_item.26": [],
+                "libobs.hide_scene_item.26": [],
+                "libobs.show_scene_item.28": [],
+                "libobs.hide_scene_item.28": [],
+                "libobs.show_scene_item.24": [],
+                "libobs.hide_scene_item.24": [],
+                "libobs.show_scene_item.20": [],
+                "libobs.hide_scene_item.20": [],
+                "libobs.show_scene_item.22": [],
+                "libobs.hide_scene_item.22": [],
+                "libobs.show_scene_item.31": [],
+                "libobs.hide_scene_item.31": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "canvas_uuid": "6c69626f-6273-4c00-9d88-c5136d61696e",
+            "private_settings": {
+                "transition": ""
+            }
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "song share",
+            "uuid": "4d762cb6-4891-46b3-9308-b392cd3de815",
+            "id": "browser_source",
+            "versioned_id": "browser_source",
+            "settings": {
+                "url": "https://tako.id/overlay/songshare?overlay_key=x2009rd9ewd99n5987lzq2v0&lang=en",
+                "css": "",
+                "reroute_audio": true
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": [],
+                "ObsBrowser.Refresh": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 2,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "starting",
+            "uuid": "ec64cc56-f43e-4e3b-b73b-af99a8ad541a",
+            "id": "scene",
+            "versioned_id": "scene",
+            "settings": {
+                "id_counter": 5,
+                "custom_size": false,
+                "items": [
+                    {
+                        "name": "starting_overlay",
+                        "source_uuid": "43ff4535-5eae-4e28-8a1b-82f8c0a1c16b",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 1,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "livechat",
+                        "source_uuid": "1aa7d60d-b609-43a1-8c6c-72c0c39617a3",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 18,
+                        "crop_bottom": 154,
+                        "id": 2,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 1409.0,
+                            "y": 5.0
+                        },
+                        "pos_rel": {
+                            "x": 0.8314814567565918,
+                            "y": -0.9907407164573669
+                        },
+                        "scale": {
+                            "x": 1.2711442708969116,
+                            "y": 1.2707692384719849
+                        },
+                        "scale_rel": {
+                            "x": 1.2711442708969116,
+                            "y": 1.2707692384719849
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "alert",
+                        "source_uuid": "12147b07-4606-4bde-bf9c-bae48289fdcd",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 3,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 1232.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": 0.5037037134170532,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 0.8600000143051147,
+                            "y": 0.8600000143051147
+                        },
+                        "scale_rel": {
+                            "x": 0.8600000143051147,
+                            "y": 0.8600000143051147
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "song share",
+                        "source_uuid": "4d762cb6-4891-46b3-9308-b392cd3de815",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 4,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 699.0,
+                            "y": 547.0
+                        },
+                        "pos_rel": {
+                            "x": -0.4833333194255829,
+                            "y": 0.012962937355041504
+                        },
+                        "scale": {
+                            "x": 0.887499988079071,
+                            "y": 0.8883333206176758
+                        },
+                        "scale_rel": {
+                            "x": 0.887499988079071,
+                            "y": 0.8883333206176758
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    }
+                ]
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "OBSBasic.SelectScene": [],
+                "libobs.show_scene_item.1": [],
+                "libobs.hide_scene_item.1": [],
+                "libobs.show_scene_item.2": [],
+                "libobs.hide_scene_item.2": [],
+                "libobs.show_scene_item.3": [],
+                "libobs.hide_scene_item.3": [],
+                "libobs.show_scene_item.4": [],
+                "libobs.hide_scene_item.4": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "canvas_uuid": "6c69626f-6273-4c00-9d88-c5136d61696e",
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "starting_overlay",
+            "uuid": "43ff4535-5eae-4e28-8a1b-82f8c0a1c16b",
+            "id": "browser_source",
+            "versioned_id": "browser_source",
+            "settings": {
+                "width": 1920,
+                "height": 1080,
+                "restart_when_active": false,
+                "css": "",
+                "undo_uuid": "43ff4535-5eae-4e28-8a1b-82f8c0a1c16b",
+                "url": "https://ardyhim.github.io/streamoverlay/MangaPrint/starting.html?streamer=ARDY+HIM&ig=ardyhim&tt=ardyhim&yt=ardyhim&theme=dark&chat=box&chatBg=dark&media=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dj-RpvIuazmc%26list%3DRDj-RpvIuazmc%26start_radio%3D1%26pp%3DygUGYXJjYW5loAcB&mediaAudio=1&minus=3",
+                "shutdown": true
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": [],
+                "ObsBrowser.Refresh": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "Wallpaper (delete option)",
+            "uuid": "b00df02b-9243-4366-8cc1-dc814ed14dd6",
+            "id": "browser_source",
+            "versioned_id": "browser_source",
+            "settings": {
+                "url": "https://ardyhim.github.io/assets/images/streaming-background-1.jpg",
+                "width": 1372,
+                "height": 772,
+                "css": "",
+                "restart_when_active": false
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": [],
+                "ObsBrowser.Refresh": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 537001985,
+            "name": "Window Capture",
+            "uuid": "e99b6d6b-7e8a-41f5-bcba-2f5cf5ba1340",
+            "id": "window_capture",
+            "versioned_id": "window_capture",
+            "settings": {
+                "window": "Configure Your Overlay - @kiriklover | Tako - Google Chrome:Chrome_WidgetWin_1:chrome.exe"
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "private_settings": {}
+        }
+    ]
+}
