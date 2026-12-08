@@ -182,6 +182,13 @@
       box-shadow: none;
     }
 
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
     .btn--primary {
       background: var(--blue);
       color: #ffffff;
@@ -457,6 +464,26 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--muted);
+    }
+
+    .cv-export-status {
+      margin: 0;
+      padding: 0.42rem 0.55rem;
+      border-left: 0.22rem solid var(--blue);
+      background: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      line-height: 1.5;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .cv-export-status[hidden] {
+      display: none;
+    }
+
+    .cv-export-status.is-warn {
+      border-left-color: var(--pink);
     }
 
     .canvas-main {
@@ -1352,9 +1379,12 @@
             <button class="btn" type="button" data-cv-add="scene">+ Overlay</button>
             <button class="btn" type="button" data-cv-add="chat">+ Live chat</button>
             <button class="btn" type="button" data-cv-add="tako">+ Tako</button>
+            <button class="btn btn--primary" type="button" id="cv-export" disabled>Export OBS</button>
             <span class="canvas-count" id="cv-count">0 source</span>
             <div class="cv-picker" id="cv-picker" hidden></div>
           </div>
+
+          <p class="cv-export-status" id="cv-export-status" role="status" aria-live="polite" hidden></p>
 
           <div class="canvas-main">
             <ol class="cv-list" id="cv-sources" aria-label="Daftar source canvas"></ol>
@@ -1364,6 +1394,10 @@
               <div class="field span-2">
                 <label for="cv-label">Nama source</label>
                 <input id="cv-label" type="text" autocomplete="off" />
+              </div>
+              <div class="field span-2" id="cv-chatid-field" hidden>
+                <label for="cv-chatid">chatId (video YouTube — Export OBS)</label>
+                <input id="cv-chatid" type="text" placeholder="VIDEO_ID (bukan URL)" autocomplete="off" />
               </div>
               <div class="field">
                 <label for="cv-x">X</label>
@@ -1947,10 +1981,14 @@
       const canvasPropsTitle = document.getElementById("cv-props-title");
       const canvasEmptyEl = document.getElementById("cv-empty");
       const canvasLabelInput = document.getElementById("cv-label");
+      const canvasChatIdField = document.getElementById("cv-chatid-field");
+      const canvasChatIdInput = document.getElementById("cv-chatid");
       const canvasVisibleSelect = document.getElementById("cv-visible");
       const canvasLockSelect = document.getElementById("cv-lock");
       const canvasDuplicateBtn = document.getElementById("cv-duplicate");
       const canvasRemoveBtn = document.getElementById("cv-remove");
+      const canvasExportBtn = document.getElementById("cv-export");
+      const canvasExportStatus = document.getElementById("cv-export-status");
       const canvasAddButtons = Array.prototype.slice.call(document.querySelectorAll("[data-cv-add]"));
       const canvasPickerEl = document.getElementById("cv-picker");
       const canvasBoxInputs = {
@@ -2026,13 +2064,17 @@
           if (Array.isArray(raw.sources)) {
             raw.sources.forEach(function (item) {
               if (!item || !item.id || ["scene", "chat", "tako"].indexOf(item.kind) === -1) return;
+              const values = item.values && typeof item.values === "object" ? item.values : {};
+              if (item.kind === "chat" && values.chatId == null) {
+                values.chatId = (chatIdInput.value || "").trim();
+              }
               canvasSources.push({
                 id: String(item.id),
                 kind: item.kind,
                 label: typeof item.label === "string" ? item.label : kindLabel(item.kind),
                 theme: typeof item.theme === "string" ? item.theme : "",
                 file: typeof item.file === "string" ? item.file : "",
-                values: item.values && typeof item.values === "object" ? item.values : {},
+                values: values,
                 x: isFinite(item.x) ? +item.x : 0,
                 y: isFinite(item.y) ? +item.y : 0,
                 w: isFinite(item.w) ? +item.w : 1920,
@@ -3347,6 +3389,7 @@
           fieldsEl.hidden = true;
           takoFieldsEl.hidden = true;
           chatFieldsEl.hidden = true;
+          canvasChatIdField.hidden = true;
           markUnsupportedFields([]);
           warnEl.hidden = true;
           canvasPropsTitle.textContent = "";
@@ -3359,6 +3402,10 @@
         sceneSelect.value = src.file;
 
         canvasLabelInput.value = src.label;
+        canvasChatIdField.hidden = src.kind !== "chat";
+        canvasChatIdInput.value = src.kind === "chat"
+          ? String(src.values && src.values.chatId != null ? src.values.chatId : (chatIdInput.value || "")).trim()
+          : "";
         canvasVisibleSelect.value = src.visible ? "1" : "0";
         canvasLockSelect.value = src.locked ? "1" : "0";
         activeScene = src.theme + "/" + src.file;
@@ -3447,6 +3494,7 @@
         });
 
         canvasCountEl.textContent = canvasSources.length + " source";
+        canvasExportBtn.disabled = canvasSources.length === 0;
       }
 
       function ensureCanvasNode(src) {
@@ -3823,7 +3871,12 @@
           const src = createCanvasSource("chat", {
             theme: theme.id,
             file: chatFile,
-            label: canvasSourceLabel("chat", theme, chatFile)
+            label: canvasSourceLabel("chat", theme, chatFile),
+            values: {
+              chatId: current && current.kind === "chat" && current.values && current.values.chatId
+                ? current.values.chatId
+                : (chatIdInput.value || "").trim()
+            }
           });
           selectCanvasSource(src.id);
           renderCanvasSource(src, true);
@@ -4059,6 +4112,14 @@
         saveCanvasState();
       });
 
+      canvasChatIdInput.addEventListener("input", function () {
+        const src = selectedCanvasSource();
+        if (!src || src.kind !== "chat") return;
+        src.values = src.values || {};
+        src.values.chatId = canvasChatIdInput.value.trim();
+        saveCanvasState();
+      });
+
       canvasVisibleSelect.addEventListener("change", function () {
         const src = selectedCanvasSource();
         if (!src) return;
@@ -4140,6 +4201,438 @@
           }, 350);
         }
       }
+
+      // ---------- Canvas → OBS scene collection ----------
+
+      function exportBaseUrl() {
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          try {
+            return new URL("./", window.location.href).href;
+          } catch (err) {}
+        }
+        return "https://ardyhim.github.io/streamoverlay/";
+      }
+
+      function exportUrl(relative) {
+        try {
+          return new URL(relative, exportBaseUrl()).href;
+        } catch (err) {
+          return relative;
+        }
+      }
+
+      function makeUuid() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (char) {
+          const value = Math.floor(Math.random() * 16);
+          return (char === "x" ? value : (value & 0x3) | 0x8).toString(16);
+        });
+      }
+
+      function uniqueExportName(base, used) {
+        let name = String(base == null ? "" : base).replace(/[\r\n\t]+/g, " ").trim() || "Source";
+        let candidate = name;
+        let copy = 2;
+        while (used.has(candidate.toLowerCase())) {
+          candidate = name + " " + copy;
+          copy++;
+        }
+        used.add(candidate.toLowerCase());
+        return candidate;
+      }
+
+      function chatIdForSource(src) {
+        if (src.values && src.values.chatId != null) {
+          return String(src.values.chatId).trim();
+        }
+        return String(chatIdInput.value || "").trim();
+      }
+
+      function youtubeChatUrl(src) {
+        const id = chatIdForSource(src);
+        if (!id) return "https://www.youtube.com/live_chat?is_popout=1&v=VIDEO_ID";
+        let url = "https://www.youtube.com/live_chat?is_popout=1&v=" + encodeURIComponent(id);
+        if (/dark/i.test(src.file || "")) url += "&dark_theme=1";
+        return url;
+      }
+
+      function chatCssForExport(src) {
+        if (src._css) return Promise.resolve(src._css);
+        const path = src.theme + "/" + src.file;
+        if (!src.file) return Promise.resolve("");
+        if (canvasChatCssCache[path]) return Promise.resolve(canvasChatCssCache[path]);
+        return fetch(path, { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (css) {
+            canvasChatCssCache[path] = css;
+            return css;
+          });
+      }
+
+      function takoPlaceholderUrl(src) {
+        const file = String(src.file || "").toLowerCase();
+        const overlay = file.indexOf("songshare") !== -1
+          ? "songshare"
+          : file.indexOf("alert") !== -1
+            ? "alert-mediashare"
+            : "";
+        return "https://tako.id/overlay" + (overlay ? "/" + overlay : "") +
+          "?overlay_key=ISI_OVERLAY_KEY";
+      }
+
+      function audioDeviceRecord(name, id, uuid, muted) {
+        return {
+          prev_ver: 537001985,
+          name: name,
+          uuid: uuid,
+          id: id,
+          versioned_id: id,
+          settings: {
+            device_id: "default"
+          },
+          mixers: 255,
+          sync: 0,
+          flags: 0,
+          volume: id === "wasapi_input_capture" ? 1.0 : 0.57,
+          balance: 0.5,
+          enabled: true,
+          muted: !!muted,
+          "push-to-mute": false,
+          "push-to-mute-delay": 0,
+          "push-to-talk": false,
+          "push-to-talk-delay": 0,
+          hotkeys: {
+            "libobs.mute": [],
+            "libobs.unmute": [],
+            "libobs.push-to-mute": [],
+            "libobs.push-to-talk": []
+          },
+          deinterlace_mode: 0,
+          deinterlace_field_order: 0,
+          monitoring_type: 0,
+          private_settings: {}
+        };
+      }
+
+      function browserSourceRecord(name, url, width, height, css, options) {
+        const flags = options || {};
+        const settings = {
+          url: url,
+          width: Math.max(1, Math.round(width)),
+          height: Math.max(1, Math.round(height)),
+          shutdown: flags.shutdown !== false,
+          restart_when_active: false,
+          css: css || ""
+        };
+        if (flags.rerouteAudio) settings.reroute_audio = true;
+        return {
+          prev_ver: 537001985,
+          name: name,
+          uuid: makeUuid(),
+          id: "browser_source",
+          versioned_id: "browser_source",
+          settings: settings,
+          mixers: 255,
+          sync: 0,
+          flags: 0,
+          volume: 1.0,
+          balance: 0.5,
+          enabled: true,
+          muted: false,
+          "push-to-mute": false,
+          "push-to-mute-delay": 0,
+          "push-to-talk": false,
+          "push-to-talk-delay": 0,
+          hotkeys: {
+            "libobs.mute": [],
+            "libobs.unmute": [],
+            "libobs.push-to-mute": [],
+            "libobs.push-to-talk": [],
+            "ObsBrowser.Refresh": []
+          },
+          deinterlace_mode: 0,
+          deinterlace_field_order: 0,
+          monitoring_type: 0,
+          private_settings: {}
+        };
+      }
+
+      function sceneItemRecord(src, sourceName, sourceUuid, id, model) {
+        return {
+          name: sourceName,
+          source_uuid: sourceUuid,
+          visible: src.visible,
+          locked: src.locked,
+          rot: 0.0,
+          scale_ref: { x: model.width, y: model.height },
+          align: 5,
+          bounds_type: 0,
+          bounds_align: 0,
+          bounds_crop: false,
+          crop_left: 0,
+          crop_top: 0,
+          crop_right: 0,
+          crop_bottom: 0,
+          id: id,
+          group_item_backup: false,
+          pos: { x: Math.round(src.x), y: Math.round(src.y) },
+          pos_rel: {
+            x: (2 * src.x - model.width) / model.height,
+            y: (2 * src.y / model.height) - 1.0
+          },
+          scale: { x: 1.0, y: 1.0 },
+          scale_rel: { x: 1.0, y: 1.0 },
+          bounds: { x: 0.0, y: 0.0 },
+          bounds_rel: { x: 0.0, y: 0.0 },
+          scale_filter: "disable",
+          blend_method: "default",
+          blend_type: "normal",
+          show_transition: { duration: 300 },
+          hide_transition: { duration: 300 },
+          private_settings: {}
+        };
+      }
+
+      function sceneSourceRecord(name, items) {
+        const hotkeys = { "OBSBasic.SelectScene": [] };
+        items.forEach(function (item) {
+          hotkeys["libobs.show_scene_item." + item.id] = [];
+          hotkeys["libobs.hide_scene_item." + item.id] = [];
+        });
+        return {
+          prev_ver: 537001985,
+          name: name,
+          uuid: makeUuid(),
+          id: "scene",
+          versioned_id: "scene",
+          settings: {
+            custom_size: false,
+            id_counter: items.length,
+            items: items
+          },
+          mixers: 0,
+          sync: 0,
+          flags: 0,
+          volume: 1.0,
+          balance: 0.5,
+          enabled: true,
+          muted: false,
+          "push-to-mute": false,
+          "push-to-mute-delay": 0,
+          "push-to-talk": false,
+          "push-to-talk-delay": 0,
+          hotkeys: hotkeys,
+          deinterlace_mode: 0,
+          deinterlace_field_order: 0,
+          monitoring_type: 0,
+          canvas_uuid: "6c69626f-6273-4c00-9d88-c5136d61696e",
+          private_settings: {}
+        };
+      }
+
+      function exportCollectionName() {
+        const src = selectedCanvasSource() || canvasSources[0];
+        const themeId = src && src.theme ? src.theme : "Canvas";
+        return "Streamoverlay · " + themeId + " · " + canvasState.orientation;
+      }
+
+      function exportFileName() {
+        const src = selectedCanvasSource() || canvasSources[0];
+        const themeId = src && src.theme ? src.theme : "canvas";
+        const now = new Date();
+        const stamp =
+          now.getFullYear() +
+          String(now.getMonth() + 1).padStart(2, "0") +
+          String(now.getDate()).padStart(2, "0") + "-" +
+          String(now.getHours()).padStart(2, "0") +
+          String(now.getMinutes()).padStart(2, "0");
+        const slug = (themeId + "-" + canvasState.orientation)
+          .toLowerCase()
+          .replace(/[^a-z0-9._-]+/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "");
+        return "streamoverlay-" + slug + "-" + stamp + ".json";
+      }
+
+      function downloadJsonFile(filename, data) {
+        const blob = new Blob([JSON.stringify(data, null, 4)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 4000);
+      }
+
+      function setCanvasExportStatus(message, warn) {
+        canvasExportStatus.textContent = message || "";
+        canvasExportStatus.classList.toggle("is-warn", !!warn);
+        canvasExportStatus.hidden = !message;
+      }
+
+      function exportCanvasToObs() {
+        if (!canvasSources.length) {
+          setCanvasExportStatus("Canvas kosong — tambahkan source dulu sebelum export.", true);
+          return;
+        }
+
+        const originalLabel = canvasExportBtn.textContent;
+        canvasExportBtn.disabled = true;
+        canvasExportBtn.textContent = "Menyiapkan…";
+        setCanvasExportStatus("Menyiapkan scene collection…", false);
+
+        const model = canvasModel();
+        const sceneName = "Canvas";
+        const used = new Set([sceneName.toLowerCase()]);
+        const warnings = [];
+        const records = [];
+        const items = [];
+        let takoPlaceholders = 0;
+        const ordered = canvasSources.slice().sort(function (a, b) {
+          return a.z - b.z;
+        });
+
+        const jobs = ordered.map(function (src) {
+          if (src.kind === "scene") {
+            return Promise.resolve(exportUrl(sceneUrlFor(src)));
+          }
+          if (src.kind === "chat") {
+            if (!chatIdForSource(src)) {
+              warnings.push('chatId untuk "' + src.label + '" kosong; ganti VIDEO_ID di OBS.');
+            }
+            return chatCssForExport(src)
+              .catch(function (err) {
+                warnings.push('CSS "' + src.label + '" gagal dimuat (' + err.message + '); source diekspor tanpa CSS.');
+                return "";
+              })
+              .then(function (css) {
+                return { url: youtubeChatUrl(src), css: css, shutdown: false };
+              });
+          }
+          takoPlaceholders++;
+          return Promise.resolve({
+            url: takoPlaceholderUrl(src),
+            css: "",
+            rerouteAudio: true,
+            shutdown: false
+          });
+        });
+
+        Promise.all(jobs)
+          .then(function (results) {
+            ordered.forEach(function (src, index) {
+              const result = results[index];
+              const payload = typeof result === "string"
+                ? { url: result, css: "" }
+                : result;
+              const name = uniqueExportName(src.label, used);
+              const record = browserSourceRecord(
+                name,
+                payload.url,
+                src.w,
+                src.h,
+                payload.css,
+                { rerouteAudio: payload.rerouteAudio, shutdown: payload.shutdown }
+              );
+              records.push(record);
+              items.push(sceneItemRecord(src, name, record.uuid, items.length + 1, model));
+            });
+
+            const sceneRecord = sceneSourceRecord(sceneName, items);
+            const collection = {
+              name: exportCollectionName(),
+              DesktopAudioDevice1: audioDeviceRecord("Desktop Audio", "wasapi_output_capture", makeUuid(), false),
+              DesktopAudioDevice2: audioDeviceRecord("Desktop Audio 2", "wasapi_output_capture", makeUuid(), true),
+              AuxAudioDevice1: audioDeviceRecord("Mic/Aux", "wasapi_input_capture", makeUuid(), true),
+              groups: [],
+              scene_order: [{ name: sceneName }],
+              current_scene: sceneName,
+              current_program_scene: sceneName,
+              canvases: [],
+              current_transition: "Cut",
+              transition_duration: 300,
+              transitions: [],
+              quick_transitions: [
+                { name: "Cut", duration: 300, hotkeys: [], id: 1, fade_to_black: false },
+                { name: "Fade", duration: 300, hotkeys: [], id: 2, fade_to_black: false }
+              ],
+              saved_projectors: [],
+              preview_locked: false,
+              scaling_enabled: false,
+              scaling_level: -10,
+              scaling_off_x: 0.0,
+              scaling_off_y: 0.0,
+              "virtual-camera": {
+                type2: 1,
+                scene: sceneName
+              },
+              modules: {
+                "scripts-tool": [],
+                "output-timer": {
+                  streamTimerHours: 0,
+                  streamTimerMinutes: 0,
+                  streamTimerSeconds: 30,
+                  recordTimerHours: 0,
+                  recordTimerMinutes: 0,
+                  recordTimerSeconds: 30,
+                  autoStartStreamTimer: false,
+                  autoStartRecordTimer: false,
+                  pauseRecordTimer: false
+                },
+                "auto-scene-switcher": {
+                  interval: 300,
+                  non_matching_scene: "",
+                  switch_if_not_matching: false,
+                  active: false,
+                  switches: []
+                },
+                captions: {
+                  source: "",
+                  enabled: false,
+                  lang_id: 1033,
+                  provider: "mssapi"
+                }
+              },
+              resolution: { x: model.width, y: model.height },
+              version: 2,
+              sources: records.concat([sceneRecord])
+            };
+
+            const filename = exportFileName();
+            downloadJsonFile(filename, collection);
+            let note =
+              "Export " + filename + " — " + canvasSources.length + " source (" +
+              model.width + "×" + model.height + "). Import di OBS: Scene Collection → Import.";
+            if (canvasState.orientation === "portrait") {
+              note += " Set Base Canvas Resolution OBS ke 1080×1920 agar posisi source pas.";
+            }
+            if (takoPlaceholders) {
+              note += " Tako: ganti ISI_OVERLAY_KEY dengan overlay key dari dashboard Tako.";
+            }
+            if (warnings.length) note += " Catatan: " + warnings.join(" ");
+            setCanvasExportStatus(note, warnings.length > 0);
+          })
+          .catch(function (err) {
+            setCanvasExportStatus("Export gagal: " + (err && err.message ? err.message : err), true);
+          })
+          .then(function () {
+            canvasExportBtn.textContent = originalLabel;
+            canvasExportBtn.disabled = canvasSources.length === 0;
+          });
+      }
+
+      canvasExportBtn.addEventListener("click", exportCanvasToObs);
+
 
       function update(options) {
         if (previewMode === "canvas") {
