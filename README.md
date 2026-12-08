@@ -20,6 +20,13 @@ Di **Params builder**, overlay yang tidak membaca semua parameter baku menampilk
 Field yang tidak dipakai ditandai garis putus-putus dan labelnya dicoret, jadi terlihat
 parameter mana yang aman dihilangkan dari URL.
 
+Mode **Canvas (OBS)** menyusun beberapa source dalam satu scene: klik **+ Overlay**,
+**+ Live chat**, atau **+ Tako** lalu pilih tema dan file dari daftar, tanpa perlu mengatur
+dropdown tema lebih dulu. Setiap source bisa digeser, diubah ukurannya lewat handle,
+dikunci, disembunyikan, diduplikasi, dihapus, dan diatur urutan layer-nya. Kanvas mendukung
+16:9 (1920&times;1080) dan 9:16 (1080&times;1920), dengan latar transparan/gelap/terang atau
+gambar contoh. Susunan source disimpan di `localStorage` browser.
+
 ## Parameter URL
 
 Beberapa overlay bisa dikustomisasi lewat query string di URL browser source, misalnya:

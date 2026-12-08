@@ -255,6 +255,13 @@
       display: none;
     }
 
+    .preview-stage.is-canvas[data-canvas="portrait"] {
+      aspect-ratio: 9 / 16;
+      max-width: 24rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
     .chat-handle {
       position: absolute;
       width: 0.55rem;
@@ -264,14 +271,321 @@
       box-sizing: border-box;
     }
 
-    .chat-handle[data-handle="nw"] { left: -0.3rem; top: -0.3rem; cursor: nwse-resize; }
-    .chat-handle[data-handle="n"] { left: 50%; top: -0.3rem; margin-left: -0.3rem; cursor: ns-resize; }
-    .chat-handle[data-handle="ne"] { right: -0.3rem; top: -0.3rem; cursor: nesw-resize; }
-    .chat-handle[data-handle="e"] { right: -0.3rem; top: 50%; margin-top: -0.3rem; cursor: ew-resize; }
-    .chat-handle[data-handle="se"] { right: -0.3rem; bottom: -0.3rem; cursor: nwse-resize; }
-    .chat-handle[data-handle="s"] { left: 50%; bottom: -0.3rem; margin-left: -0.3rem; cursor: ns-resize; }
-    .chat-handle[data-handle="sw"] { left: -0.3rem; bottom: -0.3rem; cursor: nesw-resize; }
-    .chat-handle[data-handle="w"] { left: -0.3rem; top: 50%; margin-top: -0.3rem; cursor: ew-resize; }
+    .chat-handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+    .chat-handle[data-handle="n"] { left: 50%; top: 0; margin-left: -0.3rem; cursor: ns-resize; }
+    .chat-handle[data-handle="ne"] { right: 0; top: 0; cursor: nesw-resize; }
+    .chat-handle[data-handle="e"] { right: 0; top: 50%; margin-top: -0.3rem; cursor: ew-resize; }
+    .chat-handle[data-handle="se"] { right: 0; bottom: 0; cursor: nwse-resize; }
+    .chat-handle[data-handle="s"] { left: 50%; bottom: 0; margin-left: -0.3rem; cursor: ns-resize; }
+    .chat-handle[data-handle="sw"] { left: 0; bottom: 0; cursor: nesw-resize; }
+    .chat-handle[data-handle="w"] { left: 0; top: 50%; margin-top: -0.3rem; cursor: ew-resize; }
+
+    /* ---------- Canvas (OBS-like multi-source) ---------- */
+
+    .canvas-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .canvas-layer[hidden] {
+      display: none;
+    }
+
+    .canvas-source {
+      position: absolute;
+      touch-action: none;
+      cursor: move;
+    }
+
+    .canvas-source:focus {
+      outline: none;
+    }
+
+    .canvas-source.is-hidden {
+      display: none;
+    }
+
+    .canvas-source.is-locked {
+      cursor: default;
+    }
+
+    .canvas-source.is-selected {
+      outline: 0.14rem solid var(--blue);
+      box-shadow: 0 0 0 0.14rem rgba(255, 255, 255, 0.85);
+    }
+
+    .canvas-source iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      border: 0;
+      transform-origin: top left;
+      pointer-events: none;
+      background: transparent;
+    }
+
+    .canvas-source-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translateY(-100%);
+      display: none;
+      padding: 0.08rem 0.28rem;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .canvas-source.is-selected .canvas-source-tag {
+      display: block;
+    }
+
+    .canvas-source-tag.is-inside {
+      transform: none;
+    }
+
+    .canvas-source.is-selected .chat-handle {
+      display: block;
+    }
+
+    .canvas-source .chat-handle {
+      display: none;
+    }
+
+    .canvas-editor {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .canvas-toolbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .cv-picker {
+      position: absolute;
+      top: calc(100% + 0.4rem);
+      left: 0;
+      z-index: 40;
+      width: min(24rem, 100%);
+      max-height: 17rem;
+      overflow-y: auto;
+      border: 0.14rem solid var(--ink);
+      background: var(--cream);
+      box-shadow: 0.35rem 0.35rem 0 rgba(17, 17, 17, 0.22);
+    }
+
+    .cv-picker[hidden] {
+      display: none;
+    }
+
+    .cv-picker-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 0.32rem 0.42rem;
+      border-bottom: 0.14rem solid var(--ink);
+      background: var(--yellow);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .cv-picker-group {
+      margin: 0;
+      padding: 0.24rem 0.42rem 0.1rem;
+      font-size: 0.48rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cv-picker-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.26rem 0.42rem;
+      border: 0;
+      border-top: 0.06rem solid rgba(17, 17, 17, 0.14);
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .cv-picker-item:hover,
+    .cv-picker-item:focus-visible {
+      background: var(--yellow);
+      outline: none;
+    }
+
+    .cv-picker-item strong {
+      font-size: 0.62rem;
+      font-weight: 700;
+    }
+
+    .cv-picker-item small {
+      flex: 0 0 auto;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      color: var(--muted);
+    }
+
+    .canvas-count {
+      margin-left: auto;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .canvas-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 0.55rem;
+      align-items: start;
+    }
+
+    .cv-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 0.14rem solid var(--ink);
+      background: var(--cream);
+      max-height: 16rem;
+      overflow-y: auto;
+    }
+
+    .cv-row {
+      display: flex;
+      align-items: center;
+      gap: 0.18rem;
+      padding: 0.16rem 0.18rem;
+      border-bottom: 0.08rem solid rgba(17, 17, 17, 0.18);
+    }
+
+    .cv-row:last-child {
+      border-bottom: 0;
+    }
+
+    .cv-row.is-selected {
+      background: var(--yellow);
+    }
+
+    .cv-row-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.24rem 0.2rem;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .cv-kind {
+      flex: 0 0 auto;
+      padding: 0.06rem 0.24rem;
+      border: 0.1rem solid currentColor;
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .cv-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.64rem;
+      font-weight: 700;
+    }
+
+    .cv-mini {
+      flex: 0 0 auto;
+      width: 1.15rem;
+      height: 1.15rem;
+      padding: 0;
+      border: 0.1rem solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .cv-mini:hover {
+      background: var(--yellow);
+    }
+
+    .cv-mini.is-off {
+      opacity: 0.38;
+    }
+
+    .cv-empty {
+      margin: 0;
+      padding: 0.7rem 0.55rem;
+      border: 0.12rem dashed rgba(17, 17, 17, 0.4);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .cv-empty[hidden],
+    .cv-props[hidden] {
+      display: none;
+    }
+
+    .cv-props {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+      padding: 0.5rem;
+      border: 0.14rem solid var(--ink);
+      background: #ffffff;
+    }
+
+    .cv-props-title {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding-bottom: 0.35rem;
+      border-bottom: 0.1rem dashed rgba(17, 17, 17, 0.3);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 40rem) {
+      .canvas-main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
 
     .preview-stage[data-backdrop="dark"] {
       background-color: #0b0b0c;
@@ -760,12 +1074,13 @@
 
     <h2>Params Builder</h2>
     <p class="sub builder-intro">
-      Pilih mode, tema, dan scene, rakit parameter, lalu lihat hasilnya langsung di preview
-      1920&times;1080. Mode <strong>Tako overlay (dummy)</strong> mengganti placeholder
-      <code>{{...}}</code> dengan data contoh pada kanvas 800&times;800, sedangkan mode
+      Pilih mode, tema, dan scene, rakit parameter, lalu lihat hasilnya langsung di preview.
+      Mode <strong>Tako overlay (dummy)</strong> mengganti placeholder <code>{{...}}</code>
+      dengan data contoh pada kanvas 800&times;800, mode
       <strong>YouTube live chat (CSS)</strong> menempelkan stylesheet chat ke markup live chat
-      tiruan. Nama parameter mengikuti aturan baku di <code>AGENTS.md</code>; parameter yang
-      tidak dipakai sebuah scene akan diabaikan.
+      tiruan, dan mode <strong>Canvas (OBS)</strong> menyusun beberapa source — overlay, live
+      chat, Tako — dalam satu scene. Nama parameter mengikuti aturan baku di
+      <code>AGENTS.md</code>; parameter yang tidak dipakai sebuah scene akan diabaikan.
     </p>
 
     <section class="builder">
@@ -775,6 +1090,7 @@
             <span>Mode</span>
             <select id="b-mode">
               <option value="scene">Scene overlay</option>
+              <option value="canvas">Canvas (OBS)</option>
               <option value="tako">Tako overlay (dummy)</option>
               <option value="chat">YouTube live chat (CSS)</option>
             </select>
@@ -802,7 +1118,8 @@
           title="Preview overlay"
           allow="autoplay; encrypted-media"
         ></iframe>
-        <div class="chat-frame" id="chat-frame" hidden>
+        <div class="canvas-layer" id="canvas-layer" hidden></div>
+        <div class="chat-frame" id="source-frame" hidden>
           <span class="chat-handle" data-handle="nw"></span>
           <span class="chat-handle" data-handle="n"></span>
           <span class="chat-handle" data-handle="ne"></span>
@@ -1000,6 +1317,97 @@
           <div class="field span-full">
             <label>&nbsp;</label>
             <button class="btn" type="button" id="c-reset">Reset posisi chat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tako-fields" id="canvas-fields" hidden>
+        <p class="tako-intro">
+          Canvas bekerja seperti scene OBS: klik tombol <strong>+</strong> untuk memilih tema
+          dan file, lalu tambahkan <strong>Overlay</strong>, <strong>Live chat</strong>, atau
+          <strong>Tako</strong> sebagai source. Setiap source bisa digeser, diubah ukurannya,
+          dikunci, dan diatur urutan layer-nya. Pilih source di daftar untuk mengedit parameter
+          scene lewat picker di atas atau mengubah properti source di panel kanan.
+        </p>
+        <div class="field">
+          <label for="cv-ratio">Kanvas</label>
+          <select id="cv-ratio">
+            <option value="landscape">1920 × 1080 (16:9)</option>
+            <option value="portrait">1080 × 1920 (9:16)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cv-backdrop">Latar</label>
+          <select id="cv-backdrop">
+            <option value="">transparan</option>
+            <option value="dark">gelap</option>
+            <option value="light">terang</option>
+            <option value="bg1">background 1</option>
+            <option value="bg2">background 2</option>
+          </select>
+        </div>
+
+        <div class="canvas-editor">
+          <div class="canvas-toolbar">
+            <button class="btn" type="button" data-cv-add="scene">+ Overlay</button>
+            <button class="btn" type="button" data-cv-add="chat">+ Live chat</button>
+            <button class="btn" type="button" data-cv-add="tako">+ Tako</button>
+            <span class="canvas-count" id="cv-count">0 source</span>
+            <div class="cv-picker" id="cv-picker" hidden></div>
+          </div>
+
+          <div class="canvas-main">
+            <ol class="cv-list" id="cv-sources" aria-label="Daftar source canvas"></ol>
+
+            <div class="cv-props" id="cv-props" hidden>
+              <p class="cv-props-title" id="cv-props-title"></p>
+              <div class="field span-2">
+                <label for="cv-label">Nama source</label>
+                <input id="cv-label" type="text" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cv-x">X</label>
+                <input id="cv-x" type="number" step="10" value="0" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cv-y">Y</label>
+                <input id="cv-y" type="number" step="10" value="0" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cv-w">Lebar</label>
+                <input id="cv-w" type="number" step="10" value="1920" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cv-h">Tinggi</label>
+                <input id="cv-h" type="number" step="10" value="1080" autocomplete="off" />
+              </div>
+              <div class="field span-2">
+                <label for="cv-visible">Terlihat</label>
+                <select id="cv-visible">
+                  <option value="1">ya</option>
+                  <option value="0">tidak</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="cv-lock">Kunci posisi</label>
+                <select id="cv-lock">
+                  <option value="0">tidak</option>
+                  <option value="1">ya</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label>&nbsp;</label>
+                <button class="btn" type="button" id="cv-duplicate">Duplikat source</button>
+              </div>
+              <div class="field span-2">
+                <label>&nbsp;</label>
+                <button class="btn" type="button" id="cv-remove">Hapus source</button>
+              </div>
+            </div>
+
+            <p class="cv-empty" id="cv-empty">
+              Belum ada source. Klik <strong>+ Overlay</strong> untuk mulai menyusun scene.
+            </p>
           </div>
         </div>
       </div>
@@ -1521,13 +1929,35 @@
       const backdropSelect = document.getElementById("c-backdrop");
       const chatIdInput = document.getElementById("c-chatid");
       const liveChatLink = document.getElementById("c-live");
-      const chatFrameEl = document.getElementById("chat-frame");
+      const sourceFrameEl = document.getElementById("source-frame");
       const chatResetBtn = document.getElementById("c-reset");
       const chatBoxInputs = {
         x: document.getElementById("c-x"),
         y: document.getElementById("c-y"),
         w: document.getElementById("c-w"),
         h: document.getElementById("c-h")
+      };
+      const canvasFieldsEl = document.getElementById("canvas-fields");
+      const canvasRatioSelect = document.getElementById("cv-ratio");
+      const canvasBackdropSelect = document.getElementById("cv-backdrop");
+      const canvasLayer = document.getElementById("canvas-layer");
+      const canvasSourceListEl = document.getElementById("cv-sources");
+      const canvasCountEl = document.getElementById("cv-count");
+      const canvasPropsEl = document.getElementById("cv-props");
+      const canvasPropsTitle = document.getElementById("cv-props-title");
+      const canvasEmptyEl = document.getElementById("cv-empty");
+      const canvasLabelInput = document.getElementById("cv-label");
+      const canvasVisibleSelect = document.getElementById("cv-visible");
+      const canvasLockSelect = document.getElementById("cv-lock");
+      const canvasDuplicateBtn = document.getElementById("cv-duplicate");
+      const canvasRemoveBtn = document.getElementById("cv-remove");
+      const canvasAddButtons = Array.prototype.slice.call(document.querySelectorAll("[data-cv-add]"));
+      const canvasPickerEl = document.getElementById("cv-picker");
+      const canvasBoxInputs = {
+        x: document.getElementById("cv-x"),
+        y: document.getElementById("cv-y"),
+        w: document.getElementById("cv-w"),
+        h: document.getElementById("cv-h")
       };
       const takoInputs = {
         name: document.getElementById("t-name"),
@@ -1554,7 +1984,9 @@
       let lastChatCss = "";
       let lastChatHtml = "";
 
-      // Posisi chat di kanvas preview (model 1920×1080, seperti transform OBS).
+      // ---------- Chat & Canvas state ----------
+
+      // Posisi chat preview tunggal (koordinat kanvas, seperti transform OBS).
       const CHAT_CANVAS = { width: 1920, height: 1080 };
       const CHAT_DEFAULT_BOX = { x: 1440, y: 80, w: 420, h: 900 };
       const chatBox = {
@@ -1563,25 +1995,328 @@
         w: CHAT_DEFAULT_BOX.w,
         h: CHAT_DEFAULT_BOX.h
       };
-      let chatScale = 1;
-      let chatDrag = null;
+
+      const CANVAS_PRESETS = {
+        landscape: { width: 1920, height: 1080 },
+        portrait: { width: 1080, height: 1920 }
+      };
+      const CANVAS_STORAGE_KEY = "streamoverlay.builder.canvas.v2";
+      const canvasState = {
+        orientation: "landscape",
+        backdrop: ""
+      };
+      const canvasSources = [];
+      const canvasNodes = new Map();
+      let canvasSelectedId = null;
+      let canvasTimer = null;
+      let canvasDrag = null;
+      let canvasLoaded = false;
+      let canvasChatCssCache = {};
+      let canvasTakoHtmlCache = {};
+
+      function readCanvasState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CANVAS_STORAGE_KEY) || "null");
+          if (!raw || typeof raw !== "object") return;
+          canvasLoaded = true;
+          if (raw.orientation === "portrait" || raw.orientation === "landscape") {
+            canvasState.orientation = raw.orientation;
+          }
+          if (typeof raw.backdrop === "string") canvasState.backdrop = raw.backdrop;
+          if (Array.isArray(raw.sources)) {
+            raw.sources.forEach(function (item) {
+              if (!item || !item.id || ["scene", "chat", "tako"].indexOf(item.kind) === -1) return;
+              canvasSources.push({
+                id: String(item.id),
+                kind: item.kind,
+                label: typeof item.label === "string" ? item.label : kindLabel(item.kind),
+                theme: typeof item.theme === "string" ? item.theme : "",
+                file: typeof item.file === "string" ? item.file : "",
+                values: item.values && typeof item.values === "object" ? item.values : {},
+                x: isFinite(item.x) ? +item.x : 0,
+                y: isFinite(item.y) ? +item.y : 0,
+                w: isFinite(item.w) ? +item.w : 1920,
+                h: isFinite(item.h) ? +item.h : 1080,
+                z: isFinite(item.z) ? +item.z : 1,
+                visible: item.visible !== false,
+                locked: !!item.locked
+              });
+            });
+            if (raw.selectedId && sourceById(raw.selectedId)) canvasSelectedId = raw.selectedId;
+            else if (canvasSources.length) canvasSelectedId = canvasSources[0].id;
+            canvasSources.forEach(function (src) {
+              sanitizeCanvasSource(src);
+              clampCanvasBox(src);
+            });
+          }
+        } catch (err) {}
+      }
+
+      function saveCanvasState() {
+        try {
+          localStorage.setItem(CANVAS_STORAGE_KEY, JSON.stringify({
+            version: 2,
+            orientation: canvasState.orientation,
+            backdrop: canvasState.backdrop,
+            selectedId: canvasSelectedId,
+            sources: canvasSources.map(function (src) {
+              return {
+                id: src.id,
+                kind: src.kind,
+                label: src.label,
+                theme: src.theme,
+                file: src.file,
+                values: src.values,
+                x: src.x,
+                y: src.y,
+                w: src.w,
+                h: src.h,
+                z: src.z,
+                visible: src.visible,
+                locked: src.locked
+              };
+            })
+          }));
+        } catch (err) {}
+      }
+
+      function canvasModel() {
+        return CANVAS_PRESETS[canvasState.orientation] || CANVAS_PRESETS.landscape;
+      }
+
+      function sourceById(id) {
+        for (let i = 0; i < canvasSources.length; i++) {
+          if (canvasSources[i].id === id) return canvasSources[i];
+        }
+        return null;
+      }
+
+      function selectedCanvasSource() {
+        return canvasSelectedId ? sourceById(canvasSelectedId) : null;
+      }
+
+      function canvasScale() {
+        const width = stage.clientWidth || 960;
+        return width / canvasModel().width;
+      }
+
+      function kindLabel(kind) {
+        return kind === "chat" ? "Live chat" : kind === "tako" ? "Tako" : "Overlay";
+      }
+
+      function kindShort(kind) {
+        return kind === "chat" ? "CHAT" : kind === "tako" ? "TAKO" : "OVR";
+      }
+
+      function canvasSourceLabel(kind, theme, file) {
+        const base = kindLabel(kind) + " · " + theme.id;
+        if (kind === "chat") return base;
+        const list = kind === "tako" ? themeTakoOverlays(theme) : theme.scenes;
+        const item = list.filter(function (entry) {
+          return entry.file === file;
+        })[0];
+        return item ? base + " — " + item.label : base;
+      }
+
+      function newCanvasId() {
+        return "cv" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+
+      function nextCanvasZ() {
+        let max = 0;
+        canvasSources.forEach(function (src) {
+          if (src.z > max) max = src.z;
+        });
+        return max + 1;
+      }
+
+      function canvasBoxFor(kind) {
+        const model = canvasModel();
+        if (kind === "chat") {
+          const w = Math.min(420, Math.round(model.width * 0.4));
+          const h = Math.min(900, model.height - 120);
+          return { x: model.width - w - 40, y: 60, w: w, h: h };
+        }
+        if (kind === "tako") {
+          const size = Math.max(240, Math.min(800, model.width - 80, model.height - 80));
+          return {
+            x: Math.round((model.width - size) / 2),
+            y: Math.round((model.height - size) / 2),
+            w: size,
+            h: size
+          };
+        }
+        return { x: 0, y: 0, w: model.width, h: model.height };
+      }
+
+      function clampCanvasBox(src) {
+        const model = canvasModel();
+        const min = 80;
+        src.w = Math.max(min, Math.min(model.width, src.w));
+        src.h = Math.max(min, Math.min(model.height, src.h));
+        src.x = Math.max(0, Math.min(model.width - src.w, src.x));
+        src.y = Math.max(0, Math.min(model.height - src.h, src.y));
+        ["x", "y", "w", "h"].forEach(function (key) {
+          src[key] = Math.round(src[key]);
+        });
+      }
+
+      function sanitizeCanvasSource(src) {
+        let theme = findTheme(src.theme);
+        let file = src.file;
+
+        if (src.kind === "scene") {
+          if (!theme.scenes.some(function (scene) { return scene.file === file; })) {
+            file = theme.scenes[0] ? theme.scenes[0].file : "starting.html";
+          }
+        } else if (src.kind === "chat") {
+          const chatTheme = themeHasChat(theme) ? theme : firstChatTheme();
+          const styles = themeChatStyles(chatTheme);
+          if (!styles.some(function (style) { return style.file === file; })) {
+            file = styles[0] ? styles[0].file : "";
+          }
+          theme = chatTheme;
+        } else {
+          const takoTheme = themeHasTako(theme) ? theme : firstTakoTheme();
+          const overlays = themeTakoOverlays(takoTheme);
+          if (!overlays.some(function (overlay) { return overlay.file === file; })) {
+            file = overlays[0] ? overlays[0].file : TAKO_ALERT;
+          }
+          theme = takoTheme;
+        }
+
+        src.theme = theme.id;
+        src.file = file;
+        if (!src.label) src.label = kindLabel(src.kind) + " · " + theme.id;
+      }
+
+      function scaleCanvasForOrientation(oldModel, newModel) {
+        const factor = newModel.width / oldModel.width;
+        canvasSources.forEach(function (src) {
+          const centerX = src.x + src.w / 2;
+          const centerY = src.y + src.h / 2;
+          src.w = Math.max(1, Math.round(src.w * factor));
+          src.h = Math.max(1, Math.round(src.h * factor));
+          const fit = Math.min(1, newModel.width / src.w, newModel.height / src.h);
+          if (fit < 1) {
+            src.w = Math.round(src.w * fit);
+            src.h = Math.round(src.h * fit);
+          }
+          src.x = Math.round(centerX * factor - src.w / 2);
+          src.y = Math.round(centerY * factor - src.h / 2);
+          clampCanvasBox(src);
+        });
+      }
+
+      function normalizeParamValue(key, value) {
+        value = String(value == null ? "" : value).trim();
+        if (!value) return "";
+        if (key === "streamer" || key === "ig" || key === "tt" || key === "yt") {
+          value = value.replace(/^@+/, "");
+        }
+        if (key === "minus") {
+          const num = parseFloat(value);
+          if (!isFinite(num) || num < 0) return "";
+          value = String(num);
+        }
+        return value;
+      }
+
+      function sceneUrlFor(src) {
+        const query = new URLSearchParams();
+        PARAMS.forEach(function (key) {
+          const value = normalizeParamValue(key, src.values && src.values[key]);
+          if (value) query.set(key, value);
+        });
+        const qs = query.toString();
+        return src.theme + "/" + src.file + (qs ? "?" + qs : "");
+      }
+
+      function readEditorValues() {
+        const values = {};
+        PARAMS.forEach(function (key) {
+          const value = normalizeParamValue(key, inputs[key].value);
+          if (value) values[key] = value;
+        });
+        return values;
+      }
+
+      function currentTakoRaw() {
+        return {
+          name: takoInputs.name.value,
+          amount: takoInputs.amount.value,
+          duration: takoInputs.duration.value,
+          message: takoInputs.message.value,
+          songTitle: takoInputs.songTitle.value,
+          songArtist: takoInputs.songArtist.value,
+          songRequester: takoInputs.songRequester.value,
+          songDuration: takoInputs.songDuration.value,
+          songProgress: takoInputs.songProgress.value
+        };
+      }
+
+      function applyTakoRaw(raw) {
+        if (!raw) return;
+        Object.keys(takoInputs).forEach(function (key) {
+          if (raw[key] != null) takoInputs[key].value = raw[key];
+        });
+      }
+
+      let stageScale = 1;
+      let stageDrag = null;
 
       function applyMode(mode, themeId, file) {
-        previewMode = mode === "tako" ? "tako" : mode === "chat" ? "chat" : "scene";
+        previewMode = mode === "tako" ? "tako" : mode === "chat" ? "chat" : mode === "canvas" ? "canvas" : "scene";
         modeSelect.value = previewMode;
         copyBtn.textContent = copyLabel();
         const isTako = previewMode === "tako";
         const isChat = previewMode === "chat";
-        fieldsEl.hidden = isTako || isChat;
-        presetRowEl.hidden = isTako || isChat;
-        hintEl.hidden = isTako || isChat;
-        takoFieldsEl.hidden = !isTako;
-        chatFieldsEl.hidden = !isChat;
+        const isCanvas = previewMode === "canvas";
+        if (!isChat) chatToken++;
+        if (!isTako) takoToken++;
+
         stage.classList.toggle("is-tako", isTako);
         stage.classList.toggle("is-chat", isChat);
+        stage.classList.toggle("is-canvas", isCanvas);
+        stage.setAttribute("data-canvas", canvasState.orientation);
+        if (!isCanvas) closeCanvasPicker();
+        presetRowEl.hidden = isTako || isChat || isCanvas;
+        hintEl.hidden = isTako || isChat;
+        canvasFieldsEl.hidden = !isCanvas;
+        frame.hidden = isCanvas;
+        canvasLayer.hidden = !isCanvas;
+
+        if (isCanvas) {
+          sourceFrameEl.hidden = true;
+          if (canvasState.backdrop) stage.setAttribute("data-backdrop", canvasState.backdrop);
+          else stage.removeAttribute("data-backdrop");
+          canvasRatioSelect.value = canvasState.orientation;
+          canvasBackdropSelect.value = canvasState.backdrop;
+          if (!canvasLoaded) {
+            canvasLoaded = true;
+            if (!canvasSources.length) createDefaultCanvasSource(themeId || folderSelect.value);
+          }
+          if (!selectedCanvasSource() && canvasSources.length) {
+            canvasSelectedId = canvasSources[canvasSources.length - 1].id;
+          }
+          populateFolders();
+          renderAllCanvasSources(true);
+          syncCanvasEditor(selectedCanvasSource());
+          renderCanvasSourceList();
+          layoutCanvas();
+          updateCanvasChrome();
+          saveCanvasState();
+          fitPreview();
+          return;
+        }
+
+        fieldsEl.hidden = isTako || isChat;
+        takoFieldsEl.hidden = !isTako;
+        chatFieldsEl.hidden = !isChat;
         if (!isChat) clearChatPreviewLayout();
         if (isChat && backdropSelect.value) stage.setAttribute("data-backdrop", backdropSelect.value);
         else stage.removeAttribute("data-backdrop");
+
         populateFolders();
 
         const wanted = findTheme(themeId || folderSelect.value);
@@ -1592,17 +2327,24 @@
           const theme = themeHasChat(wanted) ? wanted : firstChatTheme();
           setScene(theme.id, file || "", { immediate: true });
         } else {
-          setScene(wanted.id, "", { immediate: true });
+          setScene(wanted.id, file || "", { immediate: true });
         }
 
         fitPreview();
       }
 
+      function editorKind() {
+        if (previewMode !== "canvas") return previewMode;
+        const src = selectedCanvasSource();
+        return src ? src.kind : "scene";
+      }
+
       function populateFolders() {
         folderSelect.innerHTML = "";
-        const list = previewMode === "tako"
+        const kind = editorKind();
+        const list = kind === "tako"
           ? THEMES.filter(themeHasTako)
-          : previewMode === "chat"
+          : kind === "chat"
             ? THEMES.filter(themeHasChat)
             : THEMES;
         list.forEach(function (theme) {
@@ -1616,8 +2358,9 @@
       function populateScenes(themeId, selectedFile) {
         sceneSelect.innerHTML = "";
         sceneSelect.disabled = false;
+        const kind = editorKind();
 
-        if (previewMode === "tako") {
+        if (kind === "tako") {
           const overlays = themeTakoOverlays(findTheme(themeId));
           overlays.forEach(function (overlay) {
             const option = document.createElement("option");
@@ -1630,7 +2373,7 @@
           return;
         }
 
-        if (previewMode === "chat") {
+        if (kind === "chat") {
           const styles = themeChatStyles(findTheme(themeId));
           styles.forEach(function (extra) {
             const option = document.createElement("option");
@@ -1699,17 +2442,7 @@
       }
 
       function readValue(key) {
-        let value = (inputs[key].value || "").trim();
-        if (!value) return "";
-        if (key === "streamer" || key === "ig" || key === "tt" || key === "yt") {
-          value = value.replace(/^@+/, "");
-        }
-        if (key === "minus") {
-          const num = parseFloat(value);
-          if (!isFinite(num) || num < 0) return "";
-          value = String(num);
-        }
-        return value;
+        return normalizeParamValue(key, inputs[key].value);
       }
 
       function buildUrl() {
@@ -1878,7 +2611,8 @@
       }
 
       function updateSupportWarn() {
-        if (previewMode !== "scene") {
+        if (editorKind() !== "scene") {
+          markUnsupportedFields([]);
           warnEl.hidden = true;
           return;
         }
@@ -1902,14 +2636,16 @@
           .then(function (html) {
             PARAM_SUPPORT[path] = detectParamSupport(html);
             if (supportPending === path) supportPending = "";
-            if (activeScene === path && previewMode === "scene") {
+            if (activeScene === path && editorKind() === "scene") {
               renderSupportWarn(PARAM_SUPPORT[path]);
             }
           })
           .catch(function () {
             PARAM_SUPPORT[path] = false;
             if (supportPending === path) supportPending = "";
-            if (activeScene === path && previewMode === "scene") showSupportReadError(path);
+            if (activeScene === path && editorKind() === "scene") {
+              showSupportReadError(path);
+            }
           });
       }
 
@@ -1922,8 +2658,9 @@
       }
 
       function copyLabel() {
-        if (previewMode === "tako") return "Copy template";
-        if (previewMode === "chat") return "Copy CSS";
+        const kind = previewMode === "canvas" ? editorKind() : previewMode;
+        if (kind === "tako") return "Copy template";
+        if (kind === "chat") return "Copy CSS";
         return "Copy URL";
       }
 
@@ -1995,23 +2732,24 @@
         return (minutes < 10 ? "0" : "") + minutes + ":" + (rest < 10 ? "0" : "") + rest;
       }
 
-      function takoValues() {
-        const name = (takoInputs.name.value || "").trim();
-        const amountText = (takoInputs.amount.value || "").trim();
-        const duration = (takoInputs.duration.value || "").trim();
-        const message = (takoInputs.message.value || "").trim();
+      function takoValuesFromRaw(raw) {
+        raw = raw || {};
+        const name = String(raw.name || "").trim();
+        const amountText = String(raw.amount || "").trim();
+        const duration = String(raw.duration || "").trim();
+        const message = String(raw.message || "").trim();
         const digits = amountText.replace(/[^\d]/g, "");
 
-        const songTitle = (takoInputs.songTitle.value || "").trim();
-        const songArtist = (takoInputs.songArtist.value || "").trim();
-        const requester = (takoInputs.songRequester.value || "").trim();
+        const songTitle = String(raw.songTitle || "").trim();
+        const songArtist = String(raw.songArtist || "").trim();
+        const requester = String(raw.songRequester || "").trim();
 
-        const rawSongDuration = (takoInputs.songDuration.value || "").trim();
+        const rawSongDuration = String(raw.songDuration || "").trim();
         const songDuration = rawSongDuration === ""
           ? Number(TAKO_DUMMY.songDuration)
           : Math.max(1, Math.round(parseFloat(rawSongDuration) || 1));
 
-        const rawProgress = (takoInputs.songProgress.value || "").trim();
+        const rawProgress = String(raw.songProgress || "").trim();
         const progress = rawProgress === ""
           ? Number(TAKO_DUMMY.songProgress)
           : Math.min(100, Math.max(0, parseFloat(rawProgress) || 0));
@@ -2050,6 +2788,10 @@
           percentage: String(progress),
           queue: JSON.stringify(TAKO_DUMMY.queue)
         };
+      }
+
+      function takoValues() {
+        return takoValuesFromRaw(currentTakoRaw());
       }
 
       function makeBlobUrl(html) {
@@ -2347,7 +3089,7 @@
             return response.text();
           })
           .then(function (css) {
-            if (token !== chatToken) return;
+            if (token !== chatToken || previewMode !== "chat") return;
             lastChatCss = css;
             const html = chatPreviewHtml(css, themeId);
             lastChatHtml = html;
@@ -2364,7 +3106,7 @@
               "untuk ditempel ke kolom Custom CSS.";
           })
           .catch(function (err) {
-            if (token !== chatToken) return;
+            if (token !== chatToken || previewMode !== "chat") return;
             lastChatCss = "";
             lastChatHtml = "";
             openLink.removeAttribute("href");
@@ -2422,27 +3164,27 @@
       function layoutChatPreview(syncInputs) {
         if (previewMode !== "chat") return;
         const stageWidth = stage.clientWidth || 960;
-        chatScale = stageWidth / CHAT_CANVAS.width;
+        stageScale = stageWidth / CHAT_CANVAS.width;
 
         frame.style.width = chatBox.w + "px";
         frame.style.height = chatBox.h + "px";
-        frame.style.left = (chatBox.x * chatScale) + "px";
-        frame.style.top = (chatBox.y * chatScale) + "px";
-        frame.style.transform = "scale(" + chatScale + ")";
+        frame.style.left = (chatBox.x * stageScale) + "px";
+        frame.style.top = (chatBox.y * stageScale) + "px";
+        frame.style.transform = "scale(" + stageScale + ")";
         frame.style.transformOrigin = "top left";
 
-        chatFrameEl.style.left = (chatBox.x * chatScale) + "px";
-        chatFrameEl.style.top = (chatBox.y * chatScale) + "px";
-        chatFrameEl.style.width = (chatBox.w * chatScale) + "px";
-        chatFrameEl.style.height = (chatBox.h * chatScale) + "px";
-        chatFrameEl.hidden = false;
+        sourceFrameEl.style.left = (chatBox.x * stageScale) + "px";
+        sourceFrameEl.style.top = (chatBox.y * stageScale) + "px";
+        sourceFrameEl.style.width = (chatBox.w * stageScale) + "px";
+        sourceFrameEl.style.height = (chatBox.h * stageScale) + "px";
+        sourceFrameEl.hidden = false;
 
         if (syncInputs !== false) syncChatBoxInputs();
       }
 
       function clearChatPreviewLayout() {
-        chatFrameEl.hidden = true;
-        chatDrag = null;
+        sourceFrameEl.hidden = true;
+        stageDrag = null;
         frame.style.width = "";
         frame.style.height = "";
         frame.style.left = "";
@@ -2478,27 +3220,27 @@
         layoutChatPreview();
       });
 
-      chatFrameEl.addEventListener("pointerdown", function (event) {
+      sourceFrameEl.addEventListener("pointerdown", function (event) {
         if (previewMode !== "chat") return;
-        chatDrag = {
+        stageDrag = {
           id: event.pointerId,
           handle: event.target.getAttribute("data-handle") || "move",
           startX: event.clientX,
           startY: event.clientY,
           box: { x: chatBox.x, y: chatBox.y, w: chatBox.w, h: chatBox.h }
         };
-        if (chatFrameEl.setPointerCapture) {
-          chatFrameEl.setPointerCapture(event.pointerId);
+        if (sourceFrameEl.setPointerCapture) {
+          sourceFrameEl.setPointerCapture(event.pointerId);
         }
         event.preventDefault();
       });
 
-      chatFrameEl.addEventListener("pointermove", function (event) {
-        if (!chatDrag || event.pointerId !== chatDrag.id) return;
-        const dx = (event.clientX - chatDrag.startX) / chatScale;
-        const dy = (event.clientY - chatDrag.startY) / chatScale;
-        const start = chatDrag.box;
-        const handle = chatDrag.handle;
+      sourceFrameEl.addEventListener("pointermove", function (event) {
+        if (!stageDrag || event.pointerId !== stageDrag.id) return;
+        const dx = (event.clientX - stageDrag.startX) / stageScale;
+        const dy = (event.clientY - stageDrag.startY) / stageScale;
+        const start = stageDrag.box;
+        const handle = stageDrag.handle;
         let x = start.x;
         let y = start.y;
         let w = start.w;
@@ -2524,15 +3266,887 @@
       });
 
       function endChatDrag(event) {
-        if (!chatDrag) return;
-        if (event && event.pointerId !== chatDrag.id) return;
-        chatDrag = null;
+        if (!stageDrag) return;
+        if (event && event.pointerId !== stageDrag.id) return;
+        stageDrag = null;
       }
 
-      chatFrameEl.addEventListener("pointerup", endChatDrag);
-      chatFrameEl.addEventListener("pointercancel", endChatDrag);
+      sourceFrameEl.addEventListener("pointerup", endChatDrag);
+      sourceFrameEl.addEventListener("pointercancel", endChatDrag);
+
+      // ---------- Canvas multi-source (scene ala OBS) ----------
+
+      function createCanvasSource(kind, options) {
+        options = options || {};
+        const box = canvasBoxFor(kind);
+        ["x", "y", "w", "h"].forEach(function (key) {
+          if (options[key] != null) box[key] = options[key];
+        });
+        const src = {
+          id: newCanvasId(),
+          kind: kind,
+          label: options.label || kindLabel(kind),
+          theme: options.theme || "",
+          file: options.file || "",
+          values: options.values || {},
+          x: box.x,
+          y: box.y,
+          w: box.w,
+          h: box.h,
+          z: nextCanvasZ(),
+          visible: true,
+          locked: false
+        };
+        canvasSources.push(src);
+        return src;
+      }
+
+      function createDefaultCanvasSource(themeId) {
+        const theme = findTheme(themeId || folderSelect.value);
+        const file = theme.scenes[0] ? theme.scenes[0].file : "starting.html";
+        const src = createCanvasSource("scene", {
+          theme: theme.id,
+          file: file,
+          label: canvasSourceLabel("scene", theme, file),
+          values: readEditorValues()
+        });
+        canvasSelectedId = src.id;
+        return src;
+      }
+
+      function selectCanvasSource(id) {
+        if (!sourceById(id)) return;
+        canvasSelectedId = id;
+        syncCanvasEditor(selectedCanvasSource());
+        renderCanvasSourceList();
+        layoutCanvas();
+        updateCanvasChrome();
+        saveCanvasState();
+      }
+
+      function syncCanvasPositionInputs() {
+        const src = selectedCanvasSource();
+        if (!src) return;
+        canvasBoxInputs.x.value = src.x;
+        canvasBoxInputs.y.value = src.y;
+        canvasBoxInputs.w.value = src.w;
+        canvasBoxInputs.h.value = src.h;
+        if (canvasPropsTitle) {
+          canvasPropsTitle.textContent =
+            kindLabel(src.kind) + " — " + (src.theme + "/" + src.file);
+        }
+      }
+
+      function syncCanvasEditor(src) {
+        if (previewMode !== "canvas") return;
+        populateFolders();
+        const has = !!src;
+        canvasPropsEl.hidden = !has;
+        canvasEmptyEl.hidden = canvasSources.length > 0;
+        if (!has) {
+          fieldsEl.hidden = true;
+          takoFieldsEl.hidden = true;
+          chatFieldsEl.hidden = true;
+          markUnsupportedFields([]);
+          warnEl.hidden = true;
+          canvasPropsTitle.textContent = "";
+          return;
+        }
+
+        populateThemeOptions(src.theme);
+        folderSelect.value = src.theme;
+        populateScenes(src.theme, src.file);
+        sceneSelect.value = src.file;
+
+        canvasLabelInput.value = src.label;
+        canvasVisibleSelect.value = src.visible ? "1" : "0";
+        canvasLockSelect.value = src.locked ? "1" : "0";
+        activeScene = src.theme + "/" + src.file;
+        syncCanvasPositionInputs();
+
+        if (src.kind === "scene") {
+          fieldsEl.hidden = false;
+          takoFieldsEl.hidden = true;
+          chatFieldsEl.hidden = true;
+          PARAMS.forEach(function (key) {
+            inputs[key].value = src.values && src.values[key] ? src.values[key] : "";
+          });
+          const meta = currentSceneMeta();
+          inputs.title.placeholder = meta ? meta.label.toUpperCase() : "TITLE";
+          inputs.minus.placeholder = "0";
+          updateNote();
+          updateSupportWarn();
+          return;
+        }
+
+        fieldsEl.hidden = true;
+        chatFieldsEl.hidden = true;
+        markUnsupportedFields([]);
+        warnEl.hidden = true;
+
+        if (src.kind === "tako") {
+          takoFieldsEl.hidden = false;
+          syncTakoFields(src.file);
+          applyTakoRaw(src.values);
+          noteEl.textContent =
+            "Source Tako " + src.theme + "/" + src.file +
+            " — placeholder diisi data dummy. Atur posisi atau ukuran lewat panel source.";
+        } else {
+          takoFieldsEl.hidden = true;
+          noteEl.textContent =
+            "Source live chat " + src.theme + "/" + src.file +
+            " — stylesheet tema ditempel ke markup chat tiruan. Atur posisi atau ukuran lewat panel source.";
+        }
+      }
+
+      function renderCanvasSourceList() {
+        const ordered = canvasSources.slice().sort(function (a, b) {
+          return b.z - a.z;
+        });
+        canvasSourceListEl.innerHTML = "";
+
+        ordered.forEach(function (src) {
+          const row = document.createElement("li");
+          row.className = "cv-row" + (src.id === canvasSelectedId ? " is-selected" : "");
+          row.setAttribute("data-id", src.id);
+
+          const main = document.createElement("button");
+          main.type = "button";
+          main.className = "cv-row-main";
+          main.setAttribute("data-act", "select");
+          main.innerHTML =
+            '<span class="cv-kind">' + kindShort(src.kind) + "</span>" +
+            '<span class="cv-name">' + escapeHtml(src.label) + "</span>";
+
+          function mini(act, text, title, off) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cv-mini" + (off ? " is-off" : "");
+            btn.setAttribute("data-act", act);
+            btn.title = title;
+            btn.textContent = text;
+            return btn;
+          }
+
+          row.appendChild(main);
+          row.appendChild(mini(
+            "toggle",
+            src.visible ? "V" : "-",
+            src.visible ? "Sembunyikan source" : "Tampilkan source",
+            !src.visible
+          ));
+          row.appendChild(mini(
+            "lock",
+            src.locked ? "L" : "U",
+            src.locked ? "Buka kunci" : "Kunci posisi",
+            src.locked
+          ));
+          row.appendChild(mini("up", "↑", "Naikkan layer", false));
+          row.appendChild(mini("down", "↓", "Turunkan layer", false));
+          canvasSourceListEl.appendChild(row);
+        });
+
+        canvasCountEl.textContent = canvasSources.length + " source";
+      }
+
+      function ensureCanvasNode(src) {
+        let node = canvasNodes.get(src.id);
+        if (node) return node;
+
+        const wrap = document.createElement("div");
+        wrap.className = "canvas-source";
+        wrap.setAttribute("data-cv-id", src.id);
+        wrap.tabIndex = -1;
+
+        const frameEl = document.createElement("iframe");
+        frameEl.setAttribute("allow", "autoplay; encrypted-media");
+        frameEl.setAttribute("title", src.label);
+
+        const tag = document.createElement("span");
+        tag.className = "canvas-source-tag";
+
+        wrap.appendChild(frameEl);
+        wrap.appendChild(tag);
+        ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(function (handle) {
+          const grip = document.createElement("span");
+          grip.className = "chat-handle";
+          grip.setAttribute("data-handle", handle);
+          wrap.appendChild(grip);
+        });
+
+        wrap.addEventListener("pointerdown", onCanvasPointerDown);
+        wrap.addEventListener("pointermove", onCanvasPointerMove);
+        wrap.addEventListener("pointerup", endCanvasDrag);
+        wrap.addEventListener("pointercancel", endCanvasDrag);
+
+        canvasLayer.appendChild(wrap);
+        node = { wrap: wrap, frame: frameEl, tag: tag };
+        canvasNodes.set(src.id, node);
+        return node;
+      }
+
+      function positionCanvasNode(src, node, scale) {
+        const s = scale || canvasScale();
+        node.wrap.style.left = (src.x * s) + "px";
+        node.wrap.style.top = (src.y * s) + "px";
+        node.wrap.style.width = (src.w * s) + "px";
+        node.wrap.style.height = (src.h * s) + "px";
+        node.wrap.style.zIndex = String(src.z);
+        node.wrap.classList.toggle("is-selected", src.id === canvasSelectedId);
+        node.wrap.classList.toggle("is-hidden", !src.visible);
+        node.wrap.classList.toggle("is-locked", src.locked);
+        node.tag.textContent = src.label;
+        node.tag.classList.toggle("is-inside", src.y * s < 20);
+        node.frame.style.width = src.w + "px";
+        node.frame.style.height = src.h + "px";
+        node.frame.style.transform = "scale(" + s + ")";
+        node.frame.style.transformOrigin = "top left";
+      }
+
+      function layoutCanvas() {
+        const scale = canvasScale();
+        canvasSources.forEach(function (src) {
+          const node = canvasNodes.get(src.id);
+          if (node) positionCanvasNode(src, node, scale);
+        });
+      }
+
+      function loadCanvasChat(src, node, path) {
+        const token = (src._token || 0) + 1;
+        src._token = token;
+
+        function apply(css) {
+          if (src._token !== token || !canvasNodes.has(src.id)) return;
+          src._css = css;
+          const html = chatPreviewHtml(css, src.theme);
+          src._html = html;
+          node.frame.removeAttribute("src");
+          node.frame.srcdoc = html;
+          src._blob = makeBlobUrl(html);
+          if (src.id === canvasSelectedId) updateCanvasChrome();
+        }
+
+        if (canvasChatCssCache[path]) {
+          apply(canvasChatCssCache[path]);
+          return;
+        }
+
+        fetch(path, { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (css) {
+            canvasChatCssCache[path] = css;
+            apply(css);
+          })
+          .catch(function () {
+            if (src._token !== token) return;
+            node.frame.removeAttribute("src");
+            node.frame.srcdoc =
+              '<!DOCTYPE html><html><body style="margin:0;padding:8px;font:12px monospace;color:#666">' +
+              "Gagal memuat " + escapeHtml(path) + "</body></html>";
+          });
+      }
+
+      function loadCanvasTako(src, node) {
+        const token = (src._token || 0) + 1;
+        src._token = token;
+        const path = src.theme + "/" + src.file;
+
+        function apply(template) {
+          if (src._token !== token || !canvasNodes.has(src.id)) return;
+          src._template = template;
+          const filled = withBase(
+            fillTako(template, takoValuesFromRaw(src.values)),
+            absoluteUrl(src.theme + "/tako/")
+          );
+          src._html = filled;
+          node.frame.removeAttribute("src");
+          node.frame.srcdoc = filled;
+          src._blob = makeBlobUrl(filled);
+          if (src.id === canvasSelectedId) updateCanvasChrome();
+        }
+
+        if (canvasTakoHtmlCache[path]) {
+          apply(canvasTakoHtmlCache[path]);
+          return;
+        }
+
+        fetch(path, { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (html) {
+            canvasTakoHtmlCache[path] = html;
+            apply(html);
+          })
+          .catch(function () {
+            if (src._token !== token) return;
+            node.frame.removeAttribute("src");
+            node.frame.srcdoc =
+              '<!DOCTYPE html><html><body style="margin:0;padding:8px;font:12px monospace;color:#666">' +
+              "Gagal memuat " + escapeHtml(path) + "</body></html>";
+          });
+      }
+
+      function renderCanvasSource(src, force) {
+        if (!src) return;
+        const node = ensureCanvasNode(src);
+        positionCanvasNode(src, node);
+
+        if (src.kind === "scene") {
+          const url = sceneUrlFor(src);
+          if (force || node.frame.getAttribute("data-src") !== url) {
+            node.frame.removeAttribute("srcdoc");
+            node.frame.setAttribute("data-src", url);
+            node.frame.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "_r=" + Date.now();
+            src._blob = null;
+          }
+          src._url = url;
+          return;
+        }
+
+        if (src.kind === "chat") {
+          const key = src.theme + "/" + src.file;
+          if (force || node.frame.getAttribute("data-src") !== key) {
+            node.frame.setAttribute("data-src", key);
+            loadCanvasChat(src, node, key);
+          }
+          return;
+        }
+
+        const key = src.theme + "/" + src.file + "|" + JSON.stringify(src.values || {});
+        if (force || node.frame.getAttribute("data-src") !== key) {
+          node.frame.setAttribute("data-src", key);
+          loadCanvasTako(src, node);
+        }
+      }
+
+      function renderAllCanvasSources(force) {
+        canvasSources.forEach(function (src) {
+          renderCanvasSource(src, force);
+        });
+      }
+
+      function updateCanvasChrome() {
+        const src = selectedCanvasSource();
+        if (!src) {
+          urlEl.textContent = "canvas";
+          openLink.removeAttribute("href");
+          warnEl.hidden = true;
+          markUnsupportedFields([]);
+          noteEl.textContent = "Belum ada source. Tambahkan Overlay, Live chat, atau Tako.";
+          copyBtn.textContent = copyLabel();
+          return;
+        }
+
+        if (src.kind === "scene") {
+          const url = sceneUrlFor(src);
+          urlEl.textContent = url;
+          openLink.href = absoluteUrl(url);
+          lastPreviewUrl = url;
+        } else {
+          urlEl.textContent = src.theme + "/" + src.file;
+          if (src._blob) openLink.href = src._blob;
+          else openLink.removeAttribute("href");
+        }
+        copyBtn.textContent = copyLabel();
+      }
+
+      function canvasPickerOptions(kind) {
+        const options = [];
+        THEMES.forEach(function (theme) {
+          const files = kind === "chat"
+            ? themeChatStyles(theme)
+            : kind === "tako"
+              ? themeTakoOverlays(theme)
+              : theme.scenes;
+          files.forEach(function (item) {
+            options.push({
+              theme: theme.id,
+              file: item.file,
+              label: item.label,
+              desc: item.desc || ""
+            });
+          });
+        });
+        return options;
+      }
+
+      function closeCanvasPicker() {
+        canvasPickerEl.hidden = true;
+        canvasPickerEl.innerHTML = "";
+      }
+
+      function openCanvasPicker(kind, anchor) {
+        if (!canvasPickerEl.hidden && canvasPickerEl.getAttribute("data-kind") === kind) {
+          closeCanvasPicker();
+          return;
+        }
+
+        const options = canvasPickerOptions(kind);
+        canvasPickerEl.innerHTML = "";
+        canvasPickerEl.setAttribute("data-kind", kind);
+
+        if (!options.length) {
+          closeCanvasPicker();
+          return;
+        }
+
+        const current = selectedCanvasSource();
+        const preferred = current ? current.theme : folderSelect.value;
+        options.sort(function (a, b) {
+          return (b.theme === preferred ? 1 : 0) - (a.theme === preferred ? 1 : 0);
+        });
+
+        const head = document.createElement("p");
+        head.className = "cv-picker-head";
+        head.textContent = "Tambah " + kindLabel(kind).toLowerCase() + " — pilih tema & file";
+        canvasPickerEl.appendChild(head);
+
+        let group = "";
+        options.forEach(function (option) {
+          if (option.theme !== group) {
+            group = option.theme;
+            const heading = document.createElement("p");
+            heading.className = "cv-picker-group";
+            heading.textContent = option.theme + "/" + (option.theme === preferred ? " · terakhir dipakai" : "");
+            canvasPickerEl.appendChild(heading);
+          }
+
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "cv-picker-item";
+          item.setAttribute("data-theme", option.theme);
+          item.setAttribute("data-file", option.file);
+          item.title = option.desc || (option.theme + "/" + option.file);
+          const strong = document.createElement("strong");
+          strong.textContent = option.label;
+          const small = document.createElement("small");
+          small.textContent = option.file;
+          item.appendChild(strong);
+          item.appendChild(small);
+          canvasPickerEl.appendChild(item);
+        });
+
+        canvasPickerEl.hidden = false;
+        canvasPickerEl.style.top = "";
+        canvasPickerEl.style.bottom = "";
+
+        const toolbar = canvasPickerEl.parentElement;
+        const maxLeft = Math.max(0, toolbar.clientWidth - canvasPickerEl.offsetWidth);
+        const left = anchor ? Math.min(Math.max(0, anchor.offsetLeft), maxLeft) : 0;
+        canvasPickerEl.style.left = left + "px";
+
+        const anchorRect = (anchor || canvasPickerEl).getBoundingClientRect();
+        const pickerHeight = canvasPickerEl.offsetHeight;
+        const spaceBelow = window.innerHeight - anchorRect.bottom;
+        if (spaceBelow < pickerHeight + 16 && anchorRect.top > pickerHeight + 16) {
+          canvasPickerEl.style.top = "auto";
+          canvasPickerEl.style.bottom = "calc(100% + 0.4rem)";
+        }
+
+        const active = canvasPickerEl.querySelector(".cv-picker-item");
+        if (active) active.focus();
+      }
+
+      canvasPickerEl.addEventListener("click", function (event) {
+        const item = event.target.closest ? event.target.closest(".cv-picker-item") : null;
+        if (!item) return;
+        const kind = canvasPickerEl.getAttribute("data-kind");
+        const theme = item.getAttribute("data-theme");
+        const file = item.getAttribute("data-file");
+        closeCanvasPicker();
+        addCanvasSource(kind, { theme: theme, file: file });
+      });
+
+      canvasPickerEl.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeCanvasPicker();
+          return;
+        }
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        const items = Array.prototype.slice.call(canvasPickerEl.querySelectorAll(".cv-picker-item"));
+        const index = items.indexOf(document.activeElement);
+        if (index === -1) return;
+        event.preventDefault();
+        const next = event.key === "ArrowDown"
+          ? Math.min(items.length - 1, index + 1)
+          : Math.max(0, index - 1);
+        items[next].focus();
+      });
+
+      document.addEventListener("pointerdown", function (event) {
+        if (canvasPickerEl.hidden) return;
+        if (canvasPickerEl.contains(event.target)) return;
+        if (event.target.closest && event.target.closest("[data-cv-add]")) return;
+        closeCanvasPicker();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeCanvasPicker();
+      });
+
+      function addCanvasSource(kind, preset) {
+        preset = preset || {};
+        const current = selectedCanvasSource();
+        const baseTheme = findTheme(preset.theme || (current ? current.theme : folderSelect.value));
+
+        if (kind === "scene") {
+          let theme = baseTheme;
+          let file = preset.file || "";
+          if (!file && current && current.kind === "scene" && current.file) file = current.file;
+          if (!file) file = theme.scenes[0] ? theme.scenes[0].file : "starting.html";
+          if (!theme.scenes.some(function (scene) { return scene.file === file; })) {
+            file = theme.scenes[0] ? theme.scenes[0].file : "starting.html";
+          }
+          const src = createCanvasSource("scene", {
+            theme: theme.id,
+            file: file,
+            label: canvasSourceLabel("scene", theme, file),
+            values: current && current.kind === "scene" ? JSON.parse(JSON.stringify(current.values || {})) : readEditorValues()
+          });
+          selectCanvasSource(src.id);
+          renderCanvasSource(src, true);
+          layoutCanvas();
+          return;
+        }
+
+        if (kind === "chat") {
+          const theme = themeHasChat(baseTheme) ? baseTheme : firstChatTheme();
+          const styles = themeChatStyles(theme);
+          const chatFile = preset.file && styles.some(function (style) { return style.file === preset.file; })
+            ? preset.file
+            : (styles[0] ? styles[0].file : "");
+          const src = createCanvasSource("chat", {
+            theme: theme.id,
+            file: chatFile,
+            label: canvasSourceLabel("chat", theme, chatFile)
+          });
+          selectCanvasSource(src.id);
+          renderCanvasSource(src, true);
+          layoutCanvas();
+          return;
+        }
+
+        const theme = themeHasTako(baseTheme) ? baseTheme : firstTakoTheme();
+        const overlays = themeTakoOverlays(theme);
+        const takoFile = preset.file && overlays.some(function (overlay) { return overlay.file === preset.file; })
+          ? preset.file
+          : (overlays[0] ? overlays[0].file : TAKO_ALERT);
+        const src = createCanvasSource("tako", {
+          theme: theme.id,
+          file: takoFile,
+          label: canvasSourceLabel("tako", theme, takoFile),
+          values: currentTakoRaw()
+        });
+        selectCanvasSource(src.id);
+        renderCanvasSource(src, true);
+        layoutCanvas();
+      }
+
+      function duplicateCanvasSource(src) {
+        if (!src) return;
+        const copy = createCanvasSource(src.kind, {
+          label: src.label + " copy",
+          theme: src.theme,
+          file: src.file,
+          values: JSON.parse(JSON.stringify(src.values || {})),
+          x: src.x + 40,
+          y: src.y + 40,
+          w: src.w,
+          h: src.h
+        });
+        copy.visible = src.visible;
+        copy.locked = false;
+        clampCanvasBox(copy);
+        selectCanvasSource(copy.id);
+        renderCanvasSource(copy, true);
+        layoutCanvas();
+      }
+
+      function removeCanvasSource(id) {
+        const index = canvasSources.findIndex(function (src) {
+          return src.id === id;
+        });
+        if (index === -1) return;
+
+        canvasSources.splice(index, 1);
+        const node = canvasNodes.get(id);
+        if (node) node.wrap.remove();
+        canvasNodes.delete(id);
+
+        if (canvasSelectedId === id) {
+          canvasSelectedId = canvasSources.length
+            ? canvasSources[Math.max(0, index - 1)].id
+            : null;
+        }
+
+        syncCanvasEditor(selectedCanvasSource());
+        renderCanvasSourceList();
+        layoutCanvas();
+        updateCanvasChrome();
+        saveCanvasState();
+      }
+
+      function moveCanvasLayer(src, direction) {
+        const sorted = canvasSources.slice().sort(function (a, b) {
+          return a.z - b.z;
+        });
+        const index = sorted.indexOf(src);
+        const swap = sorted[index + direction];
+        if (!swap) return;
+        const z = src.z;
+        src.z = swap.z;
+        swap.z = z;
+        renderCanvasSourceList();
+        layoutCanvas();
+        saveCanvasState();
+      }
+
+      function snapCanvasMove(src) {
+        const model = canvasModel();
+        const threshold = 10;
+        const xs = [0, Math.round((model.width - src.w) / 2), model.width - src.w];
+        const ys = [0, Math.round((model.height - src.h) / 2), model.height - src.h];
+        xs.forEach(function (value) {
+          if (Math.abs(src.x - value) <= threshold) src.x = value;
+        });
+        ys.forEach(function (value) {
+          if (Math.abs(src.y - value) <= threshold) src.y = value;
+        });
+        clampCanvasBox(src);
+      }
+
+      function onCanvasPointerDown(event) {
+        if (previewMode !== "canvas") return;
+        const wrap = event.currentTarget;
+        const src = sourceById(wrap.getAttribute("data-cv-id"));
+        if (!src) return;
+
+        const handle = event.target.getAttribute("data-handle") || "move";
+        selectCanvasSource(src.id);
+        if (wrap.focus) wrap.focus({ preventScroll: true });
+
+        if (src.locked) {
+          event.preventDefault();
+          return;
+        }
+
+        canvasDrag = {
+          id: src.id,
+          pointerId: event.pointerId,
+          handle: handle,
+          startX: event.clientX,
+          startY: event.clientY,
+          scale: canvasScale(),
+          box: { x: src.x, y: src.y, w: src.w, h: src.h }
+        };
+
+        if (wrap.setPointerCapture) wrap.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+
+      function onCanvasPointerMove(event) {
+        if (!canvasDrag || event.pointerId !== canvasDrag.pointerId) return;
+        const src = sourceById(canvasDrag.id);
+        if (!src) return;
+
+        const dx = (event.clientX - canvasDrag.startX) / canvasDrag.scale;
+        const dy = (event.clientY - canvasDrag.startY) / canvasDrag.scale;
+        const start = canvasDrag.box;
+        const handle = canvasDrag.handle;
+        let x = start.x;
+        let y = start.y;
+        let w = start.w;
+        let h = start.h;
+
+        if (handle === "move") {
+          x += dx;
+          y += dy;
+        } else {
+          if (handle.indexOf("e") !== -1) w += dx;
+          if (handle.indexOf("s") !== -1) h += dy;
+          if (handle.indexOf("w") !== -1) { x += dx; w -= dx; }
+          if (handle.indexOf("n") !== -1) { y += dy; h -= dy; }
+        }
+
+        src.x = x;
+        src.y = y;
+        src.w = w;
+        src.h = h;
+        clampCanvasBox(src);
+        if (handle === "move") snapCanvasMove(src);
+
+        const node = canvasNodes.get(src.id);
+        if (node) positionCanvasNode(src, node);
+        syncCanvasPositionInputs();
+        event.preventDefault();
+      }
+
+      function endCanvasDrag(event) {
+        if (!canvasDrag) return;
+        if (event && event.pointerId !== canvasDrag.pointerId) return;
+        canvasDrag = null;
+        saveCanvasState();
+      }
+
+      canvasSourceListEl.addEventListener("click", function (event) {
+        const row = event.target.closest ? event.target.closest("[data-id]") : null;
+        if (!row) return;
+        const id = row.getAttribute("data-id");
+        const src = sourceById(id);
+        if (!src) return;
+        const actionEl = event.target.closest("[data-act]");
+        const action = actionEl ? actionEl.getAttribute("data-act") : "select";
+
+        if (action === "toggle") {
+          src.visible = !src.visible;
+          layoutCanvas();
+          renderCanvasSourceList();
+          saveCanvasState();
+        } else if (action === "lock") {
+          src.locked = !src.locked;
+          layoutCanvas();
+          renderCanvasSourceList();
+          saveCanvasState();
+        } else if (action === "up") {
+          moveCanvasLayer(src, 1);
+        } else if (action === "down") {
+          moveCanvasLayer(src, -1);
+        } else {
+          selectCanvasSource(id);
+        }
+      });
+
+      canvasAddButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openCanvasPicker(btn.getAttribute("data-cv-add"), btn);
+        });
+      });
+
+      ["x", "y", "w", "h"].forEach(function (key) {
+        function apply(sync) {
+          if (previewMode !== "canvas") return;
+          const src = selectedCanvasSource();
+          if (!src) return;
+          const value = parseFloat(canvasBoxInputs[key].value);
+          if (!isFinite(value)) return;
+          src[key] = value;
+          clampCanvasBox(src);
+          const node = canvasNodes.get(src.id);
+          if (node) positionCanvasNode(src, node);
+          if (sync) syncCanvasPositionInputs();
+          saveCanvasState();
+        }
+        canvasBoxInputs[key].addEventListener("input", function () {
+          apply(false);
+        });
+        canvasBoxInputs[key].addEventListener("change", function () {
+          apply(true);
+        });
+      });
+
+      canvasLabelInput.addEventListener("input", function () {
+        const src = selectedCanvasSource();
+        if (!src) return;
+        src.label = canvasLabelInput.value;
+        const node = canvasNodes.get(src.id);
+        if (node) positionCanvasNode(src, node);
+        renderCanvasSourceList();
+        saveCanvasState();
+      });
+
+      canvasVisibleSelect.addEventListener("change", function () {
+        const src = selectedCanvasSource();
+        if (!src) return;
+        src.visible = canvasVisibleSelect.value === "1";
+        layoutCanvas();
+        renderCanvasSourceList();
+        saveCanvasState();
+      });
+
+      canvasLockSelect.addEventListener("change", function () {
+        const src = selectedCanvasSource();
+        if (!src) return;
+        src.locked = canvasLockSelect.value === "1";
+        layoutCanvas();
+        renderCanvasSourceList();
+        saveCanvasState();
+      });
+
+      canvasDuplicateBtn.addEventListener("click", function () {
+        duplicateCanvasSource(selectedCanvasSource());
+      });
+
+      canvasRemoveBtn.addEventListener("click", function () {
+        const src = selectedCanvasSource();
+        if (src) removeCanvasSource(src.id);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (previewMode !== "canvas") return;
+        const tag = (event.target && event.target.tagName) || "";
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        const src = selectedCanvasSource();
+        if (!src || src.locked) return;
+
+        const step = event.shiftKey ? 10 : 1;
+        let dx = 0;
+        let dy = 0;
+        if (event.key === "ArrowLeft") dx = -step;
+        else if (event.key === "ArrowRight") dx = step;
+        else if (event.key === "ArrowUp") dy = -step;
+        else if (event.key === "ArrowDown") dy = step;
+        else return;
+
+        event.preventDefault();
+        src.x += dx;
+        src.y += dy;
+        clampCanvasBox(src);
+        const node = canvasNodes.get(src.id);
+        if (node) positionCanvasNode(src, node);
+        syncCanvasPositionInputs();
+        saveCanvasState();
+      });
+
+      function updateCanvasSource(options) {
+        const src = selectedCanvasSource();
+        if (!src) {
+          updateCanvasChrome();
+          return;
+        }
+
+        if (src.kind === "scene") {
+          src.values = readEditorValues();
+          updateNote();
+          updateSupportWarn();
+        } else if (src.kind === "tako") {
+          src.values = currentTakoRaw();
+        }
+
+        updateCanvasChrome();
+        renderCanvasSourceList();
+        saveCanvasState();
+
+        clearTimeout(canvasTimer);
+        if (options && options.immediate) {
+          renderCanvasSource(src, false);
+        } else {
+          canvasTimer = setTimeout(function () {
+            renderCanvasSource(src, false);
+          }, 350);
+        }
+      }
 
       function update(options) {
+        if (previewMode === "canvas") {
+          updateCanvasSource(options);
+          return;
+        }
+
         if (previewMode === "tako") {
           updateTako(options);
           return;
@@ -2562,6 +4176,44 @@
       function setScene(folder, file, options) {
         const theme = findTheme(folder);
         populateThemeOptions(theme.id);
+
+        if (previewMode === "canvas") {
+          const src = selectedCanvasSource();
+          if (!src) return;
+
+          if (src.kind === "scene") {
+            const match = theme.scenes.some(function (scene) { return scene.file === file; });
+            src.theme = theme.id;
+            src.file = match ? file : (theme.scenes[0] ? theme.scenes[0].file : "starting.html");
+            src.label = canvasSourceLabel("scene", theme, src.file);
+          } else if (src.kind === "tako") {
+            const overlays = themeTakoOverlays(theme);
+            const requested = file || src.file;
+            const takoFile = overlays.some(function (overlay) { return overlay.file === requested; })
+              ? requested
+              : (overlays[0] ? overlays[0].file : TAKO_ALERT);
+            src.theme = theme.id;
+            src.file = takoFile;
+            src.label = canvasSourceLabel("tako", theme, takoFile);
+          } else {
+            const styles = themeChatStyles(theme);
+            const requested = file || src.file;
+            const chatFile = styles.some(function (extra) { return extra.file === requested; })
+              ? requested
+              : (styles[0] ? styles[0].file : "");
+            src.theme = theme.id;
+            src.file = chatFile;
+            src.label = canvasSourceLabel("chat", theme, chatFile);
+          }
+
+          syncCanvasEditor(src);
+          renderCanvasSource(src, true);
+          updateCanvasChrome();
+          renderCanvasSourceList();
+          layoutCanvas();
+          saveCanvasState();
+          return;
+        }
 
         if (previewMode === "tako") {
           const overlays = themeTakoOverlays(theme);
@@ -2623,7 +4275,8 @@
       });
 
       modeSelect.addEventListener("change", function () {
-        applyMode(modeSelect.value, folderSelect.value);
+        const parts = activeScene.split("/");
+        applyMode(modeSelect.value, folderSelect.value, parts.slice(1).join("/"));
       });
 
       Object.keys(takoInputs).forEach(function (key) {
@@ -2640,6 +4293,27 @@
         else stage.removeAttribute("data-backdrop");
       });
 
+      canvasRatioSelect.addEventListener("change", function () {
+        const oldModel = canvasModel();
+        canvasState.orientation = canvasRatioSelect.value === "portrait" ? "portrait" : "landscape";
+        const newModel = canvasModel();
+        scaleCanvasForOrientation(oldModel, newModel);
+        stage.setAttribute("data-canvas", canvasState.orientation);
+        layoutCanvas();
+        syncCanvasPositionInputs();
+        saveCanvasState();
+        fitPreview();
+      });
+
+      canvasBackdropSelect.addEventListener("change", function () {
+        canvasState.backdrop = canvasBackdropSelect.value;
+        if (previewMode === "canvas") {
+          if (canvasState.backdrop) stage.setAttribute("data-backdrop", canvasState.backdrop);
+          else stage.removeAttribute("data-backdrop");
+        }
+        saveCanvasState();
+      });
+
       function syncLiveChatLink() {
         const id = (chatIdInput.value || "").trim();
         liveChatLink.href = id
@@ -2651,6 +4325,11 @@
       syncLiveChatLink();
 
       document.getElementById("btn-refresh").addEventListener("click", function () {
+        if (previewMode === "canvas") {
+          renderAllCanvasSources(true);
+          layoutCanvas();
+          return;
+        }
         if (previewMode === "tako") {
           const parts = activeScene.split("/");
           renderTako(parts[0], parts.slice(1).join("/"));
@@ -2672,9 +4351,19 @@
       }
 
       copyBtn.addEventListener("click", function () {
-        const text = previewMode === "tako"
-          ? lastTakoHtml
-          : previewMode === "chat" ? lastChatCss : absoluteUrl(buildUrl());
+        let text;
+
+        if (previewMode === "canvas") {
+          const src = selectedCanvasSource();
+          if (!src) text = "";
+          else if (src.kind === "scene") text = absoluteUrl(sceneUrlFor(src));
+          else if (src.kind === "chat") text = src._css || "";
+          else text = src._template || "";
+        } else {
+          text = previewMode === "tako"
+            ? lastTakoHtml
+            : previewMode === "chat" ? lastChatCss : absoluteUrl(buildUrl());
+        }
 
         if (!text) {
           flashCopy("Belum siap");
@@ -2786,6 +4475,10 @@
 
       function fitPreview() {
         const width = stage.clientWidth || 960;
+        if (previewMode === "canvas") {
+          layoutCanvas();
+          return;
+        }
         if (previewMode === "chat") {
           layoutChatPreview();
           return;
@@ -2794,6 +4487,10 @@
         frame.style.transform = "scale(" + (width / baseWidth) + ")";
         frame.style.transformOrigin = "top left";
       }
+
+      readCanvasState();
+      canvasRatioSelect.value = canvasState.orientation;
+      canvasBackdropSelect.value = canvasState.backdrop;
 
       fitPreview();
       if (window.ResizeObserver) {
