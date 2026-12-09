@@ -20,6 +20,33 @@ Di **Params builder**, overlay yang tidak membaca semua parameter baku menampilk
 Field yang tidak dipakai ditandai garis putus-putus dan labelnya dicoret, jadi terlihat
 parameter mana yang aman dihilangkan dari URL.
 
+Mode **Canvas (OBS)** menyusun beberapa source dalam satu scene: klik **+ Overlay**,
+**+ Live chat**, atau **+ Tako** lalu pilih tema dan file dari daftar, tanpa perlu mengatur
+dropdown tema lebih dulu. Setiap source bisa digeser, diubah ukurannya lewat handle,
+dikunci, disembunyikan, diduplikasi, dihapus, dan diatur urutan layer-nya. Kanvas mendukung
+16:9 (1920&times;1080) dan 9:16 (1080&times;1920), dengan latar transparan/gelap/terang atau
+gambar contoh. Susunan source disimpan di `localStorage` browser.
+
+Tombol **Export OBS** mengunduh *scene collection* JSON yang bisa langsung diimpor lewat
+**Scene Collection → Import** di OBS. Setiap source menjadi browser source dengan posisi,
+ukuran, urutan layer, visibilitas, dan status kunci yang sama seperti kanvas:
+
+- Overlay scene memakai URL absolut dengan parameter yang sedang aktif.
+- Live chat memakai URL YouTube `live_chat` dan stylesheet tema di kolom Custom CSS; isi
+  `chatId` lewat panel source chat sebelum export.
+- Tako tetap browser source biasa, memakai URL placeholder
+  `https://tako.id/overlay/...?overlay_key=ISI_OVERLAY_KEY`. Ganti `ISI_OVERLAY_KEY`
+  dengan overlay key dari dashboard Tako sebelum dipakai live. Data dummy di kanvas hanya
+  untuk pratinjau dan tidak ikut diexport.
+
+Untuk kanvas 9:16, ubah dulu **Settings → Video → Base Canvas Resolution** di OBS menjadi
+1080&times;1920. Scene collection tidak membawa ukuran kanvas profil, sehingga tanpa
+perubahan itu source portrait akan terpotong di kanvas 1920&times;1080.
+
+URL export mengikuti origin halaman builder. Jika builder dibuka lewat `file://`, URL
+overlay memakai `https://ardyhim.github.io/streamoverlay/`; jika dibuka lewat server lokal,
+jalankan server itu selama OBS memakai source hasil export.
+
 ## Parameter URL
 
 Beberapa overlay bisa dikustomisasi lewat query string di URL browser source, misalnya:
