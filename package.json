@@ -1,0 +1,28 @@
+{
+  "name": "streamoverlay",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Kumpulan overlay HTML statis untuk OBS/Tako + builder untuk merakit parameter dan scene OBS.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run manifest && vite build",
+    "preview": "vite preview",
+    "manifest": "node scripts/build-manifest.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@types/node": "^26.6.11",
+    "svelte": "^5.39.4",
+    "svelte-check": "^4.3.2",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7",
+    "vitest": "^3.2.4"
+  }
+}
