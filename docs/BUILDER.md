@@ -48,6 +48,9 @@ dibaca tiap scene lewat `src/lib/param-support.ts`, lalu menulis
 `src/generated/themes.json`. Tema atau file baru otomatis terdeteksi; tema tanpa entri
 kurasi tetap muncul dengan label hasil derivasi dan peringatan di output build.
 
+UI builder mengimpor `THEMES` dari `src/lib/themes.ts`, yang membaca
+`src/generated/themes.json`, jadi tidak ada lagi daftar tema hardcoded di `index.html`.
+
 `npm run dev` menjalankan manifest sekali saat server start, lalu mengulanginya setiap ada
 file HTML/CSS ditambah, dihapus, atau diubah di `public/`. `npm run build` selalu
 menjalankannya sebelum Vite build.
@@ -78,8 +81,10 @@ terhadap `public/Droplets/obs.json` sebagai referensi skema.
 1. Tambah folder di `public/<Tema>/` berisi scene HTML (dan `tako/` atau `livechat*.css`
    bila ada). Ikuti aturan authoring di [`SCENE.md`](SCENE.md).
 2. Opsional: tambah entri di `scripts/themes.curated.json` untuk label/deskripsi/urutan.
-3. Jalankan `npm run manifest` lalu `npm test`.
-4. Cek galeri lewat `npm run dev`, lalu `npm run build` sebelum PR.
+3. Jalankan `npm run manifest` lalu `npm test`. Saat `npm run dev`, manifest juga dibuat
+   ulang otomatis ketika isi `public/` berubah.
+4. Cek galeri lewat `npm run dev`; tema baru langsung muncul karena UI membaca manifest,
+   lalu `npm run build` sebelum PR.
 
 ## Deploy
 
@@ -89,6 +94,8 @@ memakai `BASE=/${{ github.event.repository.name }}/` agar cocok untuk project si
 
 ## Status transisi
 
-`index.html` lama masih menjadi entry builder selama port UI ke Svelte berlangsung. Modul
-`src/lib/` sudah berisi logika yang diekstrak dan teruji, tetapi belum dipakai oleh UI lama.
-Port UI direncanakan sebagai fase terpisah.
+`index.html` lama masih menjadi entry builder, tetapi daftar tema untuk galeri, params
+builder, dan canvas sekarang dibaca dari `src/lib/themes.ts` (manifest
+`src/generated/themes.json`). Modul lain di `src/lib/` (params, URL, tako, chat-preview,
+canvas, obs-export) belum dipakai UI lama; port UI ke Svelte direncanakan sebagai fase
+terpisah.
