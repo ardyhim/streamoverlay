@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest'
+import {
+  CANVAS_PRESETS,
+  MIN_SOURCE_SIZE,
+  boxFor,
+  canvasModel,
+  clampBox,
+  moveLayer,
+  newSourceId,
+  nextZ,
+  orderedByLayer,
+  roundBox,
+  scaleForOrientation,
+  snapMove,
+  sourceById,
+  type CanvasSource
+} from './canvas.ts'
+
+function source(partial: Partial<CanvasSource> & { id: string; z: number }): CanvasSource {
+  return {
+    kind: 'scene',
+    label: partial.id,
+    theme: 'Droplets',
+    file: 'starting.html',
+    values: {},
+    x: 0,
+    y: 0,
+    w: 100,
+    h: 100,
+    visible: true,
+    locked: false,
+    ...partial
+  }
+}
+
+describe('canvasModel', () => {
+  it('memetakan orientasi ke resolusi OBS', () => {
+    expect(canvasModel('landscape')).toEqual({ width: 1920, height: 1080 })
+    expect(canvasModel('portrait')).toEqual({ width: 1080, height: 1920 })
+    expect(CANVAS_PRESETS.portrait.width).toBe(1080)
+  })
+
+  it('jatuh ke landscape untuk nilai tak dikenal', () => {
+    expect(canvasModel('kotak' as never)).toEqual({ width: 1920, height: 1080 })
+  })
+})
+
+describe('roundBox', () => {
+  it('membulatkan semua sisi', () => {
+    expect(roundBox({ x: 1.4, y: 1.6, w: 10.5, h: 10.4 })).toEqual({ x: 1, y: 2, w: 11, h: 10 })
+  })
+})
+
+describe('clampBox', () => {
+  const model = { width: 1920, height: 1080 }
+
+  it('menjaga ukuran minimal agar handle masih bisa dipakai', () => {
+    expect(clampBox({ x: 0, y: 0, w: 10, h: 10 }, model)).toEqual({
+      x: 0,
+      y: 0,
+      w: MIN_SOURCE_SIZE,
+      h: MIN_SOURCE_SIZE
+    })
+  })
+
+  it('membatasi ukuran ke kanvas', () => {
+    expect(clampBox({ x: 0, y: 0, w: 5000, h: 5000 }, model)).toEqual({
+      x: 0,
+      y: 0,
+      w: 1920,
+      h: 1080
+    })
+  })
+
+  it('mendorong kotak kembali ke dalam kanvas', () => {
+    expect(clampBox({ x: -50, y: 2000, w: 400, h: 300 }, model)).toEqual({
+      x: 0,
+      y: 780,
+      w: 400,
+      h: 300
+    })
+    expect(clampBox({ x: 1800, y: 1000, w: 400, h: 300 }, model)).toEqual({
+      x: 1520,
+      y: 780,
+      w: 400,
+      h: 300
+    })
+  })
+})
+
+describe('boxFor', () => {
+  it('scene mengisi seluruh kanvas', () => {
+    expect(boxFor('scene', { width: 1920, height: 1080 })).toEqual({ x: 0, y: 0, w: 1920, h: 1080 })
+  })
+
+  it('chat menempel di kanan atas dengan lebar maksimal 420', () => {
+    const box = boxFor('chat', { width: 1920, height: 1080 })
+    expect(box).toEqual({ x: 1460, y: 60, w: 420, h: 900 })
+  })
+
+  it('tako tampil sebagai kotak tengah berukuran 800', () => {
+    expect(boxFor('tako', { width: 1920, height: 1080 })).toEqual({
+      x: 560,
+      y: 140,
+      w: 800,
+      h: 800
+    })
+  })
+
+  it('tako mengecil di kanvas portrait', () => {
+    const box = boxFor('tako', { width: 1080, height: 1920 })
+    expect(box.w).toBe(box.h)
+    expect(box.w).toBe(800)
+  })
+})
+
+describe('snapMove', () => {
+  const model = { width: 1920, height: 1080 }
+
+  it('menempel ke tepi kiri dan atas', () => {
+    expect(snapMove({ x: 6, y: 8, w: 400, h: 300 }, model)).toMatchObject({ x: 0, y: 0 })
+  })
+
+  it('menempel ke tengah kanvas', () => {
+    expect(snapMove({ x: 762, y: 392, w: 400, h: 300 }, model)).toMatchObject({ x: 760, y: 390 })
+  })
+
+  it('tidak menggeser di luar ambang', () => {
+    expect(snapMove({ x: 100, y: 150, w: 400, h: 300 }, model)).toMatchObject({ x: 100, y: 150 })
+  })
+
+  it('tetap menjaga kotak di dalam kanvas', () => {
+    expect(snapMove({ x: 5000, y: 5000, w: 400, h: 300 }, model)).toMatchObject({
+      x: 1520,
+      y: 780
+    })
+  })
+})
+
+describe('scaleForOrientation', () => {
+  it('menskalakan sumber dan menjaga pusatnya saat pindah ke portrait', () => {
+    const from = { width: 1920, height: 1080 }
+    const to = { width: 1080, height: 1920 }
+    const scaled = scaleForOrientation({ x: 960, y: 390, w: 400, h: 300 }, from, to)
+    // Faktor 1080/1920 = 0.5625
+    expect(scaled.w).toBe(225)
+    expect(scaled.h).toBe(169)
+    expect(scaled.x).toBe(540)
+    expect(scaled.y).toBe(219)
+  })
+
+  it('mengecilkan sumber yang tidak muat di kanvas baru', () => {
+    const from = { width: 1920, height: 1080 }
+    const to = { width: 1080, height: 600 }
+    const scaled = scaleForOrientation({ x: 0, y: 0, w: 1920, h: 1080 }, from, to)
+    expect(scaled.w).toBeLessThanOrEqual(to.width)
+    expect(scaled.h).toBeLessThanOrEqual(to.height)
+    expect(scaled.x).toBeGreaterThanOrEqual(0)
+    expect(scaled.y).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('layer', () => {
+  const sources = [
+    source({ id: 'a', z: 1 }),
+    source({ id: 'b', z: 2 }),
+    source({ id: 'c', z: 3 })
+  ]
+
+  it('nextZ mengembalikan z tertinggi + 1', () => {
+    expect(nextZ(sources)).toBe(4)
+    expect(nextZ([])).toBe(1)
+  })
+
+  it('orderedByLayer menampilkan yang paling atas dulu', () => {
+    expect(orderedByLayer(sources).map((item) => item.id)).toEqual(['c', 'b', 'a'])
+    expect(sources.map((item) => item.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('moveLayer menukar z dengan tetangga', () => {
+    const up = moveLayer(sources, 'a', 1)
+    expect(up.find((item) => item.id === 'a')?.z).toBe(2)
+    expect(up.find((item) => item.id === 'b')?.z).toBe(1)
+
+    const down = moveLayer(sources, 'c', -1)
+    expect(down.find((item) => item.id === 'c')?.z).toBe(2)
+    expect(down.find((item) => item.id === 'b')?.z).toBe(3)
+  })
+
+  it('moveLayer tidak berbuat apa-apa di ujung atau id tak dikenal', () => {
+    expect(moveLayer(sources, 'c', 1).map((item) => item.z)).toEqual([1, 2, 3])
+    expect(moveLayer(sources, 'a', -1).map((item) => item.z)).toEqual([1, 2, 3])
+    expect(moveLayer(sources, 'x', 1).map((item) => item.z)).toEqual([1, 2, 3])
+  })
+
+  it('sourceById mencari sumber atau null', () => {
+    expect(sourceById(sources, 'b')?.id).toBe('b')
+    expect(sourceById(sources, 'x')).toBeNull()
+    expect(sourceById(sources, null)).toBeNull()
+  })
+})
+
+describe('newSourceId', () => {
+  it('menggabungkan timestamp dan angka acak', () => {
+    expect(newSourceId(() => 0.5, 1700000000000)).toBe('cv' + (1700000000000).toString(36) + 'i')
+  })
+})

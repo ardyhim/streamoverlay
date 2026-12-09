@@ -1,0 +1,801 @@
+{
+  "themes": [
+    {
+      "id": "Bitmap",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "1-bit bitmap dithering — countdown dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Layar penutup bitmap dithering."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat untuk browser source OBS."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi bitmap."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing dan antrian lagu."
+        }
+      ]
+    },
+    {
+      "id": "Brutalism",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Brutalism & zine collage — countdown, ransom type, transparent YouTube chat."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi brutalism — tier, badge, media, dan timestamp."
+        }
+      ]
+    },
+    {
+      "id": "Droplets",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Rain on glass — opening editorial dengan countdown, sosial, media, dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Rain on glass sign-off dengan countdown offline opsional."
+        },
+        {
+          "file": "justchatting.html",
+          "label": "Just Chatting",
+          "desc": "Rain on glass just chatting dengan panel kamera dan YouTube chat."
+        }
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "dusk",
+        "moss",
+        "noir",
+        "dawn"
+      ],
+      "darkThemes": [
+        "dark",
+        "dusk"
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat rain-on-glass untuk browser source OBS."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi rain on glass — tier, badge, dan media."
+        }
+      ]
+    },
+    {
+      "id": "Halftone",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Editorial halftone — countdown, kolofon sosial, dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Cinemascope halftone sign-off dengan kredit dan timer offline opsional."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat untuk browser source OBS."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi halftone — tier, badge, dan media."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing, progress, dan antrian lagu."
+        }
+      ]
+    },
+    {
+      "id": "jadenbahtera",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "1-bit bitmap starting — countdown, sosial media, dan slot YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Sign-off 1-bit dengan pill countdown offline opsional."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat panel",
+          "file": "livechat.css",
+          "preview": false,
+          "desc": "Gaya panel chat di dalam scene jadenbahtera, bukan stylesheet halaman live chat YouTube."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi 1-bit — tier, badge, dan media."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing, progress, dan antrian lagu."
+        }
+      ]
+    },
+    {
+      "id": "MangaPrint",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Manga print hitam-putih — countdown, panel jadwal, dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Manga print sign-off dengan kredit episode dan timer offline opsional."
+        },
+        {
+          "file": "justchatting.html",
+          "label": "Just Chatting",
+          "desc": "Manga print just chatting — kamera utama dan panel YouTube chat."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat bergaya manga print untuk browser source OBS."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi manga print — tier, badge, dan media."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing, progress, dan antrian lagu."
+        }
+      ]
+    },
+    {
+      "id": "Memphis",
+      "scenes": [
+        {
+          "file": "index.html",
+          "label": "Just Chatting",
+          "desc": "Orologio 1981 — just chatting overlay."
+        },
+        {
+          "file": "starting.html",
+          "label": "Starting Live",
+          "desc": "Starting live / pre-show screen."
+        },
+        {
+          "file": "waiting.html",
+          "label": "Waiting",
+          "desc": "Waiting screen sebelum mulai."
+        }
+      ],
+      "themes": [
+        "bacterio",
+        "terrazzo",
+        "casablanca"
+      ]
+    },
+    {
+      "id": "Moon",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Total eclipse — opening serif gelap dengan cakram bulan, sosial, media, dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Crescent epilogue — sign-off gelap dengan cakram sabit dan timer offline opsional."
+        }
+      ],
+      "themes": [
+        "dark"
+      ],
+      "darkThemes": [
+        "dark"
+      ]
+    },
+    {
+      "id": "Postmodern",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Starting soon + transparent YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Ending stream screen."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat untuk browser source OBS."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi dengan tier & badge."
+        },
+        {
+          "kind": "source",
+          "label": "Milestone",
+          "file": "tako/milestone.html",
+          "desc": "Progres donasi per langkah."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing, progress, dan antrian lagu."
+        }
+      ]
+    },
+    {
+      "id": "RetroCR",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "CRT/VHS starting — countdown, jam, dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "CRT/VHS sign-off dengan kredit dan tape counter."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi bergaya CRT."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing bergaya CRT."
+        }
+      ]
+    },
+    {
+      "id": "StreetArt",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Neo-expressionist street art — countdown dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Street art sign-off dengan marquee."
+        }
+      ]
+    },
+    {
+      "id": "Sumi-eZen",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Bleeding sumi starting scene."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Bleeding sumi ending scene."
+        },
+        {
+          "file": "justchatiing.html",
+          "label": "Just Chatting",
+          "desc": "Sumi-e zen ink brush just chatting overlay."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat untuk browser source OBS."
+        }
+      ]
+    },
+    {
+      "id": "Wheatpaste",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Mixed media stencil collage — countdown, media audio opsional, dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Sign-off stencil collage dengan timer offline opsional."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat untuk browser source OBS."
+        }
+      ]
+    },
+    {
+      "id": "Xray",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "X-Ray negative broadcast — countdown dengan backdrop media."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "X-Ray sign-off dengan kartu sosial dan timer opsional."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat Light",
+          "file": "livechat_light.css",
+          "desc": "Stylesheet YouTube live chat tone terang."
+        },
+        {
+          "kind": "css",
+          "label": "Live Chat Dark",
+          "file": "livechat_dark.css",
+          "desc": "Stylesheet YouTube live chat tone gelap."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi bergaya X-Ray."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing bergaya X-Ray."
+        }
+      ]
+    }
+  ],
+  "paramSupport": {
+    "Bitmap/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "minus"
+    ],
+    "Bitmap/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "bg"
+    ],
+    "Brutalism/starting.html": [
+      "minus"
+    ],
+    "Droplets/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Droplets/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Droplets/justchatting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Halftone/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Halftone/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "jadenbahtera/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "jadenbahtera/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "MangaPrint/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "MangaPrint/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "MangaPrint/justchatting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Memphis/index.html": [
+      "theme"
+    ],
+    "Memphis/starting.html": [
+      "theme"
+    ],
+    "Memphis/waiting.html": [
+      "theme"
+    ],
+    "Moon/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Moon/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Postmodern/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "minus"
+    ],
+    "Postmodern/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "minus"
+    ],
+    "RetroCR/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "chat",
+      "chatId",
+      "minus"
+    ],
+    "RetroCR/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "chat",
+      "chatId"
+    ],
+    "StreetArt/starting.html": [
+      "title",
+      "bg",
+      "chat",
+      "chatId",
+      "minus"
+    ],
+    "StreetArt/ending.html": [
+      "title",
+      "bg"
+    ],
+    "Sumi-eZen/starting.html": [
+      "title",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "minus"
+    ],
+    "Sumi-eZen/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "minus"
+    ],
+    "Sumi-eZen/justchatiing.html": [
+      "title",
+      "theme"
+    ],
+    "Wheatpaste/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Wheatpaste/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Xray/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Xray/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ]
+  }
+}
