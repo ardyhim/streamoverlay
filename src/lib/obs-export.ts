@@ -20,11 +20,21 @@ export interface ExportSource extends Box {
   z?: number
 }
 
-export interface BuildCollectionInput {
+export interface ExportScene {
+  name: string
   sources: ExportSource[]
+}
+
+export interface BuildCollectionInput {
+  /** Satu scene saja (bentuk lama). Diabaikan bila `scenes` diisi. */
+  sources?: ExportSource[]
+  /** Beberapa scene seperti scene collection OBS. */
+  scenes?: ExportScene[]
   model: CanvasModel
   collectionName: string
   sceneName?: string
+  /** Nama scene yang aktif/terpilih di builder. */
+  currentScene?: string
   uuid?: () => string
 }
 
@@ -204,21 +214,43 @@ type SourceRecord = ReturnType<typeof browserSourceRecord> | ReturnType<typeof s
 
 export function buildSceneCollection(input: BuildCollectionInput) {
   const uuid = input.uuid ?? makeUuid
-  const sceneName = input.sceneName ?? 'Canvas'
-  const used = new Set([sceneName.toLowerCase()])
-  const records: SourceRecord[] = []
-  const items: ReturnType<typeof sceneItemRecord>[] = []
+  const scenes: ExportScene[] = input.scenes && input.scenes.length
+    ? input.scenes
+    : [{ name: input.sceneName ?? 'Canvas', sources: input.sources ?? [] }]
 
-  // Urutan layer: z terkecil digambar lebih dulu, jadi diekspor berurutan naik.
-  const ordered = [...input.sources].sort((a, b) => (a.z ?? 0) - (b.z ?? 0))
-  ordered.forEach((source) => {
-    const name = uniqueExportName(source.label, used)
-    const record = browserSourceRecord(source, name, uuid())
-    records.push(record)
-    items.push(sceneItemRecord(source, name, record.uuid, items.length + 1, input.model))
+  // Nama source dan scene unik di seluruh collection, seperti yang diminta OBS.
+  const usedSources = new Set<string>()
+  const usedScenes = new Set<string>()
+  const records: SourceRecord[] = []
+  const sceneRecords: ReturnType<typeof sceneSourceRecord>[] = []
+  const sceneOrder: Array<{ name: string }> = []
+  const sceneNames: Array<{ original: string; actual: string }> = []
+
+  scenes.forEach((scene, index) => {
+    const originalName = scene.name || 'Scene ' + (index + 1)
+    const sceneName = uniqueExportName(originalName, usedScenes)
+    sceneNames.push({ original: originalName, actual: sceneName })
+    sceneOrder.push({ name: sceneName })
+
+    const items: ReturnType<typeof sceneItemRecord>[] = []
+    // Urutan layer: z terkecil digambar lebih dulu, jadi diekspor berurutan naik.
+    const ordered = [...scene.sources].sort((a, b) => (a.z ?? 0) - (b.z ?? 0))
+    ordered.forEach((source) => {
+      const name = uniqueExportName(source.label, usedSources)
+      const record = browserSourceRecord(source, name, uuid())
+      records.push(record)
+      items.push(sceneItemRecord(source, name, record.uuid, items.length + 1, input.model))
+    })
+
+    sceneRecords.push(sceneSourceRecord(sceneName, items, uuid()))
   })
 
-  const scene = sceneSourceRecord(sceneName, items, uuid())
+  const requested = input.currentScene
+  const matched = requested
+    ? sceneNames.find((entry) => entry.original === requested)
+      ?? sceneNames.find((entry) => entry.original.toLowerCase() === requested.toLowerCase())
+    : null
+  const currentScene = matched?.actual ?? sceneOrder[0]?.name ?? 'Canvas'
 
   return {
     name: input.collectionName,
@@ -226,9 +258,9 @@ export function buildSceneCollection(input: BuildCollectionInput) {
     DesktopAudioDevice2: audioDeviceRecord('Desktop Audio 2', 'wasapi_output_capture', uuid(), true),
     AuxAudioDevice1: audioDeviceRecord('Mic/Aux', 'wasapi_input_capture', uuid(), true),
     groups: [],
-    scene_order: [{ name: sceneName }],
-    current_scene: sceneName,
-    current_program_scene: sceneName,
+    scene_order: sceneOrder,
+    current_scene: currentScene,
+    current_program_scene: currentScene,
     canvases: [],
     current_transition: 'Cut',
     transition_duration: 300,
@@ -245,7 +277,7 @@ export function buildSceneCollection(input: BuildCollectionInput) {
     scaling_off_y: 0.0,
     'virtual-camera': {
       type2: 1,
-      scene: sceneName
+      scene: currentScene
     },
     modules: {
       'scripts-tool': [],
@@ -276,7 +308,7 @@ export function buildSceneCollection(input: BuildCollectionInput) {
     },
     resolution: { x: input.model.width, y: input.model.height },
     version: 2,
-    sources: records.concat([scene])
+    sources: records.concat(sceneRecords)
   }
 }
 

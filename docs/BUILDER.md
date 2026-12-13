@@ -70,11 +70,27 @@ Scene baru di tema yang **sudah dikurasi** tetap harus ditambahkan ke
 | `src/lib/tako.ts` | pengisian placeholder Tako dengan data dummy |
 | `src/lib/chat-preview.ts` | markup live chat tiruan untuk preview CSS |
 | `src/lib/builder-notes.ts` | catatan kombinasi parameter di params builder |
-| `src/lib/canvas.ts` | geometri kanvas, snap, layer, konversi orientasi |
+| `src/lib/canvas.ts` | geometri kanvas, snap, layer, helper scene collection |
 | `src/lib/obs-export.ts` | penyusun scene collection OBS (JSON) |
 
 Semua modul bebas DOM dan diuji lewat Vitest. `obs-export.test.ts` memvalidasi bentuk JSON
 terhadap `public/Droplets/obs.json` sebagai referensi skema.
+
+## Canvas (OBS)
+
+Mode **Canvas** di builder meniru OBS, bukan sekadar menghasilkan JSON.
+
+- **Scene collection** disimpan di `localStorage` (`streamoverlay.builder.canvas.v3`).
+  Proyek lama dengan satu daftar `sources` dimigrasikan otomatis menjadi satu scene.
+- Panel kiri berisi daftar scene: tambah, duplikat, hapus, urutkan, dan ganti nama.
+  Scene terakhir tidak bisa dihapus; isinya dikosongkan seperti di OBS.
+- Panel tengah berisi source scene aktif: Overlay, Live chat, dan Tako. Source punya
+  visibilitas, kunci posisi, urutan layer, serta bisa diduplikat/dihapus.
+- Kanvas 1920×1080 atau 1080×1920 mendukung drag, resize handle, dan snapping.
+- **Export OBS** menulis seluruh scene ke satu *scene collection* (nama unik,
+  `scene_order`, `current_scene`) memakai `buildSceneCollection()` dari
+  `src/lib/obs-export.ts`. URL/CSS di-resolve per source, termasuk CSS live chat dan
+  placeholder overlay key Tako.
 
 ## Menambah tema
 
@@ -95,7 +111,8 @@ memakai `BASE=/${{ github.event.repository.name }}/` agar cocok untuk project si
 ## Status transisi
 
 `index.html` lama masih menjadi entry builder, tetapi daftar tema untuk galeri, params
-builder, dan canvas sekarang dibaca dari `src/lib/themes.ts` (manifest
-`src/generated/themes.json`). Modul lain di `src/lib/` (params, URL, tako, chat-preview,
-canvas, obs-export) belum dipakai UI lama; port UI ke Svelte direncanakan sebagai fase
-terpisah.
+builder, dan canvas dibaca dari `src/lib/themes.ts` (manifest
+`src/generated/themes.json`). Canvas mode sudah memakai `buildSceneCollection()` dari
+`src/lib/obs-export.ts` untuk export seluruh scene collection. Modul lain di `src/lib/`
+(params, URL, tako, chat-preview) masih dipakai lewat salinan inline; port UI ke Svelte
+direncanakan sebagai fase terpisah.

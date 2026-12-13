@@ -15,6 +15,19 @@ export interface CanvasModel {
   height: number
 }
 
+export interface CanvasScene {
+  id: string
+  name: string
+  sources: CanvasSource[]
+}
+
+export interface CanvasProject {
+  orientation: CanvasOrientation
+  backdrop: string
+  activeSceneId: string | null
+  scenes: CanvasScene[]
+}
+
 export type CanvasOrientation = 'landscape' | 'portrait'
 export type SourceKind = 'scene' | 'chat' | 'tako'
 
@@ -139,4 +152,72 @@ export function moveLayer(sources: readonly CanvasSource[], id: string, directio
 
 export function newSourceId(random: () => number = Math.random, now = Date.now()): string {
   return 'cv' + now.toString(36) + random().toString(36).slice(2, 6)
+}
+
+/** Nama scene unik seperti OBS; scene dengan nama sama diberi sufiks angka. */
+export function uniqueSceneName(scenes: readonly CanvasScene[], base = 'Scene'): string {
+  const used = new Set(scenes.map((scene) => scene.name.toLowerCase()))
+  const name = String(base ?? '').trim() || 'Scene'
+  if (!used.has(name.toLowerCase())) return name
+  let copy = 2
+  while (used.has((name + ' ' + copy).toLowerCase())) copy++
+  return name + ' ' + copy
+}
+
+export function createScene(
+  name: string,
+  id: string,
+  sources: readonly CanvasSource[] = []
+): CanvasScene {
+  return { id, name, sources: [...sources] }
+}
+
+export function sceneById(scenes: readonly CanvasScene[], id: string | null): CanvasScene | null {
+  if (!id) return null
+  return scenes.find((scene) => scene.id === id) ?? null
+}
+
+/** Scene aktif; jatuh ke scene pertama bila id tidak dikenal. */
+export function activeScene(scenes: readonly CanvasScene[], id: string | null): CanvasScene | null {
+  return sceneById(scenes, id) ?? scenes[0] ?? null
+}
+
+/** Pindahkan scene di daftar; `direction` 1 = turun, -1 = naik. */
+export function moveScene(scenes: readonly CanvasScene[], id: string, direction: number): CanvasScene[] {
+  const index = scenes.findIndex((scene) => scene.id === id)
+  const target = index + direction
+  if (index === -1 || target < 0 || target >= scenes.length) return [...scenes]
+  const next = [...scenes]
+  const swap = next[target]
+  next[target] = next[index]
+  next[index] = swap
+  return next
+}
+
+export interface DuplicateSceneIds {
+  sceneId: string
+  sourceId: (source: CanvasSource) => string
+}
+
+/** Duplikat scene beserta seluruh source-nya (id source baru, nama diberi sufiks). */
+export function duplicateScene(
+  scenes: readonly CanvasScene[],
+  id: string,
+  ids: DuplicateSceneIds
+): CanvasScene[] {
+  const index = scenes.findIndex((scene) => scene.id === id)
+  if (index === -1) return [...scenes]
+  const original = scenes[index]
+  const copy: CanvasScene = {
+    id: ids.sceneId,
+    name: uniqueSceneName(scenes, original.name + ' copy'),
+    sources: original.sources.map((source) => ({
+      ...source,
+      id: ids.sourceId(source),
+      values: { ...source.values }
+    }))
+  }
+  const next = [...scenes]
+  next.splice(index + 1, 0, copy)
+  return next
 }

@@ -5,14 +5,21 @@ import {
   boxFor,
   canvasModel,
   clampBox,
+  createScene,
+  duplicateScene,
   moveLayer,
+  moveScene,
   newSourceId,
   nextZ,
   orderedByLayer,
   roundBox,
   scaleForOrientation,
+  sceneById,
+  activeScene,
   snapMove,
   sourceById,
+  uniqueSceneName,
+  type CanvasScene,
   type CanvasSource
 } from './canvas.ts'
 
@@ -203,5 +210,68 @@ describe('layer', () => {
 describe('newSourceId', () => {
   it('menggabungkan timestamp dan angka acak', () => {
     expect(newSourceId(() => 0.5, 1700000000000)).toBe('cv' + (1700000000000).toString(36) + 'i')
+  })
+})
+
+describe('scene collection', () => {
+  const scene = (id: string, name: string, sources: CanvasSource[] = []): CanvasScene => ({
+    id,
+    name,
+    sources
+  })
+
+  it('uniqueSceneName memberi sufiks angka bila nama sudah dipakai', () => {
+    const scenes = [scene('a', 'Game'), scene('b', 'Game 2')]
+    expect(uniqueSceneName(scenes, 'Game')).toBe('Game 3')
+    expect(uniqueSceneName(scenes, 'Chat')).toBe('Chat')
+    expect(uniqueSceneName([], '  ')).toBe('Scene')
+  })
+
+  it('sceneById dan activeScene jatuh ke scene pertama', () => {
+    const scenes = [scene('a', 'Satu'), scene('b', 'Dua')]
+    expect(sceneById(scenes, 'b')?.name).toBe('Dua')
+    expect(sceneById(scenes, 'x')).toBeNull()
+    expect(activeScene(scenes, 'x')?.id).toBe('a')
+    expect(activeScene([], 'a')).toBeNull()
+  })
+
+  it('createScene menyalin daftar source', () => {
+    const sources = [source({ id: 'a', z: 1 })]
+    const created = createScene('Baru', 'sc1', sources)
+    expect(created).toMatchObject({ id: 'sc1', name: 'Baru' })
+    expect(created.sources).toEqual(sources)
+    expect(created.sources).not.toBe(sources)
+  })
+
+  it('moveScene menukar posisi tanpa mengubah array asli', () => {
+    const scenes = [scene('a', 'Satu'), scene('b', 'Dua'), scene('c', 'Tiga')]
+    expect(moveScene(scenes, 'a', 1).map((item) => item.id)).toEqual(['b', 'a', 'c'])
+    expect(moveScene(scenes, 'c', -1).map((item) => item.id)).toEqual(['a', 'c', 'b'])
+    expect(moveScene(scenes, 'a', -1)).toEqual(scenes)
+    expect(moveScene(scenes, 'c', 1)).toEqual(scenes)
+    expect(moveScene(scenes, 'x', 1)).toEqual(scenes)
+    expect(scenes.map((item) => item.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('duplicateScene menyalin source dengan id baru dan nama unik', () => {
+    const scenes = [scene('a', 'Game', [source({ id: 'src', z: 1 })])]
+    let count = 0
+    const next = duplicateScene(scenes, 'a', {
+      sceneId: 'copy',
+      sourceId: () => 'copy-src-' + ++count
+    })
+    expect(next.map((item) => item.id)).toEqual(['a', 'copy'])
+    const copy = next[1]
+    expect(copy.name).toBe('Game copy')
+    expect(copy.sources[0].id).toBe('copy-src-1')
+    expect(copy.sources[0].values).not.toBe(scenes[0].sources[0].values)
+    expect(scenes[0].sources[0].id).toBe('src')
+  })
+
+  it('duplicateScene mengabaikan id yang tidak dikenal', () => {
+    const scenes = [scene('a', 'Game')]
+    expect(
+      duplicateScene(scenes, 'x', { sceneId: 'copy', sourceId: () => 's' })
+    ).toEqual(scenes)
   })
 })
