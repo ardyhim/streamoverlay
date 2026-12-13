@@ -358,6 +358,18 @@
       box-shadow: 0 0 0 0.14rem rgba(255, 255, 255, 0.85);
     }
 
+    .canvas-source.is-crop-alt.is-selected {
+      outline-color: var(--pink);
+      box-shadow: 0 0 0 0.14rem rgba(255, 255, 255, 0.85);
+    }
+
+    .canvas-source-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
     .canvas-source iframe {
       position: absolute;
       top: 0;
@@ -397,6 +409,15 @@
 
     .canvas-source.is-selected .chat-handle {
       display: block;
+    }
+
+    .canvas-source.is-crop-alt .chat-handle {
+      background: var(--pink);
+      border-color: #ffffff;
+    }
+
+    .canvas-source.is-crop-alt .canvas-source-tag {
+      background: var(--pink);
     }
 
     .canvas-source .chat-handle {

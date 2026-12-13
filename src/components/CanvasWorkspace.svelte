@@ -2,7 +2,7 @@
   import { tick } from 'svelte'
   import { builder } from '../lib/builder-state.svelte.ts'
   import { kindLabel, type PickerOption } from '../lib/themes.ts'
-  import type { Box, SourceKind } from '../lib/canvas.ts'
+  import type { Box, CropKey, SourceKind } from '../lib/canvas.ts'
 
   let pickerKind = $state<SourceKind | null>(null)
   let pickerOptions = $state<PickerOption[]>([])
@@ -136,6 +136,11 @@
     if (Number.isFinite(value)) builder.updateSourceBox(key, value)
   }
 
+  function updateCrop(key: CropKey, event: Event) {
+    const value = Number.parseFloat((event.currentTarget as HTMLInputElement).value)
+    if (Number.isFinite(value)) builder.setSourceCrop(key, value)
+  }
+
   function inputValue(event: Event): string {
     return (event.currentTarget as HTMLInputElement | HTMLSelectElement).value
   }
@@ -163,7 +168,8 @@
     <strong>Overlay</strong>, <strong>Live chat</strong>, atau <strong>Tako</strong> sebagai
     source di scene aktif. Pindah scene dari panel kiri; source punya visibilitas, kunci
     posisi, dan urutan layer sendiri. Geser atau tarik handle di kanvas untuk mengatur
-    posisi/ukuran, dan export seluruh scene collection ke OBS lewat tombol di atas.
+    posisi/ukuran, tahan <kbd>Alt</kbd> lalu tarik handle tepi untuk crop seperti di OBS,
+    dan export seluruh scene collection ke OBS lewat tombol di atas.
   </p>
   <div class="field">
     <label for="cv-ratio">Kanvas</label>
@@ -501,6 +507,58 @@
             />
           </div>
           <div class="field">
+            <label for="cv-crop-left">Crop kiri</label>
+            <input
+              id="cv-crop-left"
+              type="number"
+              min="0"
+              step="10"
+              autocomplete="off"
+              value={selected.cropLeft ?? 0}
+              oninput={(event) => updateCrop('cropLeft', event)}
+              onchange={(event) => updateCrop('cropLeft', event)}
+            />
+          </div>
+          <div class="field">
+            <label for="cv-crop-top">Crop atas</label>
+            <input
+              id="cv-crop-top"
+              type="number"
+              min="0"
+              step="10"
+              autocomplete="off"
+              value={selected.cropTop ?? 0}
+              oninput={(event) => updateCrop('cropTop', event)}
+              onchange={(event) => updateCrop('cropTop', event)}
+            />
+          </div>
+          <div class="field">
+            <label for="cv-crop-right">Crop kanan</label>
+            <input
+              id="cv-crop-right"
+              type="number"
+              min="0"
+              step="10"
+              autocomplete="off"
+              value={selected.cropRight ?? 0}
+              oninput={(event) => updateCrop('cropRight', event)}
+              onchange={(event) => updateCrop('cropRight', event)}
+            />
+          </div>
+          <div class="field">
+            <label for="cv-crop-bottom">Crop bawah</label>
+            <input
+              id="cv-crop-bottom"
+              type="number"
+              min="0"
+              step="10"
+              autocomplete="off"
+              value={selected.cropBottom ?? 0}
+              oninput={(event) => updateCrop('cropBottom', event)}
+              onchange={(event) => updateCrop('cropBottom', event)}
+            />
+          </div>
+          <div class="field">
             <label for="cv-visible">Terlihat</label>
             <select id="cv-visible" value={selected.visible ? '1' : '0'} onchange={visibleChange}>
               <option value="1">ya</option>
@@ -513,6 +571,12 @@
               <option value="0">tidak</option>
               <option value="1">ya</option>
             </select>
+          </div>
+          <div class="field span-2">
+            <span class="field-spacer" aria-hidden="true">&nbsp;</span>
+            <button class="btn" type="button" id="cv-crop-reset" onclick={() => builder.resetSourceCrop()}>
+              Reset crop
+            </button>
           </div>
           <div class="field span-2">
             <span class="field-spacer" aria-hidden="true">&nbsp;</span>

@@ -93,6 +93,10 @@ Mode **Canvas** di builder meniru OBS, bukan sekadar menghasilkan JSON.
 - Panel tengah berisi source scene aktif: Overlay, Live chat, dan Tako. Source punya
   visibilitas, kunci posisi, urutan layer, serta bisa diduplikat/dihapus.
 - Kanvas 1920×1080 atau 1080×1920 mendukung drag, resize handle, dan snapping.
+- Tahan **Alt** lalu tarik handle tepi/pojok untuk **crop** source seperti OBS. Crop juga
+  bisa diatur lewat field Crop kiri/atas/kanan/bawah dan di-reset dengan tombol
+  **Reset crop**. Nilai crop disimpan bersama source dan diekspor ke `crop_left`,
+  `crop_top`, `crop_right`, `crop_bottom` pada scene item OBS.
 - **Export OBS** menulis seluruh scene ke satu *scene collection* (nama unik,
   `scene_order`, `current_scene`) memakai `buildSceneCollection()` dari
   `src/lib/obs-export.ts`. URL/CSS di-resolve per source, termasuk CSS live chat dan

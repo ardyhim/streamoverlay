@@ -7,9 +7,12 @@
   } from '../lib/builder-state.svelte.ts'
   import {
     clampBox,
+    cropByHandle,
+    cropOf,
     snapMove,
     type Box,
-    type CanvasSource
+    type CanvasSource,
+    type SourceCrop
   } from '../lib/canvas.ts'
   import { sceneUrl } from '../lib/url.ts'
   import { chatPreviewHtml } from '../lib/chat-preview.ts'
@@ -19,10 +22,11 @@
     source: CanvasSource
     scale: number
     selected: boolean
+    altHeld: boolean
     refreshToken: number
   }
 
-  let { source, scale, selected, refreshToken }: Props = $props()
+  let { source, scale, selected, altHeld, refreshToken }: Props = $props()
 
   let sceneSrc = $state('')
   let srcdoc = $state('')
@@ -111,7 +115,9 @@
     startX: number
     startY: number
     scale: number
+    cropping: boolean
     box: Box
+    crop: SourceCrop
   }
 
   let drag = $state<DragState | null>(null)
@@ -131,9 +137,15 @@
       startX: event.clientX,
       startY: event.clientY,
       scale,
-      box: { x: source.x, y: source.y, w: source.w, h: source.h }
+      cropping: event.altKey && handle !== 'move',
+      box: { x: source.x, y: source.y, w: source.w, h: source.h },
+      crop: cropOf(source)
     }
-    target.setPointerCapture?.(event.pointerId)
+    try {
+      target.setPointerCapture?.(event.pointerId)
+    } catch {
+      // Pointer sintetis/test tidak punya pointer aktif; drag tetap jalan.
+    }
     event.preventDefault()
   }
 
@@ -141,6 +153,33 @@
     if (!drag || event.pointerId !== drag.pointerId) return
     const dx = (event.clientX - drag.startX) / drag.scale
     const dy = (event.clientY - drag.startY) / drag.scale
+
+    if (drag.cropping) {
+      const result = cropByHandle(
+        {
+          ...drag.box,
+          cropLeft: drag.crop.left,
+          cropTop: drag.crop.top,
+          cropRight: drag.crop.right,
+          cropBottom: drag.crop.bottom
+        },
+        drag.handle,
+        dx,
+        dy,
+        builder.model
+      )
+      source.x = result.x
+      source.y = result.y
+      source.w = result.w
+      source.h = result.h
+      source.cropLeft = result.cropLeft
+      source.cropTop = result.cropTop
+      source.cropRight = result.cropRight
+      source.cropBottom = result.cropBottom
+      event.preventDefault()
+      return
+    }
+
     const start = drag.box
     let x = start.x
     let y = start.y
@@ -186,12 +225,22 @@
       'z-index:' + source.z
   )
 
-  const frameStyle = $derived(
-    'width:' + source.w + 'px;' +
-      'height:' + source.h + 'px;' +
+  const crop = $derived(cropOf(source))
+
+  const frameStyle = $derived.by(() => {
+    const contentWidth = source.w + crop.left + crop.right
+    const contentHeight = source.h + crop.top + crop.bottom
+    return (
+      'width:' + contentWidth + 'px;' +
+      'height:' + contentHeight + 'px;' +
+      'left:' + -crop.left * scale + 'px;' +
+      'top:' + -crop.top * scale + 'px;' +
       'transform:scale(' + scale + ');' +
       'transform-origin:top left'
-  )
+    )
+  })
+
+  const tagText = $derived(altHeld ? 'CROP · ' + source.label : source.label)
 </script>
 
 <div
@@ -199,6 +248,7 @@
   class:is-selected={selected}
   class:is-hidden={!source.visible}
   class:is-locked={source.locked}
+  class:is-crop-alt={altHeld}
   style={wrapperStyle}
   tabindex="-1"
   role="group"
@@ -209,22 +259,24 @@
   onpointerup={endDrag}
   onpointercancel={endDrag}
 >
-  {#if source.kind === 'scene'}
-    <iframe
-      src={sceneSrc}
-      title={source.label}
-      allow="autoplay; encrypted-media"
-      style={frameStyle}
-    ></iframe>
-  {:else}
-    <iframe
-      srcdoc={srcdoc}
-      title={source.label}
-      allow="autoplay; encrypted-media"
-      style={frameStyle}
-    ></iframe>
-  {/if}
-  <span class="canvas-source-tag" class:is-inside={source.y * scale < 20}>{source.label}</span>
+  <div class="canvas-source-clip">
+    {#if source.kind === 'scene'}
+      <iframe
+        src={sceneSrc}
+        title={source.label}
+        allow="autoplay; encrypted-media"
+        style={frameStyle}
+      ></iframe>
+    {:else}
+      <iframe
+        srcdoc={srcdoc}
+        title={source.label}
+        allow="autoplay; encrypted-media"
+        style={frameStyle}
+      ></iframe>
+    {/if}
+  </div>
+  <span class="canvas-source-tag" class:is-inside={source.y * scale < 20}>{tagText}</span>
   {#each ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as handle}
     <span class="chat-handle" data-handle={handle}></span>
   {/each}

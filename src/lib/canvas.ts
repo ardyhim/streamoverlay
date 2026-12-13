@@ -49,7 +49,16 @@ export interface CanvasSource extends Box {
   z: number
   visible: boolean
   locked: boolean
+  /** Crop source dalam piksel konten, seperti Alt-drag di OBS. */
+  cropLeft?: number
+  cropTop?: number
+  cropRight?: number
+  cropBottom?: number
 }
+
+export const CROP_KEYS = ['cropLeft', 'cropTop', 'cropRight', 'cropBottom'] as const
+export type CropKey = (typeof CROP_KEYS)[number]
+export type CroppedBox = Box & Required<Pick<CanvasSource, CropKey>>
 
 export function canvasModel(orientation: CanvasOrientation): CanvasModel {
   return CANVAS_PRESETS[orientation] ?? CANVAS_PRESETS.landscape
@@ -75,9 +84,109 @@ export function clampBox(box: Box, model: CanvasModel, min = MIN_SOURCE_SIZE): B
   })
 }
 
+export interface SourceCrop {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+export type CroppableBox = Box & Partial<Record<CropKey, number>>
+
+function cropPixels(value: unknown): number {
+  const number = Number(value)
+  return Number.isFinite(number) ? Math.max(0, Math.round(number)) : 0
+}
+
+/** Crop sumber dengan nilai aman (tidak negatif, bilangan bulat). */
+export function cropOf(source: Partial<Record<CropKey, number>>): SourceCrop {
+  return {
+    left: cropPixels(source.cropLeft),
+    top: cropPixels(source.cropTop),
+    right: cropPixels(source.cropRight),
+    bottom: cropPixels(source.cropBottom)
+  }
+}
+
+/** Ukuran konten asli sebelum crop; dipakai untuk iframe dan export OBS. */
+export function sourceContentSize(source: CroppableBox): { width: number; height: number } {
+  const crop = cropOf(source)
+  return {
+    width: Math.max(1, Math.round(source.w + crop.left + crop.right)),
+    height: Math.max(1, Math.round(source.h + crop.top + crop.bottom))
+  }
+}
+
+/**
+ * Ubah crop dan kotak tampil secara bersamaan. Menambah crop di satu sisi
+ * memindahkan tepi itu ke dalam tanpa mengubah ukuran konten; mengurangi crop
+ * mengembalikan area yang tersembunyi. Batas kanvas dan ukuran minimum source
+ * tetap dijaga.
+ */
+export function cropByDelta(
+  source: CroppableBox,
+  delta: Partial<SourceCrop>,
+  model: CanvasModel,
+  min = MIN_SOURCE_SIZE
+): CroppedBox {
+  const start = cropOf(source)
+  let x = Math.round(source.x)
+  let y = Math.round(source.y)
+  let w = Math.round(source.w)
+  let h = Math.round(source.h)
+  let left = start.left
+  let top = start.top
+  let right = start.right
+  let bottom = start.bottom
+
+  let dLeft = Math.round(delta.left ?? 0)
+  if (dLeft > 0) dLeft = Math.min(dLeft, w - min)
+  else dLeft = Math.max(dLeft, -left, -x)
+  left += dLeft
+  x += dLeft
+  w -= dLeft
+
+  let dRight = Math.round(delta.right ?? 0)
+  if (dRight > 0) dRight = Math.min(dRight, w - min)
+  else dRight = Math.max(dRight, -right, -(model.width - (x + w)))
+  right += dRight
+  w -= dRight
+
+  let dTop = Math.round(delta.top ?? 0)
+  if (dTop > 0) dTop = Math.min(dTop, h - min)
+  else dTop = Math.max(dTop, -top, -y)
+  top += dTop
+  y += dTop
+  h -= dTop
+
+  let dBottom = Math.round(delta.bottom ?? 0)
+  if (dBottom > 0) dBottom = Math.min(dBottom, h - min)
+  else dBottom = Math.max(dBottom, -bottom, -(model.height - (y + h)))
+  bottom += dBottom
+  h -= dBottom
+
+  return { x, y, w, h, cropLeft: left, cropTop: top, cropRight: right, cropBottom: bottom }
+}
+
+/** Terjemahkan drag handle (n/s/e/w) menjadi perubahan crop seperti Alt-drag OBS. */
+export function cropByHandle(
+  source: CroppableBox,
+  handle: string,
+  dx: number,
+  dy: number,
+  model: CanvasModel,
+  min = MIN_SOURCE_SIZE
+): CroppedBox {
+  const delta: Partial<SourceCrop> = {}
+  if (handle.includes('w')) delta.left = dx
+  if (handle.includes('e')) delta.right = -dx
+  if (handle.includes('n')) delta.top = dy
+  if (handle.includes('s')) delta.bottom = -dy
+  return cropByDelta(source, delta, model, min)
+}
+
 /** Kotak awal saat sumber baru ditambahkan, per jenis. */
-export function boxFor(kind: SourceKind, model: CanvasModel): Box {
-  if (kind === 'chat') {
+export function boxFor(kind: SourceKind, model: CanvasModel): Box {  if (kind === 'chat') {
     const w = Math.min(420, Math.round(model.width * 0.4))
     const h = Math.min(900, model.height - 120)
     return { x: model.width - w - 40, y: 60, w, h }

@@ -3,6 +3,27 @@
   import CanvasSourceView from './CanvasSourceView.svelte'
 
   let layerEl = $state<HTMLDivElement | null>(null)
+  let altHeld = $state(false)
+
+  $effect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (event.key === 'Alt') altHeld = true
+    }
+    const up = (event: KeyboardEvent) => {
+      if (event.key === 'Alt') altHeld = false
+    }
+    const blur = () => {
+      altHeld = false
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
+    }
+  })
 
   function deselect(event: PointerEvent) {
     if (event.target !== layerEl) return
@@ -16,6 +37,7 @@
       {source}
       scale={builder.canvasScale}
       selected={source.id === builder.selectedId}
+      {altHeld}
       refreshToken={builder.refreshToken}
     />
   {/each}

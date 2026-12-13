@@ -16,6 +16,11 @@ export interface ExportSource extends Box {
   css?: string
   rerouteAudio?: boolean
   shutdown?: boolean
+  /** Crop source seperti Alt-drag OBS, dalam piksel konten. */
+  cropLeft?: number
+  cropTop?: number
+  cropRight?: number
+  cropBottom?: number
   /** Urutan layer kanvas; sumber dengan z kecil digambar lebih dulu. */
   z?: number
 }
@@ -95,11 +100,20 @@ function audioDeviceRecord(name: string, id: string, uuid: string, muted: boolea
   }
 }
 
+function cropPixels(value: unknown): number {
+  const number = Number(value)
+  return Number.isFinite(number) ? Math.max(0, Math.round(number)) : 0
+}
+
 function browserSourceRecord(source: ExportSource, name: string, uuid: string) {
+  const cropLeft = cropPixels(source.cropLeft)
+  const cropTop = cropPixels(source.cropTop)
+  const cropRight = cropPixels(source.cropRight)
+  const cropBottom = cropPixels(source.cropBottom)
   const settings: Record<string, unknown> = {
     url: source.url,
-    width: Math.max(1, Math.round(source.w)),
-    height: Math.max(1, Math.round(source.h)),
+    width: Math.max(1, Math.round(source.w + cropLeft + cropRight)),
+    height: Math.max(1, Math.round(source.h + cropTop + cropBottom)),
     shutdown: source.shutdown !== false,
     restart_when_active: false,
     css: source.css ?? ''
@@ -149,10 +163,10 @@ function sceneItemRecord(source: ExportSource, name: string, sourceUuid: string,
     bounds_type: 0,
     bounds_align: 0,
     bounds_crop: false,
-    crop_left: 0,
-    crop_top: 0,
-    crop_right: 0,
-    crop_bottom: 0,
+    crop_left: cropPixels(source.cropLeft),
+    crop_top: cropPixels(source.cropTop),
+    crop_right: cropPixels(source.cropRight),
+    crop_bottom: cropPixels(source.cropBottom),
     id,
     group_item_backup: false,
     pos: { x: Math.round(source.x), y: Math.round(source.y) },

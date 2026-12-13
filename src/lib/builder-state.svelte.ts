@@ -49,6 +49,8 @@ import {
   canvasModel,
   clampBox,
   createScene,
+  cropByDelta,
+  cropOf,
   duplicateScene,
   moveLayer,
   moveScene,
@@ -64,6 +66,9 @@ import {
   type CanvasOrientation,
   type CanvasScene,
   type CanvasSource,
+  type CropKey,
+  type CroppedBox,
+  type SourceCrop,
   type SourceKind
 } from './canvas.ts'
 import {
@@ -97,6 +102,13 @@ const DEFAULT_TAKO: Required<TakoRaw> = {
 }
 
 const DEFAULT_CHAT_ID = 'KJ9ElIKCFxc'
+
+const CROP_PROP: Record<CropKey, keyof SourceCrop> = {
+  cropLeft: 'left',
+  cropTop: 'top',
+  cropRight: 'right',
+  cropBottom: 'bottom'
+}
 
 const chatCssCache = new Map<string, string>()
 const takoTemplateCache = new Map<string, string>()
@@ -207,6 +219,17 @@ function sanitizeSource(
     model
   )
 
+  const crop = cropOf({
+    cropLeft: Number(item.cropLeft),
+    cropTop: Number(item.cropTop),
+    cropRight: Number(item.cropRight),
+    cropBottom: Number(item.cropBottom)
+  })
+  crop.left = Math.min(crop.left, model.width)
+  crop.right = Math.min(crop.right, model.width)
+  crop.top = Math.min(crop.top, model.height)
+  crop.bottom = Math.min(crop.bottom, model.height)
+
   return {
     id: item.id,
     kind,
@@ -220,7 +243,11 @@ function sanitizeSource(
     z: Number.isFinite(item.z) ? Number(item.z) : 1,
     visible: item.visible !== false,
     locked: Boolean(item.locked),
-    ...box
+    ...box,
+    cropLeft: crop.left,
+    cropTop: crop.top,
+    cropRight: crop.right,
+    cropBottom: crop.bottom
   }
 }
 
@@ -1029,7 +1056,11 @@ class BuilderState {
               h: source.h,
               z: source.z,
               visible: source.visible,
-              locked: source.locked
+              locked: source.locked,
+              cropLeft: source.cropLeft ?? 0,
+              cropTop: source.cropTop ?? 0,
+              cropRight: source.cropRight ?? 0,
+              cropBottom: source.cropBottom ?? 0
             }))
           }))
         })
@@ -1256,6 +1287,44 @@ class BuilderState {
     this.save()
   }
 
+  setSourceCrop(key: CropKey, value: number): void {
+    const source = this.selectedSource
+    if (!source || !Number.isFinite(value)) return
+    const current = cropOf(source)
+    const prop = CROP_PROP[key]
+    const next = Math.max(0, Math.round(value))
+    const result = cropByDelta(
+      source,
+      { [prop]: next - current[prop] } as Partial<SourceCrop>,
+      this.model
+    )
+    this.applySourceCrop(source, result)
+  }
+
+  resetSourceCrop(): void {
+    const source = this.selectedSource
+    if (!source) return
+    const crop = cropOf(source)
+    const result = cropByDelta(
+      source,
+      { left: -crop.left, top: -crop.top, right: -crop.right, bottom: -crop.bottom },
+      this.model
+    )
+    this.applySourceCrop(source, result)
+  }
+
+  private applySourceCrop(source: CanvasSource, result: CroppedBox): void {
+    source.x = result.x
+    source.y = result.y
+    source.w = result.w
+    source.h = result.h
+    source.cropLeft = result.cropLeft
+    source.cropTop = result.cropTop
+    source.cropRight = result.cropRight
+    source.cropBottom = result.cropBottom
+    this.save()
+  }
+
   toggleSourceVisible(id: string): void {
     const source = sourceById(this.sources, id)
     if (!source) return
@@ -1319,11 +1388,18 @@ class BuilderState {
     const to = canvasModel(orientation)
     for (const scene of this.scenes) {
       for (const source of scene.sources) {
+        const crop = cropOf(source)
         const box = scaleForOrientation(source, from, to)
+        const scaleX = source.w > 0 ? box.w / source.w : 1
+        const scaleY = source.h > 0 ? box.h / source.h : 1
         source.x = box.x
         source.y = box.y
         source.w = box.w
         source.h = box.h
+        source.cropLeft = Math.min(to.width, Math.round(crop.left * scaleX))
+        source.cropRight = Math.min(to.width, Math.round(crop.right * scaleX))
+        source.cropTop = Math.min(to.height, Math.round(crop.top * scaleY))
+        source.cropBottom = Math.min(to.height, Math.round(crop.bottom * scaleY))
       }
     }
     this.orientation = orientation
@@ -1436,7 +1512,11 @@ class BuilderState {
           h: source.h,
           visible: source.visible,
           locked: source.locked,
-          z: source.z
+          z: source.z,
+          cropLeft: source.cropLeft ?? 0,
+          cropTop: source.cropTop ?? 0,
+          cropRight: source.cropRight ?? 0,
+          cropBottom: source.cropBottom ?? 0
         }
         exportScenes[job.sceneIndex].sources.push(exported)
       })
