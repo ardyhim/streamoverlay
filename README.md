@@ -1,8 +1,8 @@
 # Stream Overlay
 
 Kumpulan **overlay streaming HTML statis** untuk OBS Browser Source dan [Tako](https://tako.id),
-plus **builder** untuk merakit parameter, mempratinjau overlay, menyusun kanvas multi-source,
-dan mengekspor *scene collection* OBS.
+plus **builder** untuk merakit parameter, mempratinjau overlay, menyusun kanvas
+multi-scene/multi-source seperti OBS, dan mengekspor seluruh *scene collection* ke OBS.
 
 Galeri: https://ardyhim.github.io/streamoverlay/
 

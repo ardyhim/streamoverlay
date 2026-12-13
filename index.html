@@ -289,6 +289,48 @@
 
     /* ---------- Canvas (OBS-like multi-source) ---------- */
 
+    body.is-canvas-mode .wrap {
+      max-width: 96rem;
+    }
+
+    body.is-canvas-mode .builder {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    body.is-canvas-mode .preview-stage.is-canvas[data-canvas="landscape"] {
+      width: min(100%, calc(56vh * 16 / 9));
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    body.is-canvas-mode .builder-bar,
+    body.is-canvas-mode .preview-stage,
+    body.is-canvas-mode .url-out,
+    body.is-canvas-mode .builder-note,
+    body.is-canvas-mode .builder-warn,
+    body.is-canvas-mode .canvas-fields,
+    body.is-canvas-mode .fields,
+    body.is-canvas-mode .tako-fields,
+    body.is-canvas-mode .preset-row,
+    body.is-canvas-mode .builder-hint {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    body.is-canvas-mode .builder-bar { order: 0; }
+    body.is-canvas-mode .preview-stage { order: 1; }
+    body.is-canvas-mode .url-out { order: 2; }
+    body.is-canvas-mode .builder-note,
+    body.is-canvas-mode .builder-warn { order: 3; }
+    body.is-canvas-mode .canvas-fields { order: 4; }
+    body.is-canvas-mode #canvas-fields { order: 4; }
+    body.is-canvas-mode .fields { order: 5; }
+    body.is-canvas-mode .tako-fields { order: 6; }
+    body.is-canvas-mode .preset-row,
+    body.is-canvas-mode .builder-hint { order: 7; }
+
     .canvas-layer {
       position: absolute;
       inset: 0;
@@ -383,11 +425,9 @@
     }
 
     .cv-picker {
-      position: absolute;
-      top: calc(100% + 0.4rem);
-      left: 0;
-      z-index: 40;
-      width: min(24rem, 100%);
+      position: fixed;
+      z-index: 90;
+      width: min(24rem, calc(100vw - 2rem));
       max-height: 17rem;
       overflow-y: auto;
       border: 0.14rem solid var(--ink);
@@ -486,18 +526,168 @@
       border-left-color: var(--pink);
     }
 
+    .canvas-toolbar-title {
+      padding: 0.18rem 0.4rem;
+      border: 0.1rem solid var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+      font-size: 0.54rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
     .canvas-main {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-columns: minmax(9rem, 0.72fr) minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 0.55rem;
-      align-items: start;
+      align-items: stretch;
+    }
+
+    .cv-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border: 0.14rem solid var(--ink);
+      background: var(--cream);
+    }
+
+    .cv-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+      padding: 0.28rem 0.42rem;
+      border-bottom: 0.14rem solid var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+      font-size: 0.54rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .cv-panel-count {
+      min-width: 1.2rem;
+      padding: 0.02rem 0.24rem;
+      border: 0.08rem solid currentColor;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .cv-scene-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 15rem;
+      overflow-y: auto;
+    }
+
+    .cv-scene-row {
+      border-bottom: 0.08rem solid rgba(17, 17, 17, 0.2);
+    }
+
+    .cv-scene-row:last-child {
+      border-bottom: 0;
+    }
+
+    .cv-scene-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      width: 100%;
+      padding: 0.34rem 0.42rem;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .cv-scene-btn:hover {
+      background: rgba(233, 255, 50, 0.45);
+    }
+
+    .cv-scene-row.is-selected .cv-scene-btn {
+      background: var(--yellow);
+      font-weight: 700;
+    }
+
+    .cv-scene-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.64rem;
+    }
+
+    .cv-scene-meta {
+      flex: 0 0 auto;
+      font-size: 0.52rem;
+      color: var(--muted);
+    }
+
+    .cv-panel-actions,
+    .cv-add-row {
+      display: flex;
+      align-items: center;
+      gap: 0.22rem;
+      flex-wrap: wrap;
+      padding: 0.35rem 0.4rem;
+      border-top: 0.12rem dashed rgba(17, 17, 17, 0.28);
+    }
+
+    .cv-add-row {
+      border-top: 0;
+      border-bottom: 0.12rem dashed rgba(17, 17, 17, 0.28);
+    }
+
+    .btn--tiny {
+      padding: 0.18rem 0.34rem;
+      border-width: 0.1rem;
+      box-shadow: 0.1rem 0.1rem 0 var(--ink);
+      font-size: 0.56rem;
+      letter-spacing: 0.04em;
+      text-transform: none;
+    }
+
+    .cv-scene-rename {
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+      padding: 0.35rem 0.4rem 0.45rem;
+      border-top: 0.12rem dashed rgba(17, 17, 17, 0.28);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cv-scene-rename input {
+      width: 100%;
+      padding: 0.26rem 0.32rem;
+      border: 0.1rem solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.64rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .cv-sources-panel .cv-list {
+      border: 0;
+      border-bottom: 0.12rem solid rgba(17, 17, 17, 0.2);
+      flex: 1 1 auto;
     }
 
     .cv-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      border: 0.14rem solid var(--ink);
       background: var(--cream);
       max-height: 16rem;
       overflow-y: auto;
@@ -590,11 +780,12 @@
 
     .cv-props {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.45rem;
       padding: 0.5rem;
       border: 0.14rem solid var(--ink);
       background: #ffffff;
+      align-self: start;
     }
 
     .cv-props-title {
@@ -606,6 +797,16 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    @media (max-width: 62rem) {
+      .canvas-main {
+        grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1fr);
+      }
+
+      .cv-props {
+        grid-column: 1 / -1;
+      }
     }
 
     @media (max-width: 40rem) {
@@ -1350,11 +1551,11 @@
 
       <div class="tako-fields" id="canvas-fields" hidden>
         <p class="tako-intro">
-          Canvas bekerja seperti scene OBS: klik tombol <strong>+</strong> untuk memilih tema
-          dan file, lalu tambahkan <strong>Overlay</strong>, <strong>Live chat</strong>, atau
-          <strong>Tako</strong> sebagai source. Setiap source bisa digeser, diubah ukurannya,
-          dikunci, dan diatur urutan layer-nya. Pilih source di daftar untuk mengedit parameter
-          scene lewat picker di atas atau mengubah properti source di panel kanan.
+          Workspace ini meniru OBS: buat beberapa <strong>scene</strong>, lalu tambahkan
+          <strong>Overlay</strong>, <strong>Live chat</strong>, atau <strong>Tako</strong> sebagai
+          source di scene aktif. Pindah scene dari panel kiri; source punya visibilitas, kunci
+          posisi, dan urutan layer sendiri. Geser atau tarik handle di kanvas untuk mengatur
+          posisi/ukuran, dan export seluruh scene collection ke OBS lewat tombol di atas.
         </p>
         <div class="field">
           <label for="cv-ratio">Kanvas</label>
@@ -1376,18 +1577,50 @@
 
         <div class="canvas-editor">
           <div class="canvas-toolbar">
-            <button class="btn" type="button" data-cv-add="scene">+ Overlay</button>
-            <button class="btn" type="button" data-cv-add="chat">+ Live chat</button>
-            <button class="btn" type="button" data-cv-add="tako">+ Tako</button>
+            <span class="canvas-toolbar-title">Scene collection</span>
             <button class="btn btn--primary" type="button" id="cv-export" disabled>Export OBS</button>
-            <span class="canvas-count" id="cv-count">0 source</span>
+            <span class="canvas-count" id="cv-count">0 scene · 0 source</span>
             <div class="cv-picker" id="cv-picker" hidden></div>
           </div>
 
           <p class="cv-export-status" id="cv-export-status" role="status" aria-live="polite" hidden></p>
 
           <div class="canvas-main">
-            <ol class="cv-list" id="cv-sources" aria-label="Daftar source canvas"></ol>
+            <section class="cv-panel cv-scenes" aria-label="Daftar scene">
+              <header class="cv-panel-head">
+                <span>Scenes</span>
+                <span class="cv-panel-count" id="cv-scene-count">0</span>
+              </header>
+              <ol class="cv-scene-list" id="cv-scene-list"></ol>
+              <div class="cv-panel-actions">
+                <button class="btn btn--tiny" type="button" id="cv-scene-add">+ Scene</button>
+                <button class="cv-mini" type="button" id="cv-scene-duplicate" title="Duplikat scene">⧉</button>
+                <button class="cv-mini" type="button" id="cv-scene-up" title="Naikkan scene">↑</button>
+                <button class="cv-mini" type="button" id="cv-scene-down" title="Turunkan scene">↓</button>
+                <button class="cv-mini" type="button" id="cv-scene-remove" title="Hapus scene">×</button>
+              </div>
+              <label class="cv-scene-rename">
+                <span>Nama scene</span>
+                <input id="cv-scene-name" type="text" autocomplete="off" />
+              </label>
+            </section>
+
+            <section class="cv-panel cv-sources-panel" aria-label="Daftar source scene aktif">
+              <header class="cv-panel-head">
+                <span>Sources</span>
+                <span class="cv-panel-count" id="cv-source-count">0</span>
+              </header>
+              <div class="cv-add-row">
+                <button class="btn btn--tiny" type="button" data-cv-add="scene">+ Overlay</button>
+                <button class="btn btn--tiny" type="button" data-cv-add="chat">+ Live chat</button>
+                <button class="btn btn--tiny" type="button" data-cv-add="tako">+ Tako</button>
+                <button class="btn btn--tiny" type="button" id="cv-source-remove" title="Hapus source terpilih" disabled>− Hapus</button>
+              </div>
+              <ol class="cv-list" id="cv-sources"></ol>
+              <p class="cv-empty" id="cv-empty">
+                Scene ini belum punya source. Klik <strong>+ Overlay</strong> untuk mulai.
+              </p>
+            </section>
 
             <div class="cv-props" id="cv-props" hidden>
               <p class="cv-props-title" id="cv-props-title"></p>
@@ -1415,14 +1648,14 @@
                 <label for="cv-h">Tinggi</label>
                 <input id="cv-h" type="number" step="10" value="1080" autocomplete="off" />
               </div>
-              <div class="field span-2">
+              <div class="field">
                 <label for="cv-visible">Terlihat</label>
                 <select id="cv-visible">
                   <option value="1">ya</option>
                   <option value="0">tidak</option>
                 </select>
               </div>
-              <div class="field span-2">
+              <div class="field">
                 <label for="cv-lock">Kunci posisi</label>
                 <select id="cv-lock">
                   <option value="0">tidak</option>
@@ -1438,10 +1671,6 @@
                 <button class="btn" type="button" id="cv-remove">Hapus source</button>
               </div>
             </div>
-
-            <p class="cv-empty" id="cv-empty">
-              Belum ada source. Klik <strong>+ Overlay</strong> untuk mulai menyusun scene.
-            </p>
           </div>
         </div>
       </div>
@@ -1502,6 +1731,11 @@
 
   <script type="module">
     import { THEMES, GITHUB_BLOB } from "./src/lib/themes.ts";
+    import {
+      buildSceneCollection,
+      exportCollectionName as obsCollectionName,
+      exportFileName as obsFileName
+    } from "./src/lib/obs-export.ts";
 
     (function () {
       // Registry tema dari src/lib/themes.ts (manifest src/generated/themes.json).
@@ -1828,6 +2062,15 @@
       const canvasLayer = document.getElementById("canvas-layer");
       const canvasSourceListEl = document.getElementById("cv-sources");
       const canvasCountEl = document.getElementById("cv-count");
+      const canvasSceneListEl = document.getElementById("cv-scene-list");
+      const canvasSceneCountEl = document.getElementById("cv-scene-count");
+      const canvasSourceCountEl = document.getElementById("cv-source-count");
+      const canvasSceneNameInput = document.getElementById("cv-scene-name");
+      const canvasSceneAddBtn = document.getElementById("cv-scene-add");
+      const canvasSceneDuplicateBtn = document.getElementById("cv-scene-duplicate");
+      const canvasSceneUpBtn = document.getElementById("cv-scene-up");
+      const canvasSceneDownBtn = document.getElementById("cv-scene-down");
+      const canvasSceneRemoveBtn = document.getElementById("cv-scene-remove");
       const canvasPropsEl = document.getElementById("cv-props");
       const canvasPropsTitle = document.getElementById("cv-props-title");
       const canvasEmptyEl = document.getElementById("cv-empty");
@@ -1838,6 +2081,7 @@
       const canvasLockSelect = document.getElementById("cv-lock");
       const canvasDuplicateBtn = document.getElementById("cv-duplicate");
       const canvasRemoveBtn = document.getElementById("cv-remove");
+      const canvasSourceRemoveBtn = document.getElementById("cv-source-remove");
       const canvasExportBtn = document.getElementById("cv-export");
       const canvasExportStatus = document.getElementById("cv-export-status");
       const canvasAddButtons = Array.prototype.slice.call(document.querySelectorAll("[data-cv-add]"));
@@ -1889,12 +2133,15 @@
         landscape: { width: 1920, height: 1080 },
         portrait: { width: 1080, height: 1920 }
       };
-      const CANVAS_STORAGE_KEY = "streamoverlay.builder.canvas.v2";
+      const CANVAS_STORAGE_KEY = "streamoverlay.builder.canvas.v3";
+      const LEGACY_CANVAS_STORAGE_KEY = "streamoverlay.builder.canvas.v2";
       const canvasState = {
         orientation: "landscape",
-        backdrop: ""
+        backdrop: "",
+        activeSceneId: null
       };
-      const canvasSources = [];
+      let canvasScenes = [];
+      let canvasSources = [];
       const canvasNodes = new Map();
       let canvasSelectedId = null;
       let canvasTimer = null;
@@ -1903,70 +2150,127 @@
       let canvasChatCssCache = {};
       let canvasTakoHtmlCache = {};
 
+      function canvasSourceFromRaw(item) {
+        if (!item || !item.id || ["scene", "chat", "tako"].indexOf(item.kind) === -1) return null;
+        const values = item.values && typeof item.values === "object" ? item.values : {};
+        if (item.kind === "chat" && values.chatId == null) {
+          values.chatId = (chatIdInput.value || "").trim();
+        }
+        return {
+          id: String(item.id),
+          kind: item.kind,
+          label: typeof item.label === "string" ? item.label : kindLabel(item.kind),
+          theme: typeof item.theme === "string" ? item.theme : "",
+          file: typeof item.file === "string" ? item.file : "",
+          values: values,
+          x: isFinite(item.x) ? +item.x : 0,
+          y: isFinite(item.y) ? +item.y : 0,
+          w: isFinite(item.w) ? +item.w : 1920,
+          h: isFinite(item.h) ? +item.h : 1080,
+          z: isFinite(item.z) ? +item.z : 1,
+          visible: item.visible !== false,
+          locked: !!item.locked
+        };
+      }
+
+      function canvasSceneFromRaw(rawScene, index) {
+        const scene = {
+          id: String(rawScene && rawScene.id ? rawScene.id : newCanvasSceneId()),
+          name: rawScene && typeof rawScene.name === "string" && rawScene.name.trim()
+            ? rawScene.name.trim()
+            : "Scene " + (index + 1),
+          sources: []
+        };
+        const list = rawScene && Array.isArray(rawScene.sources) ? rawScene.sources : [];
+        list.forEach(function (item) {
+          const src = canvasSourceFromRaw(item);
+          if (!src) return;
+          sanitizeCanvasSource(src);
+          clampCanvasBox(src);
+          scene.sources.push(src);
+        });
+        return scene;
+      }
+
       function readCanvasState() {
         try {
           const raw = JSON.parse(localStorage.getItem(CANVAS_STORAGE_KEY) || "null");
-          if (!raw || typeof raw !== "object") return;
-          canvasLoaded = true;
-          if (raw.orientation === "portrait" || raw.orientation === "landscape") {
-            canvasState.orientation = raw.orientation;
+          let legacy = null;
+          if (!raw || !Array.isArray(raw.scenes)) {
+            legacy = JSON.parse(localStorage.getItem(LEGACY_CANVAS_STORAGE_KEY) || "null");
           }
-          if (typeof raw.backdrop === "string") canvasState.backdrop = raw.backdrop;
-          if (Array.isArray(raw.sources)) {
-            raw.sources.forEach(function (item) {
-              if (!item || !item.id || ["scene", "chat", "tako"].indexOf(item.kind) === -1) return;
-              const values = item.values && typeof item.values === "object" ? item.values : {};
-              if (item.kind === "chat" && values.chatId == null) {
-                values.chatId = (chatIdInput.value || "").trim();
-              }
-              canvasSources.push({
-                id: String(item.id),
-                kind: item.kind,
-                label: typeof item.label === "string" ? item.label : kindLabel(item.kind),
-                theme: typeof item.theme === "string" ? item.theme : "",
-                file: typeof item.file === "string" ? item.file : "",
-                values: values,
-                x: isFinite(item.x) ? +item.x : 0,
-                y: isFinite(item.y) ? +item.y : 0,
-                w: isFinite(item.w) ? +item.w : 1920,
-                h: isFinite(item.h) ? +item.h : 1080,
-                z: isFinite(item.z) ? +item.z : 1,
-                visible: item.visible !== false,
-                locked: !!item.locked
-              });
+
+          const project = raw && Array.isArray(raw.scenes) ? raw : null;
+          const migrated = !project && legacy && Array.isArray(legacy.sources) ? legacy : null;
+          if (!project && !migrated) return;
+
+          canvasLoaded = true;
+          const source = project || migrated;
+          if (source.orientation === "portrait" || source.orientation === "landscape") {
+            canvasState.orientation = source.orientation;
+          }
+          if (typeof source.backdrop === "string") canvasState.backdrop = source.backdrop;
+
+          if (project) {
+            project.scenes.forEach(function (rawScene, index) {
+              if (!rawScene || typeof rawScene !== "object") return;
+              canvasScenes.push(canvasSceneFromRaw(rawScene, index));
             });
-            if (raw.selectedId && sourceById(raw.selectedId)) canvasSelectedId = raw.selectedId;
-            else if (canvasSources.length) canvasSelectedId = canvasSources[0].id;
-            canvasSources.forEach(function (src) {
-              sanitizeCanvasSource(src);
-              clampCanvasBox(src);
-            });
+          } else {
+            // Versi lama: satu scene berisi semua source.
+            const scene = canvasSceneFromRaw({ name: "Scene 1", sources: migrated.sources }, 0);
+            canvasScenes.push(scene);
+          }
+
+          if (!canvasScenes.length) {
+            canvasLoaded = false;
+            return;
+          }
+
+          canvasState.activeSceneId = source.activeSceneId || null;
+          if (!canvasSceneById(canvasState.activeSceneId)) {
+            canvasState.activeSceneId = canvasScenes[0].id;
+          }
+          canvasSources = activeCanvasScene().sources;
+          if (source.selectedId && sourceById(source.selectedId)) {
+            canvasSelectedId = source.selectedId;
+          } else if (canvasSources.length) {
+            canvasSelectedId = canvasSources[canvasSources.length - 1].id;
           }
         } catch (err) {}
+      }
+
+      function serializeCanvasSource(src) {
+        return {
+          id: src.id,
+          kind: src.kind,
+          label: src.label,
+          theme: src.theme,
+          file: src.file,
+          values: src.values,
+          x: src.x,
+          y: src.y,
+          w: src.w,
+          h: src.h,
+          z: src.z,
+          visible: src.visible,
+          locked: src.locked
+        };
       }
 
       function saveCanvasState() {
         try {
           localStorage.setItem(CANVAS_STORAGE_KEY, JSON.stringify({
-            version: 2,
+            version: 3,
             orientation: canvasState.orientation,
             backdrop: canvasState.backdrop,
+            activeSceneId: canvasState.activeSceneId,
             selectedId: canvasSelectedId,
-            sources: canvasSources.map(function (src) {
+            scenes: canvasScenes.map(function (scene) {
               return {
-                id: src.id,
-                kind: src.kind,
-                label: src.label,
-                theme: src.theme,
-                file: src.file,
-                values: src.values,
-                x: src.x,
-                y: src.y,
-                w: src.w,
-                h: src.h,
-                z: src.z,
-                visible: src.visible,
-                locked: src.locked
+                id: scene.id,
+                name: scene.name,
+                sources: scene.sources.map(serializeCanvasSource)
               };
             })
           }));
@@ -2013,6 +2317,169 @@
 
       function newCanvasId() {
         return "cv" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+
+      function newCanvasSceneId() {
+        return "sc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+
+      function canvasSceneById(id) {
+        if (!id) return null;
+        for (let i = 0; i < canvasScenes.length; i++) {
+          if (canvasScenes[i].id === id) return canvasScenes[i];
+        }
+        return null;
+      }
+
+      function activeCanvasScene() {
+        return canvasSceneById(canvasState.activeSceneId) || canvasScenes[0] || null;
+      }
+
+      function uniqueCanvasSceneName(base, exceptId) {
+        const used = {};
+        canvasScenes.forEach(function (scene) {
+          if (scene.id !== exceptId) used[scene.name.toLowerCase()] = true;
+        });
+        let name = String(base == null ? "" : base).trim() || "Scene";
+        if (!used[name.toLowerCase()]) return name;
+        let copy = 2;
+        while (used[(name + " " + copy).toLowerCase()]) copy++;
+        return name + " " + copy;
+      }
+
+      function canvasSourceTotal() {
+        return canvasScenes.reduce(function (total, scene) {
+          return total + scene.sources.length;
+        }, 0);
+      }
+
+      function syncCanvasSources() {
+        const scene = activeCanvasScene();
+        canvasSources = scene ? scene.sources : [];
+        return scene;
+      }
+
+      function clearCanvasNodes() {
+        canvasNodes.forEach(function (node) {
+          node.wrap.remove();
+        });
+        canvasNodes.clear();
+      }
+
+      function switchCanvasScene(id) {
+        const scene = canvasSceneById(id);
+        if (!scene) return;
+        canvasState.activeSceneId = scene.id;
+        canvasSources = scene.sources;
+        canvasSelectedId = null;
+        const ordered = canvasSources.slice().sort(function (a, b) {
+          return b.z - a.z;
+        });
+        if (ordered.length) canvasSelectedId = ordered[0].id;
+
+        clearCanvasNodes();
+        renderCanvasSceneList();
+        renderAllCanvasSources(true);
+        syncCanvasEditor(selectedCanvasSource());
+        renderCanvasSourceList();
+        layoutCanvas();
+        updateCanvasChrome();
+        saveCanvasState();
+      }
+
+      function addCanvasScene() {
+        const scene = {
+          id: newCanvasSceneId(),
+          name: uniqueCanvasSceneName("Scene " + (canvasScenes.length + 1)),
+          sources: []
+        };
+        canvasScenes.push(scene);
+        switchCanvasScene(scene.id);
+      }
+
+      function duplicateCanvasScene() {
+        const scene = activeCanvasScene();
+        if (!scene) return;
+        const copy = {
+          id: newCanvasSceneId(),
+          name: uniqueCanvasSceneName(scene.name + " copy"),
+          sources: scene.sources.map(function (src) {
+            const values = JSON.parse(JSON.stringify(src.values || {}));
+            return {
+              id: newCanvasId(),
+              kind: src.kind,
+              label: src.label,
+              theme: src.theme,
+              file: src.file,
+              values: values,
+              x: src.x,
+              y: src.y,
+              w: src.w,
+              h: src.h,
+              z: src.z,
+              visible: src.visible,
+              locked: src.locked
+            };
+          })
+        };
+        copy.sources.forEach(clampCanvasBox);
+        canvasScenes.splice(canvasScenes.indexOf(scene) + 1, 0, copy);
+        switchCanvasScene(copy.id);
+      }
+
+      function removeCanvasScene() {
+        const scene = activeCanvasScene();
+        if (!scene) return;
+        const index = canvasScenes.indexOf(scene);
+        if (canvasScenes.length <= 1) {
+          // OBS tetap butuh satu scene; kosongkan alih-alih menghapus scene terakhir.
+          scene.sources.length = 0;
+          switchCanvasScene(scene.id);
+          return;
+        }
+        canvasScenes.splice(index, 1);
+        switchCanvasScene(canvasScenes[Math.max(0, index - 1)].id);
+      }
+
+      function moveCanvasScene(direction) {
+        const scene = activeCanvasScene();
+        if (!scene) return;
+        const index = canvasScenes.indexOf(scene);
+        const target = index + direction;
+        if (index === -1 || target < 0 || target >= canvasScenes.length) return;
+        const swap = canvasScenes[target];
+        canvasScenes[target] = canvasScenes[index];
+        canvasScenes[index] = swap;
+        renderCanvasSceneList();
+        saveCanvasState();
+      }
+
+      function renderCanvasSceneList() {
+        canvasSceneListEl.innerHTML = "";
+        canvasScenes.forEach(function (scene) {
+          const row = document.createElement("li");
+          row.className = "cv-scene-row" + (scene.id === canvasState.activeSceneId ? " is-selected" : "");
+          row.setAttribute("data-scene-id", scene.id);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cv-scene-btn";
+          btn.title = "Pindah ke scene " + scene.name;
+          btn.innerHTML =
+            '<span class="cv-scene-name">' + escapeHtml(scene.name) + "</span>" +
+            '<span class="cv-scene-meta">' + scene.sources.length + " src</span>";
+          row.appendChild(btn);
+          canvasSceneListEl.appendChild(row);
+        });
+
+        const scene = activeCanvasScene();
+        canvasSceneCountEl.textContent = String(canvasScenes.length);
+        canvasSceneNameInput.value = scene ? scene.name : "";
+        canvasSceneNameInput.disabled = !scene;
+        canvasSceneRemoveBtn.disabled = !scene;
+        canvasSceneDuplicateBtn.disabled = !scene;
+        canvasSceneUpBtn.disabled = !scene || canvasScenes.indexOf(scene) <= 0;
+        canvasSceneDownBtn.disabled = !scene || canvasScenes.indexOf(scene) >= canvasScenes.length - 1;
       }
 
       function nextCanvasZ() {
@@ -2171,6 +2638,7 @@
         stage.classList.toggle("is-tako", isTako);
         stage.classList.toggle("is-chat", isChat);
         stage.classList.toggle("is-canvas", isCanvas);
+        document.body.classList.toggle("is-canvas-mode", isCanvas);
         stage.setAttribute("data-canvas", canvasState.orientation);
         if (!isCanvas) closeCanvasPicker();
         presetRowEl.hidden = isTako || isChat || isCanvas;
@@ -2185,14 +2653,28 @@
           else stage.removeAttribute("data-backdrop");
           canvasRatioSelect.value = canvasState.orientation;
           canvasBackdropSelect.value = canvasState.backdrop;
-          if (!canvasLoaded) {
+          if (!canvasScenes.length) {
+            canvasScenes.push({
+              id: newCanvasSceneId(),
+              name: "Scene 1",
+              sources: []
+            });
+            canvasState.activeSceneId = canvasScenes[0].id;
             canvasLoaded = true;
-            if (!canvasSources.length) createDefaultCanvasSource(themeId || folderSelect.value);
+          }
+          canvasLoaded = true;
+          const scene = syncCanvasSources();
+          if (!scene) {
+            // Jaga-jaga bila seluruh scene terhapus dari storage lama.
+            canvasScenes.push({ id: newCanvasSceneId(), name: "Scene 1", sources: [] });
+            canvasState.activeSceneId = canvasScenes[0].id;
+            syncCanvasSources();
           }
           if (!selectedCanvasSource() && canvasSources.length) {
             canvasSelectedId = canvasSources[canvasSources.length - 1].id;
           }
           populateFolders();
+          renderCanvasSceneList();
           renderAllCanvasSources(true);
           syncCanvasEditor(selectedCanvasSource());
           renderCanvasSourceList();
@@ -3194,19 +3676,6 @@
         return src;
       }
 
-      function createDefaultCanvasSource(themeId) {
-        const theme = findTheme(themeId || folderSelect.value);
-        const file = theme.scenes[0] ? theme.scenes[0].file : "starting.html";
-        const src = createCanvasSource("scene", {
-          theme: theme.id,
-          file: file,
-          label: canvasSourceLabel("scene", theme, file),
-          values: readEditorValues()
-        });
-        canvasSelectedId = src.id;
-        return src;
-      }
-
       function selectCanvasSource(id) {
         if (!sourceById(id)) return;
         canvasSelectedId = id;
@@ -3344,8 +3813,11 @@
           canvasSourceListEl.appendChild(row);
         });
 
-        canvasCountEl.textContent = canvasSources.length + " source";
-        canvasExportBtn.disabled = canvasSources.length === 0;
+        canvasSourceCountEl.textContent = String(canvasSources.length);
+        canvasSourceRemoveBtn.disabled = !selectedCanvasSource();
+        canvasCountEl.textContent = canvasScenes.length + " scene · " + canvasSourceTotal() + " source";
+        canvasExportBtn.disabled = canvasSourceTotal() === 0;
+        renderCanvasSceneList();
       }
 
       function ensureCanvasNode(src) {
@@ -3536,7 +4008,10 @@
           openLink.removeAttribute("href");
           warnEl.hidden = true;
           markUnsupportedFields([]);
-          noteEl.textContent = "Belum ada source. Tambahkan Overlay, Live chat, atau Tako.";
+          const scene = activeCanvasScene();
+          noteEl.textContent = scene
+            ? "Scene \"" + scene.name + "\" belum punya source. Tambahkan Overlay, Live chat, atau Tako."
+            : "Belum ada scene. Tambahkan scene dulu.";
           copyBtn.textContent = copyLabel();
           return;
         }
@@ -3631,21 +4106,25 @@
         });
 
         canvasPickerEl.hidden = false;
-        canvasPickerEl.style.top = "";
-        canvasPickerEl.style.bottom = "";
-
-        const toolbar = canvasPickerEl.parentElement;
-        const maxLeft = Math.max(0, toolbar.clientWidth - canvasPickerEl.offsetWidth);
-        const left = anchor ? Math.min(Math.max(0, anchor.offsetLeft), maxLeft) : 0;
-        canvasPickerEl.style.left = left + "px";
+        canvasPickerEl.style.left = "0px";
+        canvasPickerEl.style.top = "0px";
 
         const anchorRect = (anchor || canvasPickerEl).getBoundingClientRect();
+        const margin = 8;
+        const pickerWidth = canvasPickerEl.offsetWidth;
         const pickerHeight = canvasPickerEl.offsetHeight;
-        const spaceBelow = window.innerHeight - anchorRect.bottom;
-        if (spaceBelow < pickerHeight + 16 && anchorRect.top > pickerHeight + 16) {
-          canvasPickerEl.style.top = "auto";
-          canvasPickerEl.style.bottom = "calc(100% + 0.4rem)";
+        let left = anchorRect.left;
+        let top = anchorRect.bottom + 6;
+        if (left + pickerWidth > window.innerWidth - margin) {
+          left = window.innerWidth - pickerWidth - margin;
         }
+        if (left < margin) left = margin;
+        if (top + pickerHeight > window.innerHeight - margin && anchorRect.top > pickerHeight + margin) {
+          top = anchorRect.top - pickerHeight - 6;
+        }
+        if (top < margin) top = margin;
+        canvasPickerEl.style.left = Math.round(left) + "px";
+        canvasPickerEl.style.top = Math.round(top) + "px";
 
         const active = canvasPickerEl.querySelector(".cv-picker-item");
         if (active) active.focus();
@@ -3908,11 +4387,13 @@
 
         if (action === "toggle") {
           src.visible = !src.visible;
+          canvasVisibleSelect.value = src.visible ? "1" : "0";
           layoutCanvas();
           renderCanvasSourceList();
           saveCanvasState();
         } else if (action === "lock") {
           src.locked = !src.locked;
+          canvasLockSelect.value = src.locked ? "1" : "0";
           layoutCanvas();
           renderCanvasSourceList();
           saveCanvasState();
@@ -3929,6 +4410,59 @@
         btn.addEventListener("click", function () {
           openCanvasPicker(btn.getAttribute("data-cv-add"), btn);
         });
+      });
+
+      canvasSceneListEl.addEventListener("click", function (event) {
+        const row = event.target.closest ? event.target.closest("[data-scene-id]") : null;
+        if (!row) return;
+        const id = row.getAttribute("data-scene-id");
+        if (id === canvasState.activeSceneId) return;
+        switchCanvasScene(id);
+      });
+
+      canvasSceneAddBtn.addEventListener("click", addCanvasScene);
+      canvasSceneDuplicateBtn.addEventListener("click", duplicateCanvasScene);
+      canvasSceneRemoveBtn.addEventListener("click", removeCanvasScene);
+      canvasSceneUpBtn.addEventListener("click", function () {
+        moveCanvasScene(-1);
+      });
+      canvasSceneDownBtn.addEventListener("click", function () {
+        moveCanvasScene(1);
+      });
+
+      canvasSceneNameInput.addEventListener("input", function () {
+        const scene = activeCanvasScene();
+        if (!scene) return;
+        scene.name = canvasSceneNameInput.value;
+        const label = canvasSceneListEl.querySelector(
+          '[data-scene-id="' + scene.id + '"] .cv-scene-name'
+        );
+        if (label) label.textContent = scene.name || "Scene";
+        saveCanvasState();
+      });
+
+      canvasSceneNameInput.addEventListener("change", function () {
+        const scene = activeCanvasScene();
+        if (!scene) return;
+        scene.name = uniqueCanvasSceneName(canvasSceneNameInput.value, scene.id);
+        renderCanvasSceneList();
+        saveCanvasState();
+      });
+
+      canvasSceneNameInput.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        canvasSceneNameInput.blur();
+      });
+
+      canvasLayer.addEventListener("pointerdown", function (event) {
+        if (previewMode !== "canvas" || event.target !== canvasLayer) return;
+        if (!canvasSelectedId) return;
+        canvasSelectedId = null;
+        syncCanvasEditor(null);
+        renderCanvasSourceList();
+        updateCanvasChrome();
+        saveCanvasState();
       });
 
       ["x", "y", "w", "h"].forEach(function (key) {
@@ -3998,10 +4532,32 @@
         if (src) removeCanvasSource(src.id);
       });
 
+      canvasSourceRemoveBtn.addEventListener("click", function () {
+        const src = selectedCanvasSource();
+        if (src) removeCanvasSource(src.id);
+      });
+
       document.addEventListener("keydown", function (event) {
         if (previewMode !== "canvas") return;
         const tag = (event.target && event.target.tagName) || "";
         if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "d") {
+          const src = selectedCanvasSource();
+          if (!src) return;
+          event.preventDefault();
+          duplicateCanvasSource(src);
+          return;
+        }
+
+        if (event.key === "Delete") {
+          const src = selectedCanvasSource();
+          if (!src) return;
+          event.preventDefault();
+          removeCanvasSource(src.id);
+          return;
+        }
+
         const src = selectedCanvasSource();
         if (!src || src.locked) return;
 
@@ -4072,28 +4628,6 @@
         }
       }
 
-      function makeUuid() {
-        if (window.crypto && typeof window.crypto.randomUUID === "function") {
-          return window.crypto.randomUUID();
-        }
-        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (char) {
-          const value = Math.floor(Math.random() * 16);
-          return (char === "x" ? value : (value & 0x3) | 0x8).toString(16);
-        });
-      }
-
-      function uniqueExportName(base, used) {
-        let name = String(base == null ? "" : base).replace(/[\r\n\t]+/g, " ").trim() || "Source";
-        let candidate = name;
-        let copy = 2;
-        while (used.has(candidate.toLowerCase())) {
-          candidate = name + " " + copy;
-          copy++;
-        }
-        used.add(candidate.toLowerCase());
-        return candidate;
-      }
-
       function chatIdForSource(src) {
         if (src.values && src.values.chatId != null) {
           return String(src.values.chatId).trim();
@@ -4136,180 +4670,6 @@
           "?overlay_key=ISI_OVERLAY_KEY";
       }
 
-      function audioDeviceRecord(name, id, uuid, muted) {
-        return {
-          prev_ver: 537001985,
-          name: name,
-          uuid: uuid,
-          id: id,
-          versioned_id: id,
-          settings: {
-            device_id: "default"
-          },
-          mixers: 255,
-          sync: 0,
-          flags: 0,
-          volume: id === "wasapi_input_capture" ? 1.0 : 0.57,
-          balance: 0.5,
-          enabled: true,
-          muted: !!muted,
-          "push-to-mute": false,
-          "push-to-mute-delay": 0,
-          "push-to-talk": false,
-          "push-to-talk-delay": 0,
-          hotkeys: {
-            "libobs.mute": [],
-            "libobs.unmute": [],
-            "libobs.push-to-mute": [],
-            "libobs.push-to-talk": []
-          },
-          deinterlace_mode: 0,
-          deinterlace_field_order: 0,
-          monitoring_type: 0,
-          private_settings: {}
-        };
-      }
-
-      function browserSourceRecord(name, url, width, height, css, options) {
-        const flags = options || {};
-        const settings = {
-          url: url,
-          width: Math.max(1, Math.round(width)),
-          height: Math.max(1, Math.round(height)),
-          shutdown: flags.shutdown !== false,
-          restart_when_active: false,
-          css: css || ""
-        };
-        if (flags.rerouteAudio) settings.reroute_audio = true;
-        return {
-          prev_ver: 537001985,
-          name: name,
-          uuid: makeUuid(),
-          id: "browser_source",
-          versioned_id: "browser_source",
-          settings: settings,
-          mixers: 255,
-          sync: 0,
-          flags: 0,
-          volume: 1.0,
-          balance: 0.5,
-          enabled: true,
-          muted: false,
-          "push-to-mute": false,
-          "push-to-mute-delay": 0,
-          "push-to-talk": false,
-          "push-to-talk-delay": 0,
-          hotkeys: {
-            "libobs.mute": [],
-            "libobs.unmute": [],
-            "libobs.push-to-mute": [],
-            "libobs.push-to-talk": [],
-            "ObsBrowser.Refresh": []
-          },
-          deinterlace_mode: 0,
-          deinterlace_field_order: 0,
-          monitoring_type: 0,
-          private_settings: {}
-        };
-      }
-
-      function sceneItemRecord(src, sourceName, sourceUuid, id, model) {
-        return {
-          name: sourceName,
-          source_uuid: sourceUuid,
-          visible: src.visible,
-          locked: src.locked,
-          rot: 0.0,
-          scale_ref: { x: model.width, y: model.height },
-          align: 5,
-          bounds_type: 0,
-          bounds_align: 0,
-          bounds_crop: false,
-          crop_left: 0,
-          crop_top: 0,
-          crop_right: 0,
-          crop_bottom: 0,
-          id: id,
-          group_item_backup: false,
-          pos: { x: Math.round(src.x), y: Math.round(src.y) },
-          pos_rel: {
-            x: (2 * src.x - model.width) / model.height,
-            y: (2 * src.y / model.height) - 1.0
-          },
-          scale: { x: 1.0, y: 1.0 },
-          scale_rel: { x: 1.0, y: 1.0 },
-          bounds: { x: 0.0, y: 0.0 },
-          bounds_rel: { x: 0.0, y: 0.0 },
-          scale_filter: "disable",
-          blend_method: "default",
-          blend_type: "normal",
-          show_transition: { duration: 300 },
-          hide_transition: { duration: 300 },
-          private_settings: {}
-        };
-      }
-
-      function sceneSourceRecord(name, items) {
-        const hotkeys = { "OBSBasic.SelectScene": [] };
-        items.forEach(function (item) {
-          hotkeys["libobs.show_scene_item." + item.id] = [];
-          hotkeys["libobs.hide_scene_item." + item.id] = [];
-        });
-        return {
-          prev_ver: 537001985,
-          name: name,
-          uuid: makeUuid(),
-          id: "scene",
-          versioned_id: "scene",
-          settings: {
-            custom_size: false,
-            id_counter: items.length,
-            items: items
-          },
-          mixers: 0,
-          sync: 0,
-          flags: 0,
-          volume: 1.0,
-          balance: 0.5,
-          enabled: true,
-          muted: false,
-          "push-to-mute": false,
-          "push-to-mute-delay": 0,
-          "push-to-talk": false,
-          "push-to-talk-delay": 0,
-          hotkeys: hotkeys,
-          deinterlace_mode: 0,
-          deinterlace_field_order: 0,
-          monitoring_type: 0,
-          canvas_uuid: "6c69626f-6273-4c00-9d88-c5136d61696e",
-          private_settings: {}
-        };
-      }
-
-      function exportCollectionName() {
-        const src = selectedCanvasSource() || canvasSources[0];
-        const themeId = src && src.theme ? src.theme : "Canvas";
-        return "Streamoverlay · " + themeId + " · " + canvasState.orientation;
-      }
-
-      function exportFileName() {
-        const src = selectedCanvasSource() || canvasSources[0];
-        const themeId = src && src.theme ? src.theme : "canvas";
-        const now = new Date();
-        const stamp =
-          now.getFullYear() +
-          String(now.getMonth() + 1).padStart(2, "0") +
-          String(now.getDate()).padStart(2, "0") + "-" +
-          String(now.getHours()).padStart(2, "0") +
-          String(now.getMinutes()).padStart(2, "0");
-        const slug = (themeId + "-" + canvasState.orientation)
-          .toLowerCase()
-          .replace(/[^a-z0-9._-]+/g, "-")
-          .replace(/-+/g, "-")
-          .replace(/^-|-$/g, "");
-        return "streamoverlay-" + slug + "-" + stamp + ".json";
-      }
-
       function downloadJsonFile(filename, data) {
         const blob = new Blob([JSON.stringify(data, null, 4)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -4331,9 +4691,27 @@
         canvasExportStatus.hidden = !message;
       }
 
+      function resolveExportPayload(src) {
+        if (src.kind === "scene") {
+          return Promise.resolve({ url: exportUrl(sceneUrlFor(src)), css: "" });
+        }
+        if (src.kind === "chat") {
+          return chatCssForExport(src).then(function (css) {
+            return { url: youtubeChatUrl(src), css: css, shutdown: false };
+          });
+        }
+        return Promise.resolve({
+          url: takoPlaceholderUrl(src),
+          css: "",
+          rerouteAudio: true,
+          shutdown: false
+        });
+      }
+
       function exportCanvasToObs() {
-        if (!canvasSources.length) {
-          setCanvasExportStatus("Canvas kosong — tambahkan source dulu sebelum export.", true);
+        const total = canvasSourceTotal();
+        if (!total) {
+          setCanvasExportStatus("Scene collection kosong — tambahkan source dulu sebelum export.", true);
           return;
         }
 
@@ -4343,127 +4721,72 @@
         setCanvasExportStatus("Menyiapkan scene collection…", false);
 
         const model = canvasModel();
-        const sceneName = "Canvas";
-        const used = new Set([sceneName.toLowerCase()]);
         const warnings = [];
-        const records = [];
-        const items = [];
         let takoPlaceholders = 0;
-        const ordered = canvasSources.slice().sort(function (a, b) {
-          return a.z - b.z;
-        });
+        const jobs = [];
 
-        const jobs = ordered.map(function (src) {
-          if (src.kind === "scene") {
-            return Promise.resolve(exportUrl(sceneUrlFor(src)));
-          }
-          if (src.kind === "chat") {
-            if (!chatIdForSource(src)) {
+        canvasScenes.forEach(function (scene, sceneIndex) {
+          scene.sources.slice().sort(function (a, b) {
+            return a.z - b.z;
+          }).forEach(function (src) {
+            if (src.kind === "chat" && !chatIdForSource(src)) {
               warnings.push('chatId untuk "' + src.label + '" kosong; ganti VIDEO_ID di OBS.');
             }
-            return chatCssForExport(src)
-              .catch(function (err) {
-                warnings.push('CSS "' + src.label + '" gagal dimuat (' + err.message + '); source diekspor tanpa CSS.');
-                return "";
-              })
-              .then(function (css) {
-                return { url: youtubeChatUrl(src), css: css, shutdown: false };
-              });
-          }
-          takoPlaceholders++;
-          return Promise.resolve({
-            url: takoPlaceholderUrl(src),
-            css: "",
-            rerouteAudio: true,
-            shutdown: false
+            if (src.kind === "tako") takoPlaceholders++;
+            const promise = resolveExportPayload(src).catch(function (err) {
+              warnings.push('CSS "' + src.label + '" gagal dimuat (' + err.message + '); source diekspor tanpa CSS.');
+              return { url: youtubeChatUrl(src), css: "", shutdown: false };
+            });
+            jobs.push({ sceneIndex: sceneIndex, source: src, promise: promise });
           });
         });
 
-        Promise.all(jobs)
+        Promise.all(jobs.map(function (job) {
+          return job.promise;
+        }))
           .then(function (results) {
-            ordered.forEach(function (src, index) {
-              const result = results[index];
-              const payload = typeof result === "string"
-                ? { url: result, css: "" }
-                : result;
-              const name = uniqueExportName(src.label, used);
-              const record = browserSourceRecord(
-                name,
-                payload.url,
-                src.w,
-                src.h,
-                payload.css,
-                { rerouteAudio: payload.rerouteAudio, shutdown: payload.shutdown }
-              );
-              records.push(record);
-              items.push(sceneItemRecord(src, name, record.uuid, items.length + 1, model));
+            const exportScenes = canvasScenes.map(function (scene) {
+              return { name: scene.name, sources: [] };
             });
 
-            const sceneRecord = sceneSourceRecord(sceneName, items);
-            const collection = {
-              name: exportCollectionName(),
-              DesktopAudioDevice1: audioDeviceRecord("Desktop Audio", "wasapi_output_capture", makeUuid(), false),
-              DesktopAudioDevice2: audioDeviceRecord("Desktop Audio 2", "wasapi_output_capture", makeUuid(), true),
-              AuxAudioDevice1: audioDeviceRecord("Mic/Aux", "wasapi_input_capture", makeUuid(), true),
-              groups: [],
-              scene_order: [{ name: sceneName }],
-              current_scene: sceneName,
-              current_program_scene: sceneName,
-              canvases: [],
-              current_transition: "Cut",
-              transition_duration: 300,
-              transitions: [],
-              quick_transitions: [
-                { name: "Cut", duration: 300, hotkeys: [], id: 1, fade_to_black: false },
-                { name: "Fade", duration: 300, hotkeys: [], id: 2, fade_to_black: false }
-              ],
-              saved_projectors: [],
-              preview_locked: false,
-              scaling_enabled: false,
-              scaling_level: -10,
-              scaling_off_x: 0.0,
-              scaling_off_y: 0.0,
-              "virtual-camera": {
-                type2: 1,
-                scene: sceneName
-              },
-              modules: {
-                "scripts-tool": [],
-                "output-timer": {
-                  streamTimerHours: 0,
-                  streamTimerMinutes: 0,
-                  streamTimerSeconds: 30,
-                  recordTimerHours: 0,
-                  recordTimerMinutes: 0,
-                  recordTimerSeconds: 30,
-                  autoStartStreamTimer: false,
-                  autoStartRecordTimer: false,
-                  pauseRecordTimer: false
-                },
-                "auto-scene-switcher": {
-                  interval: 300,
-                  non_matching_scene: "",
-                  switch_if_not_matching: false,
-                  active: false,
-                  switches: []
-                },
-                captions: {
-                  source: "",
-                  enabled: false,
-                  lang_id: 1033,
-                  provider: "mssapi"
-                }
-              },
-              resolution: { x: model.width, y: model.height },
-              version: 2,
-              sources: records.concat([sceneRecord])
-            };
+            jobs.forEach(function (job, index) {
+              const payload = results[index];
+              const src = job.source;
+              exportScenes[job.sceneIndex].sources.push({
+                label: src.label,
+                url: payload.url,
+                css: payload.css || "",
+                rerouteAudio: payload.rerouteAudio,
+                shutdown: payload.shutdown,
+                x: src.x,
+                y: src.y,
+                w: src.w,
+                h: src.h,
+                visible: src.visible,
+                locked: src.locked,
+                z: src.z
+              });
+            });
 
-            const filename = exportFileName();
+            const themed = canvasSources.find(function (src) {
+              return src.theme;
+            });
+            const themeId = themed ? themed.theme : "Canvas";
+            const collectionName = obsCollectionName(themeId, canvasState.orientation);
+            const filename = obsFileName(themeId, canvasState.orientation);
+            const active = activeCanvasScene();
+            const collection = buildSceneCollection({
+              scenes: exportScenes,
+              model: model,
+              collectionName: collectionName,
+              currentScene: active ? active.name : undefined
+            });
+
             downloadJsonFile(filename, collection);
             let note =
-              "Export " + filename + " — " + canvasSources.length + " source (" +
-              model.width + "×" + model.height + "). Import di OBS: Scene Collection → Import.";
+              "Export " + filename + " — " + canvasScenes.length + " scene · " + total +
+              " source (" + model.width + "×" + model.height +
+              "). Import di OBS: Scene Collection → Import.";
             if (canvasState.orientation === "portrait") {
               note += " Set Base Canvas Resolution OBS ke 1080×1920 agar posisi source pas.";
             }
@@ -4478,7 +4801,7 @@
           })
           .then(function () {
             canvasExportBtn.textContent = originalLabel;
-            canvasExportBtn.disabled = canvasSources.length === 0;
+            canvasExportBtn.disabled = canvasSourceTotal() === 0;
           });
       }
 

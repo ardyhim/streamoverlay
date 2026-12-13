@@ -197,6 +197,94 @@ describe('source records', () => {
   })
 })
 
+describe('multi-scene', () => {
+  const scenes = [
+    {
+      name: 'Opening',
+      sources: [
+        exportSource({ label: 'Overlay', url: 'https://example.test/opening', z: 1 }),
+        exportSource({ label: 'Chat', url: 'https://example.test/chat', x: 1400, y: 60, w: 420, h: 900, z: 2 })
+      ]
+    },
+    {
+      name: 'Gameplay',
+      sources: [
+        exportSource({ label: 'Overlay', url: 'https://example.test/game', z: 1 }),
+        exportSource({ label: 'Tako', url: 'https://example.test/tako', x: 560, y: 140, w: 800, h: 800, z: 2 })
+      ]
+    }
+  ]
+
+  const multi = buildSceneCollection({
+    scenes,
+    model,
+    collectionName: 'Streamoverlay · Multi · landscape',
+    currentScene: 'Gameplay',
+    uuid: uuidSeq()
+  })
+
+  it('mengekspor semua scene sesuai urutan daftar', () => {
+    expect(multi.scene_order).toEqual([{ name: 'Opening' }, { name: 'Gameplay' }])
+    expect(multi.current_scene).toBe('Gameplay')
+    expect(multi.current_program_scene).toBe('Gameplay')
+    expect(multi.sources.filter((source) => source.id === 'scene')).toHaveLength(2)
+  })
+
+  it('memberi nama source unik lintas scene dan item menunjuk record yang benar', () => {
+    const sceneRecords = multi.sources.filter((source) => source.id === 'scene') as unknown as Array<{
+      name: string
+      settings: { items: Array<{ id: number; name: string; source_uuid: string }> }
+    }>
+    expect(sceneRecords.map((scene) => scene.name)).toEqual(['Opening', 'Gameplay'])
+    expect(sceneRecords[0].settings.items.map((item) => [item.id, item.name])).toEqual([
+      [1, 'Overlay'],
+      [2, 'Chat']
+    ])
+    expect(sceneRecords[1].settings.items.map((item) => [item.id, item.name])).toEqual([
+      [1, 'Overlay 2'],
+      [2, 'Tako']
+    ])
+
+    const browser = multi.sources.filter((source) => source.id === 'browser_source') as unknown as Array<{
+      uuid: string
+      name: string
+    }>
+    for (const scene of sceneRecords) {
+      for (const item of scene.settings.items) {
+        expect(browser.find((source) => source.uuid === item.source_uuid)?.name).toBe(item.name)
+      }
+    }
+  })
+
+  it('membuat nama scene unik dan memetakan scene aktif ke nama hasil normalisasi', () => {
+    const duplicate = buildSceneCollection({
+      scenes: [
+        { name: 'Scene', sources: [] },
+        { name: 'Scene', sources: [] }
+      ],
+      model,
+      collectionName: 'x',
+      currentScene: 'Scene',
+      uuid: uuidSeq()
+    })
+    expect(duplicate.scene_order).toEqual([{ name: 'Scene' }, { name: 'Scene 2' }])
+    expect(duplicate.current_scene).toBe('Scene')
+    expect(duplicate.sources.filter((source) => source.id === 'scene')).toHaveLength(2)
+  })
+
+  it('mendukung scene tanpa source', () => {
+    const empty = buildSceneCollection({
+      scenes: [{ name: 'Kosong', sources: [] }],
+      model,
+      collectionName: 'x',
+      uuid: uuidSeq()
+    })
+    expect(empty.scene_order).toEqual([{ name: 'Kosong' }])
+    expect(empty.sources.filter((source) => source.id === 'browser_source')).toHaveLength(0)
+    expect(empty.sources).toHaveLength(1)
+  })
+})
+
 describe('penamaan', () => {
   it('uniqueExportName menambahkan sufiks dan tidak peka huruf besar/kecil', () => {
     const used = new Set<string>()
