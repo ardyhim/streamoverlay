@@ -24,8 +24,12 @@ npm run preview  # cek hasil build
 ## Struktur
 
 ```
-public/<Tema>/            overlay statis: scene HTML, livechat*.css, tako/*.html
-src/lib/                  logika builder murni + test
+index.html                entry Vite: shell tipis yang me-mount src/main.ts
+src/main.ts               bootstrap Svelte 5
+src/App.svelte            layout halaman (header, builder, galeri, catatan)
+src/app.css               seluruh stylesheet builder
+src/components/           UI Svelte: Builder, Gallery, PreviewStage, Canvas*, field panel
+src/lib/                  logika builder murni + state reaktif + test
 src/generated/themes.json manifest registry (di-commit, dibuat ulang saat dev/build)
 scripts/themes.curated.json  label, deskripsi, urutan scene, penanda stylesheet
 scripts/build-manifest.mjs   penggabung isi public/ + data kurasi
@@ -70,11 +74,13 @@ Scene baru di tema yang **sudah dikurasi** tetap harus ditambahkan ke
 | `src/lib/tako.ts` | pengisian placeholder Tako dengan data dummy |
 | `src/lib/chat-preview.ts` | markup live chat tiruan untuk preview CSS |
 | `src/lib/builder-notes.ts` | catatan kombinasi parameter di params builder |
+| `src/lib/builder-state.svelte.ts` | state reaktif Svelte 5: mode, parameter, preview, scene/source, localStorage, export |
 | `src/lib/canvas.ts` | geometri kanvas, snap, layer, helper scene collection |
 | `src/lib/obs-export.ts` | penyusun scene collection OBS (JSON) |
 
-Semua modul bebas DOM dan diuji lewat Vitest. `obs-export.test.ts` memvalidasi bentuk JSON
-terhadap `public/Droplets/obs.json` sebagai referensi skema.
+Semua modul logika bebas DOM dan diuji lewat Vitest. `obs-export.test.ts` memvalidasi bentuk JSON
+terhadap `public/Droplets/obs.json` sebagai referensi skema. `builder-state.svelte.ts`
+menghubungkan modul murni ke browser; komponen Svelte hanya mengurus markup dan interaksi.
 
 ## Canvas (OBS)
 
@@ -110,9 +116,9 @@ memakai `BASE=/${{ github.event.repository.name }}/` agar cocok untuk project si
 
 ## Status transisi
 
-`index.html` lama masih menjadi entry builder, tetapi daftar tema untuk galeri, params
-builder, dan canvas dibaca dari `src/lib/themes.ts` (manifest
-`src/generated/themes.json`). Canvas mode sudah memakai `buildSceneCollection()` dari
-`src/lib/obs-export.ts` untuk export seluruh scene collection. Modul lain di `src/lib/`
-(params, URL, tako, chat-preview) masih dipakai lewat salinan inline; port UI ke Svelte
-direncanakan sebagai fase terpisah.
+`index.html` sekarang hanya shell Vite; seluruh UI builder hidup di komponen Svelte 5 di
+`src/components/` dengan state terpusat di `src/lib/builder-state.svelte.ts`. Daftar tema
+untuk galeri, params builder, dan canvas dibaca dari `src/lib/themes.ts` (manifest
+`src/generated/themes.json`). Canvas mode memakai `buildSceneCollection()` dari
+`src/lib/obs-export.ts` untuk export seluruh scene collection. Tidak ada lagi salinan
+inline logika builder di `index.html`.

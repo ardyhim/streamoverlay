@@ -20,10 +20,12 @@ Galeri: https://ardyhim.github.io/streamoverlay/
 
 ```
 public/<Tema>/   overlay statis (HTML, CSS, Tako) — tanpa build step
-src/lib/         logika builder murni + test
+src/lib/         logika builder murni + state reaktif + test
+src/components/  komponen UI Svelte 5
+src/app.css      stylesheet builder
 scripts/         kurasi tema dan generator manifest
 docs/            dokumentasi proyek dan panduan overlay
-index.html       entry builder saat ini
+index.html       shell Vite yang me-mount src/main.ts
 ```
 
 Overlay tinggal di `public/` sehingga URL hasil build tetap
