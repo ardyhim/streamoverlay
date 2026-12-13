@@ -6,6 +6,9 @@ import {
   canvasModel,
   clampBox,
   createScene,
+  cropByDelta,
+  cropByHandle,
+  cropOf,
   duplicateScene,
   moveLayer,
   moveScene,
@@ -18,6 +21,7 @@ import {
   activeScene,
   snapMove,
   sourceById,
+  sourceContentSize,
   uniqueSceneName,
   type CanvasScene,
   type CanvasSource
@@ -92,6 +96,57 @@ describe('clampBox', () => {
       w: 400,
       h: 300
     })
+  })
+})
+
+describe('crop', () => {
+  const model = { width: 1920, height: 1080 }
+  const box = { x: 0, y: 0, w: 400, h: 300 }
+
+  it('menormalkan nilai crop bawaan dan negatif', () => {
+    expect(cropOf({})).toEqual({ left: 0, top: 0, right: 0, bottom: 0 })
+    expect(cropOf({ cropLeft: -20, cropTop: 12.6, cropRight: 3.2, cropBottom: 0 })).toEqual({
+      left: 0,
+      top: 13,
+      right: 3,
+      bottom: 0
+    })
+  })
+
+  it('ukuran konten tetap sama saat crop ditambah', () => {
+    const result = cropByHandle(box, 'w', 100, 0, model)
+    expect(result).toMatchObject({ x: 100, y: 0, w: 300, h: 300, cropLeft: 100, cropRight: 0 })
+    expect(sourceContentSize(result)).toEqual({ width: 400, height: 300 })
+  })
+
+  it('crop kanan dan bawah menggerakkan tepi tanpa menggeser posisi', () => {
+    const right = cropByHandle(box, 'e', -100, 0, model)
+    expect(right).toMatchObject({ x: 0, y: 0, w: 300, h: 300, cropRight: 100 })
+    const bottom = cropByHandle(box, 's', 0, -100, model)
+    expect(bottom).toMatchObject({ x: 0, y: 0, w: 400, h: 200, cropBottom: 100 })
+  })
+
+  it('crop pojok menggabungkan dua sisi', () => {
+    const result = cropByHandle(box, 'nw', 50, 40, model)
+    expect(result).toMatchObject({ x: 50, y: 40, w: 350, h: 260, cropLeft: 50, cropTop: 40 })
+  })
+
+  it('tidak mengecilkan source di bawah ukuran minimum', () => {
+    const result = cropByHandle(box, 'w', 1000, 0, model)
+    expect(result.w).toBe(MIN_SOURCE_SIZE)
+    expect(result.cropLeft).toBe(400 - MIN_SOURCE_SIZE)
+  })
+
+  it('membuka crop kembali dibatasi tepi kanvas', () => {
+    const cropped = { ...box, x: 20, y: 20, cropLeft: 50, cropTop: 50 }
+    const result = cropByDelta(cropped, { left: -100, top: -100 }, model)
+    expect(result).toMatchObject({ x: 0, y: 0, w: 420, h: 320, cropLeft: 30, cropTop: 30 })
+  })
+
+  it('cropByDelta dipakai untuk reset semua sisi', () => {
+    const cropped = { ...box, x: 100, y: 80, w: 200, h: 140, cropLeft: 100, cropTop: 80, cropRight: 100, cropBottom: 80 }
+    const result = cropByDelta(cropped, { left: -100, top: -80, right: -100, bottom: -80 }, model)
+    expect(result).toMatchObject({ x: 0, y: 0, w: 400, h: 300, cropLeft: 0, cropTop: 0, cropRight: 0, cropBottom: 0 })
   })
 })
 

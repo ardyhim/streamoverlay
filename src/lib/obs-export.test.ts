@@ -154,6 +154,42 @@ describe('source records', () => {
     expect(record.settings).toMatchObject({ width: 1, height: 1 })
   })
 
+  it('menerjemahkan crop ke ukuran konten browser source dan crop scene item', () => {
+    const cropped = buildSceneCollection({
+      sources: [
+        exportSource({
+          label: 'Crop',
+          url: 'x',
+          x: 100,
+          y: 80,
+          w: 400,
+          h: 300,
+          cropLeft: 100,
+          cropTop: 80,
+          cropRight: 100,
+          cropBottom: 80
+        })
+      ],
+      model,
+      collectionName: 'x',
+      uuid: uuidSeq()
+    })
+    const browser = cropped.sources.find((source) => source.id === 'browser_source') as unknown as {
+      settings: { width: number; height: number }
+    }
+    const scene = cropped.sources.find((source) => source.id === 'scene') as unknown as {
+      settings: { items: Array<Record<string, unknown>> }
+    }
+    expect(browser.settings).toMatchObject({ width: 600, height: 460 })
+    expect(scene.settings.items[0]).toMatchObject({
+      crop_left: 100,
+      crop_top: 80,
+      crop_right: 100,
+      crop_bottom: 80,
+      pos: { x: 100, y: 80 }
+    })
+  })
+
   it('menulis posisi dan pos_rel sesuai kanvas', () => {
     const scene = collection.sources.find((source) => source.id === 'scene') as unknown as {
       settings: { items: Array<Record<string, unknown>> }
