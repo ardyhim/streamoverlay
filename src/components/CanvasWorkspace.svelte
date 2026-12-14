@@ -2,7 +2,7 @@
   import { tick } from 'svelte'
   import { builder } from '../lib/builder-state.svelte.ts'
   import { kindLabel, type PickerOption } from '../lib/themes.ts'
-  import type { Box, CropKey, SourceKind } from '../lib/canvas.ts'
+  import type { Box, CropKey, SourceKind, SourceOptionKey } from '../lib/canvas.ts'
 
   let pickerKind = $state<SourceKind | null>(null)
   let pickerOptions = $state<PickerOption[]>([])
@@ -160,6 +160,10 @@
   function lockedChange(event: Event) {
     if (selected) builder.setSourceLocked(selected.id, inputValue(event) === '1')
   }
+
+  function optionChange(key: SourceOptionKey, event: Event) {
+    builder.setSourceOption(key, (event.currentTarget as HTMLInputElement).checked)
+  }
 </script>
 
 <div class="tako-fields" id="canvas-fields">
@@ -167,7 +171,7 @@
     Workspace ini meniru OBS: buat beberapa <strong>scene</strong>, lalu tambahkan
     <strong>Overlay</strong>, <strong>Live chat</strong>, atau <strong>Tako</strong> sebagai
     source di scene aktif. Pindah scene dari panel kiri; source punya visibilitas, kunci
-    posisi, dan urutan layer sendiri. Geser atau tarik handle di kanvas untuk mengatur
+    posisi, urutan layer, dan opsi browser source sendiri. Geser atau tarik handle di kanvas untuk mengatur
     posisi/ukuran, tahan <kbd>Alt</kbd> lalu tarik handle tepi untuk crop seperti di OBS,
     dan export seluruh scene collection ke OBS lewat tombol di atas.
   </p>
@@ -571,6 +575,36 @@
               <option value="0">tidak</option>
               <option value="1">ya</option>
             </select>
+          </div>
+          <div class="field span-2 cv-options">
+            <span class="cv-options-title">Opsi browser source</span>
+            <label class="cv-check" for="cv-control-audio">
+              <input
+                id="cv-control-audio"
+                type="checkbox"
+                checked={selected.controlAudio ?? false}
+                onchange={(event) => optionChange('controlAudio', event)}
+              />
+              Control audio via OBS
+            </label>
+            <label class="cv-check" for="cv-shutdown">
+              <input
+                id="cv-shutdown"
+                type="checkbox"
+                checked={selected.shutdown ?? false}
+                onchange={(event) => optionChange('shutdown', event)}
+              />
+              Shutdown source when not visible
+            </label>
+            <label class="cv-check" for="cv-refresh-active">
+              <input
+                id="cv-refresh-active"
+                type="checkbox"
+                checked={selected.refreshWhenActive ?? false}
+                onchange={(event) => optionChange('refreshWhenActive', event)}
+              />
+              Refresh browser when scene becomes active
+            </label>
           </div>
           <div class="field span-2">
             <span class="field-spacer" aria-hidden="true">&nbsp;</span>

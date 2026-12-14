@@ -9,6 +9,7 @@ import {
   cropByDelta,
   cropByHandle,
   cropOf,
+  defaultSourceOptions,
   duplicateScene,
   moveLayer,
   moveScene,
@@ -147,6 +148,26 @@ describe('crop', () => {
     const cropped = { ...box, x: 100, y: 80, w: 200, h: 140, cropLeft: 100, cropTop: 80, cropRight: 100, cropBottom: 80 }
     const result = cropByDelta(cropped, { left: -100, top: -80, right: -100, bottom: -80 }, model)
     expect(result).toMatchObject({ x: 0, y: 0, w: 400, h: 300, cropLeft: 0, cropTop: 0, cropRight: 0, cropBottom: 0 })
+  })
+})
+
+describe('defaultSourceOptions', () => {
+  it('mengikuti perilaku export lama per jenis source', () => {
+    expect(defaultSourceOptions('scene')).toEqual({
+      controlAudio: false,
+      shutdown: true,
+      refreshWhenActive: false
+    })
+    expect(defaultSourceOptions('chat')).toEqual({
+      controlAudio: false,
+      shutdown: false,
+      refreshWhenActive: false
+    })
+    expect(defaultSourceOptions('tako')).toEqual({
+      controlAudio: true,
+      shutdown: false,
+      refreshWhenActive: false
+    })
   })
 })
 

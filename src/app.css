@@ -813,6 +813,46 @@
       text-transform: uppercase;
     }
 
+    .cv-options {
+      gap: 0.3rem;
+      padding: 0.15rem 0;
+    }
+
+    .cv-options-title {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field .cv-check {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .field .cv-check input[type='checkbox'] {
+      flex: none;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin: 0;
+      padding: 0;
+      border: 0.12rem solid var(--ink);
+      background: var(--cream);
+      accent-color: var(--blue);
+      appearance: auto;
+      -webkit-appearance: auto;
+      cursor: pointer;
+    }
+
     @media (max-width: 62rem) {
       .canvas-main {
         grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1fr);

@@ -97,6 +97,9 @@ Mode **Canvas** di builder meniru OBS, bukan sekadar menghasilkan JSON.
   bisa diatur lewat field Crop kiri/atas/kanan/bawah dan di-reset dengan tombol
   **Reset crop**. Nilai crop disimpan bersama source dan diekspor ke `crop_left`,
   `crop_top`, `crop_right`, `crop_bottom` pada scene item OBS.
+- Opsi browser source seperti OBS: **Control audio via OBS**, **Shutdown source when
+  not visible**, dan **Refresh browser when scene becomes active**. Nilainya disimpan
+  bersama source dan diekspor ke `reroute_audio`, `shutdown`, dan `restart_when_active`.
 - **Export OBS** menulis seluruh scene ke satu *scene collection* (nama unik,
   `scene_order`, `current_scene`) memakai `buildSceneCollection()` dari
   `src/lib/obs-export.ts`. URL/CSS di-resolve per source, termasuk CSS live chat dan

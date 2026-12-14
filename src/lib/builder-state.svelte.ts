@@ -51,6 +51,7 @@ import {
   createScene,
   cropByDelta,
   cropOf,
+  defaultSourceOptions,
   duplicateScene,
   moveLayer,
   moveScene,
@@ -69,7 +70,8 @@ import {
   type CropKey,
   type CroppedBox,
   type SourceCrop,
-  type SourceKind
+  type SourceKind,
+  type SourceOptionKey
 } from './canvas.ts'
 import {
   buildSceneCollection,
@@ -230,6 +232,8 @@ function sanitizeSource(
   crop.top = Math.min(crop.top, model.height)
   crop.bottom = Math.min(crop.bottom, model.height)
 
+  const options = defaultSourceOptions(kind)
+
   return {
     id: item.id,
     kind,
@@ -247,7 +251,14 @@ function sanitizeSource(
     cropLeft: crop.left,
     cropTop: crop.top,
     cropRight: crop.right,
-    cropBottom: crop.bottom
+    cropBottom: crop.bottom,
+    controlAudio:
+      typeof item.controlAudio === 'boolean' ? item.controlAudio : options.controlAudio,
+    shutdown: typeof item.shutdown === 'boolean' ? item.shutdown : options.shutdown,
+    refreshWhenActive:
+      typeof item.refreshWhenActive === 'boolean'
+        ? item.refreshWhenActive
+        : options.refreshWhenActive
   }
 }
 
@@ -1060,7 +1071,10 @@ class BuilderState {
               cropLeft: source.cropLeft ?? 0,
               cropTop: source.cropTop ?? 0,
               cropRight: source.cropRight ?? 0,
-              cropBottom: source.cropBottom ?? 0
+              cropBottom: source.cropBottom ?? 0,
+              controlAudio: source.controlAudio ?? false,
+              shutdown: source.shutdown ?? false,
+              refreshWhenActive: source.refreshWhenActive ?? false
             }))
           }))
         })
@@ -1220,6 +1234,7 @@ class BuilderState {
       z: nextZ(scene.sources),
       visible: true,
       locked: false,
+      ...defaultSourceOptions(kind),
       ...box
     }
     scene.sources.push(source)
@@ -1353,6 +1368,13 @@ class BuilderState {
     this.save()
   }
 
+  setSourceOption(key: SourceOptionKey, value: boolean): void {
+    const source = this.selectedSource
+    if (!source) return
+    source[key] = value
+    this.save()
+  }
+
   updateSourceChatId(value: string): void {
     const source = this.selectedSource
     if (!source || source.kind !== 'chat') return
@@ -1443,7 +1465,7 @@ class BuilderState {
     const jobs: Array<{
       sceneIndex: number
       source: CanvasSource
-      promise: Promise<{ url: string; css: string; rerouteAudio?: boolean; shutdown?: boolean }>
+      promise: Promise<{ url: string; css: string }>
     }> = []
 
     this.scenes.forEach((scene, sceneIndex) => {
@@ -1456,7 +1478,7 @@ class BuilderState {
           }
           if (source.kind === 'tako') takoPlaceholders++
 
-          let promise: Promise<{ url: string; css: string; rerouteAudio?: boolean; shutdown?: boolean }>
+          let promise: Promise<{ url: string; css: string }>
           if (source.kind === 'scene') {
             const url = resolveUrl(
               sceneUrl(source.theme, source.file, source.values),
@@ -1467,8 +1489,7 @@ class BuilderState {
             promise = getChatCss(source.theme + '/' + source.file)
               .then((css) => ({
                 url: youtubeChatUrl(source, this.chatId),
-                css,
-                shutdown: false
+                css
               }))
               .catch((error: unknown) => {
                 warnings.push(
@@ -1476,14 +1497,12 @@ class BuilderState {
                     (error instanceof Error ? error.message : String(error)) +
                     '); source diekspor tanpa CSS.'
                 )
-                return { url: youtubeChatUrl(source, this.chatId), css: '', shutdown: false }
+                return { url: youtubeChatUrl(source, this.chatId), css: '' }
               })
           } else {
             promise = Promise.resolve({
               url: takoPlaceholderUrl(source.file),
-              css: '',
-              rerouteAudio: true,
-              shutdown: false
+              css: ''
             })
           }
           jobs.push({ sceneIndex, source, promise })
@@ -1504,8 +1523,9 @@ class BuilderState {
           label: source.label,
           url: payload.url,
           css: payload.css || '',
-          rerouteAudio: payload.rerouteAudio,
-          shutdown: payload.shutdown,
+          rerouteAudio: source.controlAudio ?? false,
+          shutdown: source.shutdown ?? false,
+          refreshWhenActive: source.refreshWhenActive ?? false,
           x: source.x,
           y: source.y,
           w: source.w,

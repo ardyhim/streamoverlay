@@ -31,6 +31,30 @@ export interface CanvasProject {
 export type CanvasOrientation = 'landscape' | 'portrait'
 export type SourceKind = 'scene' | 'chat' | 'tako'
 
+export interface SourceOptions {
+  /** Control audio via OBS (setting `reroute_audio`). */
+  controlAudio: boolean
+  /** Shutdown source when not visible (setting `shutdown`). */
+  shutdown: boolean
+  /** Refresh browser when scene becomes active (setting `restart_when_active`). */
+  refreshWhenActive: boolean
+}
+
+export const SOURCE_OPTION_KEYS = ['controlAudio', 'shutdown', 'refreshWhenActive'] as const
+export type SourceOptionKey = (typeof SOURCE_OPTION_KEYS)[number]
+
+/**
+ * Default opsi browser source per jenis, mengikuti perilaku export sebelumnya:
+ * overlay scene dimatikan saat tidak terlihat, sedangkan audio Tako dikendalikan OBS.
+ */
+export function defaultSourceOptions(kind: SourceKind): SourceOptions {
+  return {
+    controlAudio: kind === 'tako',
+    shutdown: kind === 'scene',
+    refreshWhenActive: false
+  }
+}
+
 export const CANVAS_PRESETS: Record<CanvasOrientation, CanvasModel> = {
   landscape: { width: 1920, height: 1080 },
   portrait: { width: 1080, height: 1920 }
@@ -54,6 +78,10 @@ export interface CanvasSource extends Box {
   cropTop?: number
   cropRight?: number
   cropBottom?: number
+  /** Opsi browser source OBS; lihat `defaultSourceOptions`. */
+  controlAudio?: boolean
+  shutdown?: boolean
+  refreshWhenActive?: boolean
 }
 
 export const CROP_KEYS = ['cropLeft', 'cropTop', 'cropRight', 'cropBottom'] as const

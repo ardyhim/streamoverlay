@@ -37,6 +37,9 @@ const sources = [
     y: 0,
     w: 1920,
     h: 1080,
+    shutdown: true,
+    rerouteAudio: true,
+    refreshWhenActive: true,
     z: 1
   }),
   exportSource({
@@ -121,7 +124,7 @@ describe('source records', () => {
     expect(names).toEqual(['Overlay · Droplets', 'Overlay · Droplets 2', 'Tako · Droplets'])
   })
 
-  it('menyimpan url, ukuran, css, dan opsi audio/shutdown', () => {
+  it('menyimpan url, ukuran, css, dan opsi browser source', () => {
     const browserSources = collection.sources.filter((source) => source.id === 'browser_source') as unknown as Array<{
       name: string
       settings: Record<string, unknown>
@@ -131,14 +134,36 @@ describe('source records', () => {
       url: 'https://ardyhim.github.io/streamoverlay/Droplets/starting.html?streamer=jaden',
       width: 1920,
       height: 1080,
-      shutdown: true
+      shutdown: true,
+      restart_when_active: true,
+      reroute_audio: true
     })
 
     const chat = browserSources.find((source) => source.name === 'Overlay · Droplets 2')
-    expect(chat?.settings).toMatchObject({ width: 420, height: 900, shutdown: false, css: '.foo{}' })
+    expect(chat?.settings).toMatchObject({
+      width: 420,
+      height: 900,
+      shutdown: false,
+      restart_when_active: false,
+      css: '.foo{}'
+    })
 
     const tako = browserSources.find((source) => source.name === 'Tako · Droplets')
     expect(tako?.settings).toMatchObject({ reroute_audio: true, shutdown: false })
+  })
+
+  it('mematikan opsi browser source bila tidak diisi', () => {
+    const defaults = buildSceneCollection({
+      sources: [exportSource({ label: 'Default', url: 'x' })],
+      model,
+      collectionName: 'x',
+      uuid: uuidSeq()
+    })
+    const record = defaults.sources.find((source) => source.id === 'browser_source') as unknown as {
+      settings: Record<string, unknown>
+    }
+    expect(record.settings).toMatchObject({ shutdown: false, restart_when_active: false })
+    expect(record.settings.reroute_audio).toBeUndefined()
   })
 
   it('membulatkan ukuran minimal 1 piksel', () => {

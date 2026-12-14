@@ -16,6 +16,8 @@ export interface ExportSource extends Box {
   css?: string
   rerouteAudio?: boolean
   shutdown?: boolean
+  /** Refresh browser when scene becomes active (`restart_when_active`). */
+  refreshWhenActive?: boolean
   /** Crop source seperti Alt-drag OBS, dalam piksel konten. */
   cropLeft?: number
   cropTop?: number
@@ -114,8 +116,8 @@ function browserSourceRecord(source: ExportSource, name: string, uuid: string) {
     url: source.url,
     width: Math.max(1, Math.round(source.w + cropLeft + cropRight)),
     height: Math.max(1, Math.round(source.h + cropTop + cropBottom)),
-    shutdown: source.shutdown !== false,
-    restart_when_active: false,
+    shutdown: source.shutdown === true,
+    restart_when_active: source.refreshWhenActive === true,
     css: source.css ?? ''
   }
   if (source.rerouteAudio) settings.reroute_audio = true
