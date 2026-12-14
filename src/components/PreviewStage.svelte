@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import { builder, CHAT_CANVAS } from '../lib/builder-state.svelte.ts'
   import { clampBox, type Box } from '../lib/canvas.ts'
   import { withCacheBust } from '../lib/url.ts'
@@ -39,7 +39,9 @@
     if (builder.mode !== 'scene') return
     const url = builder.scenePreviewUrl
     void builder.refreshToken
-    const delay = sceneSrc ? 400 : 0
+    // Jangan baca `sceneSrc` secara reaktif: efek ini menulisnya lewat timer,
+    // dan dependency pada tulisannya sendiri membuat iframe reload tanpa henti.
+    const delay = untrack(() => sceneSrc) ? 400 : 0
     const timer = setTimeout(() => {
       sceneSrc = withCacheBust(url, Date.now())
     }, delay)
