@@ -64,7 +64,14 @@ export const CANVAS_PRESETS: Record<CanvasOrientation, CanvasModel> = {
 export const MIN_SOURCE_SIZE = 80
 
 export interface CanvasSource extends Box {
+  /** ID scene item; unik per kemunculan di scene. */
   id: string
+  /**
+   * ID sumber OBS yang bisa dipakai bersama lintas scene. Semua scene item
+   * dengan `sourceId` sama berbagi URL, tema, nilai, dan opsi browser source;
+   * posisi, ukuran, crop, visibilitas, dan layer tetap milik scene item.
+   */
+  sourceId?: string
   kind: SourceKind
   label: string
   theme: string
@@ -272,6 +279,11 @@ export function orderedByLayer(sources: readonly CanvasSource[]): CanvasSource[]
 export function sourceById(sources: readonly CanvasSource[], id: string | null): CanvasSource | null {
   if (!id) return null
   return sources.find((source) => source.id === id) ?? null
+}
+
+/** Identitas sumber bersama; source lama tanpa `sourceId` dianggap mandiri. */
+export function sourceKey(source: Pick<CanvasSource, 'id' | 'sourceId'>): string {
+  return source.sourceId || source.id
 }
 
 /** Tukar z dengan tetangga layer; `direction` 1 = naik, -1 = turun. */

@@ -10,8 +10,10 @@
   let pickerLeft = $state(-9999)
   let pickerTop = $state(-9999)
   let pickerEl = $state<HTMLDivElement | null>(null)
+  let existingOpen = $state(false)
 
   const activeScene = $derived(builder.activeCanvasScene)
+  const referenceSources = $derived(builder.referenceSources)
   const activeIndex = $derived(
     builder.scenes.findIndex((scene) => scene.id === builder.activeSceneId)
   )
@@ -36,6 +38,7 @@
   }
 
   async function openPicker(kind: SourceKind, event: MouseEvent) {
+    existingOpen = false
     if (pickerKind === kind) {
       closePicker()
       return
@@ -79,6 +82,16 @@
     if (kind) builder.addSource(kind, { theme: option.theme, file: option.file })
   }
 
+  function toggleExisting() {
+    closePicker()
+    existingOpen = !existingOpen
+  }
+
+  function chooseExisting(sourceId: string) {
+    existingOpen = false
+    builder.referenceSource(sourceId)
+  }
+
   function pickerKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
       closePicker()
@@ -108,6 +121,25 @@
     }
     const onKeydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closePicker()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeydown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeydown)
+    }
+  })
+
+  $effect(() => {
+    if (!existingOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null
+      if (target?.closest?.('#cv-existing-picker')) return
+      if (target?.closest?.('[data-cv-existing]')) return
+      existingOpen = false
+    }
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') existingOpen = false
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeydown)
@@ -171,9 +203,11 @@
     Workspace ini meniru OBS: buat beberapa <strong>scene</strong>, lalu tambahkan
     <strong>Overlay</strong>, <strong>Live chat</strong>, atau <strong>Tako</strong> sebagai
     source di scene aktif. Pindah scene dari panel kiri; source punya visibilitas, kunci
-    posisi, urutan layer, dan opsi browser source sendiri. Geser atau tarik handle di kanvas untuk mengatur
-    posisi/ukuran, tahan <kbd>Alt</kbd> lalu tarik handle tepi untuk crop seperti di OBS,
-    dan export seluruh scene collection ke OBS lewat tombol di atas.
+    posisi, urutan layer, dan opsi browser source sendiri. Pakai <strong>+ Existing</strong>
+    untuk memakai source yang sama di scene lain: URL, opsi audio, dan pengaturannya
+    dibagi, sedangkan posisi/crop tetap per scene. Geser atau tarik handle di kanvas untuk
+    mengatur posisi/ukuran, tahan <kbd>Alt</kbd> lalu tarik handle tepi untuk crop seperti
+    di OBS, dan export seluruh scene collection ke OBS lewat tombol di atas.
   </p>
   <div class="field">
     <label for="cv-ratio">Kanvas</label>
@@ -370,6 +404,16 @@
           <button
             class="btn btn--tiny"
             type="button"
+            id="cv-source-existing"
+            data-cv-existing
+            title="Tambah source yang sudah ada — audio dan pengaturannya tetap satu sumber"
+            onclick={toggleExisting}
+          >
+            + Existing
+          </button>
+          <button
+            class="btn btn--tiny"
+            type="button"
             id="cv-source-remove"
             title="Hapus source terpilih"
             disabled={!selected}
@@ -378,6 +422,43 @@
             − Hapus
           </button>
         </div>
+        {#if existingOpen}
+          <div
+            class="cv-existing"
+            id="cv-existing-picker"
+            role="dialog"
+            aria-label="Tambah source yang sudah ada"
+          >
+            <p class="cv-existing-head">
+              Pilih source yang sudah ada — audio &amp; pengaturan dibagi, posisi tetap per scene
+            </p>
+            {#if referenceSources.length}
+              {#each referenceSources as entry (entry.sourceId)}
+                <button
+                  class="cv-existing-item"
+                  type="button"
+                  disabled={entry.inActiveScene}
+                  title={entry.inActiveScene
+                    ? 'Source ini sudah ada di scene aktif'
+                    : 'Tambahkan ' + entry.label + ' ke scene aktif'}
+                  onclick={() => chooseExisting(entry.sourceId)}
+                >
+                  <span class="cv-existing-main">
+                    <strong>{entry.label}</strong>
+                    <small>{kindLabel(entry.kind)} · {entry.theme}/{entry.file}</small>
+                  </span>
+                  <small class="cv-existing-scenes">
+                    {entry.inActiveScene ? 'sudah di scene ini' : entry.sceneNames.join(' · ')}
+                  </small>
+                </button>
+              {/each}
+            {:else}
+              <p class="cv-existing-empty">
+                Belum ada source. Tambahkan source baru dulu, lalu pakai ulang di scene lain.
+              </p>
+            {/if}
+          </div>
+        {/if}
         <ol class="cv-list" id="cv-sources">
           {#each builder.sourceRows as row (row.id)}
             <li class="cv-row" class:is-selected={row.id === builder.selectedId} data-id={row.id}>
@@ -389,6 +470,14 @@
               >
                 <span class="cv-kind">{row.short}</span>
                 <span class="cv-name">{row.label}</span>
+                {#if row.sharedCount > 1}
+                  <span
+                    class="cv-shared"
+                    title="Dipakai di {row.sharedCount} scene; audio dan pengaturan satu sumber"
+                  >
+                    ⇄{row.sharedCount}
+                  </span>
+                {/if}
               </button>
               <button
                 class="cv-mini"
@@ -439,6 +528,13 @@
           <p class="cv-props-title" id="cv-props-title">
             {kindLabel(selected.kind)} — {selected.theme}/{selected.file}
           </p>
+          {#if builder.selectedSharedCount > 1}
+            <p class="cv-shared-note">
+              Source ini dipakai di {builder.selectedSharedCount} scene. Perubahan nama,
+              tema, URL, dan opsi browser source berlaku untuk semuanya; posisi, ukuran,
+              crop, dan layer tetap per scene.
+            </p>
+          {/if}
           <div class="field span-2">
             <label for="cv-label">Nama source</label>
             <input

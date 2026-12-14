@@ -317,6 +317,77 @@ describe('multi-scene', () => {
     }
   })
 
+  it('menggabungkan sourceKey sama menjadi satu browser source lintas scene', () => {
+    const shared = buildSceneCollection({
+      scenes: [
+        {
+          name: 'Scene 1',
+          sources: [
+            exportSource({
+              label: 'Overlay',
+              sourceKey: 'shared-overlay',
+              url: 'https://example.test/overlay',
+              shutdown: false,
+              rerouteAudio: true,
+              z: 1
+            })
+          ]
+        },
+        {
+          name: 'Scene 2',
+          sources: [
+            exportSource({
+              label: 'Overlay',
+              sourceKey: 'shared-overlay',
+              url: 'https://example.test/overlay',
+              x: 100,
+              y: 50,
+              w: 960,
+              h: 540,
+              z: 1
+            })
+          ]
+        }
+      ],
+      model,
+      collectionName: 'x',
+      uuid: uuidSeq()
+    })
+    const browser = shared.sources.filter(
+      (source) => source.id === 'browser_source'
+    ) as unknown as Array<{ name: string; uuid: string; settings: Record<string, unknown> }>
+    const sceneRecords = shared.sources.filter(
+      (source) => source.id === 'scene'
+    ) as unknown as Array<{
+      settings: {
+        items: Array<{
+          name: string
+          source_uuid: string
+          scale: { x: number; y: number }
+          scale_rel: { x: number; y: number }
+        }>
+      }
+    }>
+    const items = sceneRecords.flatMap((scene) => scene.settings.items)
+
+    expect(browser).toHaveLength(1)
+    expect(browser[0].name).toBe('Overlay')
+    expect(browser[0].settings).toMatchObject({
+      width: 1920,
+      height: 1080,
+      reroute_audio: true,
+      shutdown: false
+    })
+    expect(items).toHaveLength(2)
+    expect(items.map((item) => item.name)).toEqual(['Overlay', 'Overlay'])
+    expect(new Set(items.map((item) => item.source_uuid))).toEqual(
+      new Set([browser[0].uuid])
+    )
+    expect(items[0].scale).toEqual({ x: 1, y: 1 })
+    expect(items[1].scale).toEqual({ x: 0.5, y: 0.5 })
+    expect(items[1].scale_rel).toEqual({ x: 0.5, y: 0.5 })
+  })
+
   it('membuat nama scene unik dan memetakan scene aktif ke nama hasil normalisasi', () => {
     const duplicate = buildSceneCollection({
       scenes: [
