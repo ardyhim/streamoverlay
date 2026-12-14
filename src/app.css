@@ -667,6 +667,89 @@
       text-transform: none;
     }
 
+    .cv-existing {
+      max-height: 13rem;
+      overflow-y: auto;
+      border-bottom: 0.12rem solid rgba(17, 17, 17, 0.28);
+      background: #ffffff;
+    }
+
+    .cv-existing-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 0.28rem 0.4rem;
+      border-bottom: 0.1rem solid rgba(17, 17, 17, 0.28);
+      background: var(--yellow);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .cv-existing-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.28rem 0.4rem;
+      border: 0;
+      border-bottom: 0.06rem solid rgba(17, 17, 17, 0.14);
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .cv-existing-item:hover,
+    .cv-existing-item:focus-visible {
+      background: var(--yellow);
+      outline: none;
+    }
+
+    .cv-existing-item:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .cv-existing-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cv-existing-main strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.62rem;
+    }
+
+    .cv-existing-main small,
+    .cv-existing-scenes {
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      color: var(--muted);
+    }
+
+    .cv-existing-scenes {
+      flex: 0 1 auto;
+      overflow: hidden;
+      text-align: right;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cv-existing-empty {
+      margin: 0;
+      padding: 0.55rem 0.4rem;
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+
     .cv-scene-rename {
       display: flex;
       flex-direction: column;
@@ -757,6 +840,19 @@
       font-weight: 700;
     }
 
+    .cv-shared {
+      flex: 0 0 auto;
+      margin-left: auto;
+      padding: 0.02rem 0.24rem;
+      border: 0.08rem solid var(--ink);
+      background: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 0.48rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
     .cv-mini {
       flex: 0 0 auto;
       width: 1.15rem;
@@ -811,6 +907,57 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    .cv-shared-note {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 0.32rem 0.4rem;
+      border: 0.1rem solid rgba(17, 17, 17, 0.28);
+      background: var(--yellow);
+      font-size: 0.6rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .cv-options {
+      gap: 0.3rem;
+      padding: 0.15rem 0;
+    }
+
+    .cv-options-title {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field .cv-check {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .field .cv-check input[type='checkbox'] {
+      flex: none;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin: 0;
+      padding: 0;
+      border: 0.12rem solid var(--ink);
+      background: var(--cream);
+      accent-color: var(--blue);
+      appearance: auto;
+      -webkit-appearance: auto;
+      cursor: pointer;
     }
 
     @media (max-width: 62rem) {

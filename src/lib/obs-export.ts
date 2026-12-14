@@ -10,12 +10,19 @@ import type { Box, CanvasModel } from './canvas.ts'
 
 export interface ExportSource extends Box {
   label: string
+  /**
+   * Identitas sumber bersama. Scene item dengan key sama diekspor sebagai satu
+   * record browser source dan beberapa scene item, seperti Add Existing di OBS.
+   */
+  sourceKey?: string
   visible: boolean
   locked: boolean
   url: string
   css?: string
   rerouteAudio?: boolean
   shutdown?: boolean
+  /** Refresh browser when scene becomes active (`restart_when_active`). */
+  refreshWhenActive?: boolean
   /** Crop source seperti Alt-drag OBS, dalam piksel konten. */
   cropLeft?: number
   cropTop?: number
@@ -105,17 +112,23 @@ function cropPixels(value: unknown): number {
   return Number.isFinite(number) ? Math.max(0, Math.round(number)) : 0
 }
 
-function browserSourceRecord(source: ExportSource, name: string, uuid: string) {
+function browserSourceRecord(
+  source: ExportSource,
+  name: string,
+  uuid: string,
+  width?: number,
+  height?: number
+) {
   const cropLeft = cropPixels(source.cropLeft)
   const cropTop = cropPixels(source.cropTop)
   const cropRight = cropPixels(source.cropRight)
   const cropBottom = cropPixels(source.cropBottom)
   const settings: Record<string, unknown> = {
     url: source.url,
-    width: Math.max(1, Math.round(source.w + cropLeft + cropRight)),
-    height: Math.max(1, Math.round(source.h + cropTop + cropBottom)),
-    shutdown: source.shutdown !== false,
-    restart_when_active: false,
+    width: Math.max(1, Math.round(width ?? source.w + cropLeft + cropRight)),
+    height: Math.max(1, Math.round(height ?? source.h + cropTop + cropBottom)),
+    shutdown: source.shutdown === true,
+    restart_when_active: source.refreshWhenActive === true,
     css: source.css ?? ''
   }
   if (source.rerouteAudio) settings.reroute_audio = true
@@ -151,7 +164,14 @@ function browserSourceRecord(source: ExportSource, name: string, uuid: string) {
   }
 }
 
-function sceneItemRecord(source: ExportSource, name: string, sourceUuid: string, id: number, model: CanvasModel) {
+function sceneItemRecord(
+  source: ExportSource,
+  name: string,
+  sourceUuid: string,
+  id: number,
+  model: CanvasModel,
+  scale: { x: number; y: number } = { x: 1.0, y: 1.0 }
+) {
   return {
     name,
     source_uuid: sourceUuid,
@@ -174,8 +194,8 @@ function sceneItemRecord(source: ExportSource, name: string, sourceUuid: string,
       x: (2 * source.x - model.width) / model.height,
       y: (2 * source.y) / model.height - 1.0
     },
-    scale: { x: 1.0, y: 1.0 },
-    scale_rel: { x: 1.0, y: 1.0 },
+    scale,
+    scale_rel: { ...scale },
     bounds: { x: 0.0, y: 0.0 },
     bounds_rel: { x: 0.0, y: 0.0 },
     scale_filter: 'disable',
@@ -239,6 +259,15 @@ export function buildSceneCollection(input: BuildCollectionInput) {
   const sceneRecords: ReturnType<typeof sceneSourceRecord>[] = []
   const sceneOrder: Array<{ name: string }> = []
   const sceneNames: Array<{ original: string; actual: string }> = []
+  const sharedSources = new Map<
+    string,
+    {
+      record: ReturnType<typeof browserSourceRecord>
+      name: string
+      width: number
+      height: number
+    }
+  >()
 
   scenes.forEach((scene, index) => {
     const originalName = scene.name || 'Scene ' + (index + 1)
@@ -250,10 +279,37 @@ export function buildSceneCollection(input: BuildCollectionInput) {
     // Urutan layer: z terkecil digambar lebih dulu, jadi diekspor berurutan naik.
     const ordered = [...scene.sources].sort((a, b) => (a.z ?? 0) - (b.z ?? 0))
     ordered.forEach((source) => {
-      const name = uniqueExportName(source.label, usedSources)
-      const record = browserSourceRecord(source, name, uuid())
-      records.push(record)
-      items.push(sceneItemRecord(source, name, record.uuid, items.length + 1, input.model))
+      const cropLeft = cropPixels(source.cropLeft)
+      const cropTop = cropPixels(source.cropTop)
+      const cropRight = cropPixels(source.cropRight)
+      const cropBottom = cropPixels(source.cropBottom)
+      const key = source.sourceKey || ''
+      let shared = key ? sharedSources.get(key) : undefined
+
+      if (!shared) {
+        const name = uniqueExportName(source.label, usedSources)
+        const width = Math.max(1, Math.round(source.w + cropLeft + cropRight))
+        const height = Math.max(1, Math.round(source.h + cropTop + cropBottom))
+        const record = browserSourceRecord(source, name, uuid(), width, height)
+        records.push(record)
+        shared = { record, name, width, height }
+        if (key) sharedSources.set(key, shared)
+      }
+
+      // Scene item boleh punya posisi/ukuran/crop berbeda. Ukuran browser
+      // source tetap satu (dari kemunculan pertama), jadi item lain diskalakan.
+      const visibleWidth = Math.max(1, shared.width - cropLeft - cropRight)
+      const visibleHeight = Math.max(1, shared.height - cropTop - cropBottom)
+      items.push(
+        sceneItemRecord(
+          source,
+          shared.name,
+          shared.record.uuid,
+          items.length + 1,
+          input.model,
+          { x: source.w / visibleWidth, y: source.h / visibleHeight }
+        )
+      )
     })
 
     sceneRecords.push(sceneSourceRecord(sceneName, items, uuid()))

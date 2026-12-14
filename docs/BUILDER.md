@@ -86,17 +86,28 @@ menghubungkan modul murni ke browser; komponen Svelte hanya mengurus markup dan 
 
 Mode **Canvas** di builder meniru OBS, bukan sekadar menghasilkan JSON.
 
-- **Scene collection** disimpan di `localStorage` (`streamoverlay.builder.canvas.v3`).
-  Proyek lama dengan satu daftar `sources` dimigrasikan otomatis menjadi satu scene.
+- **Scene collection** disimpan di `localStorage` (`streamoverlay.builder.canvas.v4`).
+  Proyek lama v3 (dan format satu daftar `sources` v2) dimigrasikan otomatis. Source
+  lama tanpa `sourceId` dianggap sumber mandiri.
 - Panel kiri berisi daftar scene: tambah, duplikat, hapus, urutkan, dan ganti nama.
-  Scene terakhir tidak bisa dihapus; isinya dikosongkan seperti di OBS.
+  Scene terakhir tidak bisa dihapus; isinya dikosongkan seperti di OBS. Duplikat scene
+  memakai sumber yang sama (scene item baru), seperti Add Existing.
 - Panel tengah berisi source scene aktif: Overlay, Live chat, dan Tako. Source punya
   visibilitas, kunci posisi, urutan layer, serta bisa diduplikat/dihapus.
+- **Duplikat source** membuat definisi browser source baru yang independen. Untuk
+  memakai source yang sama di scene lain, pakai **+ Existing**: scene item baru dibuat
+  dengan `sourceId` yang sama, sehingga URL, tema, nilai, dan opsi browser source
+  dibagi; posisi, ukuran, crop, visibilitas, dan layer tetap per scene. Export OBS
+  menghasilkan satu record `browser_source` (satu audio) yang dipakai beberapa scene
+  item; scene item lain diskalakan bila ukurannya berbeda.
 - Kanvas 1920×1080 atau 1080×1920 mendukung drag, resize handle, dan snapping.
 - Tahan **Alt** lalu tarik handle tepi/pojok untuk **crop** source seperti OBS. Crop juga
   bisa diatur lewat field Crop kiri/atas/kanan/bawah dan di-reset dengan tombol
   **Reset crop**. Nilai crop disimpan bersama source dan diekspor ke `crop_left`,
   `crop_top`, `crop_right`, `crop_bottom` pada scene item OBS.
+- Opsi browser source seperti OBS: **Control audio via OBS**, **Shutdown source when
+  not visible**, dan **Refresh browser when scene becomes active**. Nilainya disimpan
+  bersama source dan diekspor ke `reroute_audio`, `shutdown`, dan `restart_when_active`.
 - **Export OBS** menulis seluruh scene ke satu *scene collection* (nama unik,
   `scene_order`, `current_scene`) memakai `buildSceneCollection()` dari
   `src/lib/obs-export.ts`. URL/CSS di-resolve per source, termasuk CSS live chat dan

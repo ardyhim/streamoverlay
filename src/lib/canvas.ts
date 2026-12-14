@@ -31,6 +31,30 @@ export interface CanvasProject {
 export type CanvasOrientation = 'landscape' | 'portrait'
 export type SourceKind = 'scene' | 'chat' | 'tako'
 
+export interface SourceOptions {
+  /** Control audio via OBS (setting `reroute_audio`). */
+  controlAudio: boolean
+  /** Shutdown source when not visible (setting `shutdown`). */
+  shutdown: boolean
+  /** Refresh browser when scene becomes active (setting `restart_when_active`). */
+  refreshWhenActive: boolean
+}
+
+export const SOURCE_OPTION_KEYS = ['controlAudio', 'shutdown', 'refreshWhenActive'] as const
+export type SourceOptionKey = (typeof SOURCE_OPTION_KEYS)[number]
+
+/**
+ * Default opsi browser source per jenis, mengikuti perilaku export sebelumnya:
+ * overlay scene dimatikan saat tidak terlihat, sedangkan audio Tako dikendalikan OBS.
+ */
+export function defaultSourceOptions(kind: SourceKind): SourceOptions {
+  return {
+    controlAudio: kind === 'tako',
+    shutdown: kind === 'scene',
+    refreshWhenActive: false
+  }
+}
+
 export const CANVAS_PRESETS: Record<CanvasOrientation, CanvasModel> = {
   landscape: { width: 1920, height: 1080 },
   portrait: { width: 1080, height: 1920 }
@@ -40,7 +64,14 @@ export const CANVAS_PRESETS: Record<CanvasOrientation, CanvasModel> = {
 export const MIN_SOURCE_SIZE = 80
 
 export interface CanvasSource extends Box {
+  /** ID scene item; unik per kemunculan di scene. */
   id: string
+  /**
+   * ID sumber OBS yang bisa dipakai bersama lintas scene. Semua scene item
+   * dengan `sourceId` sama berbagi URL, tema, nilai, dan opsi browser source;
+   * posisi, ukuran, crop, visibilitas, dan layer tetap milik scene item.
+   */
+  sourceId?: string
   kind: SourceKind
   label: string
   theme: string
@@ -54,6 +85,10 @@ export interface CanvasSource extends Box {
   cropTop?: number
   cropRight?: number
   cropBottom?: number
+  /** Opsi browser source OBS; lihat `defaultSourceOptions`. */
+  controlAudio?: boolean
+  shutdown?: boolean
+  refreshWhenActive?: boolean
 }
 
 export const CROP_KEYS = ['cropLeft', 'cropTop', 'cropRight', 'cropBottom'] as const
@@ -244,6 +279,11 @@ export function orderedByLayer(sources: readonly CanvasSource[]): CanvasSource[]
 export function sourceById(sources: readonly CanvasSource[], id: string | null): CanvasSource | null {
   if (!id) return null
   return sources.find((source) => source.id === id) ?? null
+}
+
+/** Identitas sumber bersama; source lama tanpa `sourceId` dianggap mandiri. */
+export function sourceKey(source: Pick<CanvasSource, 'id' | 'sourceId'>): string {
+  return source.sourceId || source.id
 }
 
 /** Tukar z dengan tetangga layer; `direction` 1 = naik, -1 = turun. */

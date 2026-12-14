@@ -9,6 +9,7 @@ import {
   cropByDelta,
   cropByHandle,
   cropOf,
+  defaultSourceOptions,
   duplicateScene,
   moveLayer,
   moveScene,
@@ -22,6 +23,7 @@ import {
   snapMove,
   sourceById,
   sourceContentSize,
+  sourceKey,
   uniqueSceneName,
   type CanvasScene,
   type CanvasSource
@@ -150,6 +152,26 @@ describe('crop', () => {
   })
 })
 
+describe('defaultSourceOptions', () => {
+  it('mengikuti perilaku export lama per jenis source', () => {
+    expect(defaultSourceOptions('scene')).toEqual({
+      controlAudio: false,
+      shutdown: true,
+      refreshWhenActive: false
+    })
+    expect(defaultSourceOptions('chat')).toEqual({
+      controlAudio: false,
+      shutdown: false,
+      refreshWhenActive: false
+    })
+    expect(defaultSourceOptions('tako')).toEqual({
+      controlAudio: true,
+      shutdown: false,
+      refreshWhenActive: false
+    })
+  })
+})
+
 describe('boxFor', () => {
   it('scene mengisi seluruh kanvas', () => {
     expect(boxFor('scene', { width: 1920, height: 1080 })).toEqual({ x: 0, y: 0, w: 1920, h: 1080 })
@@ -260,6 +282,11 @@ describe('layer', () => {
     expect(sourceById(sources, 'x')).toBeNull()
     expect(sourceById(sources, null)).toBeNull()
   })
+
+  it('sourceKey memakai sourceId bersama atau id scene item sebagai fallback', () => {
+    expect(sourceKey({ id: 'item', sourceId: 'shared' })).toBe('shared')
+    expect(sourceKey({ id: 'item' })).toBe('item')
+  })
 })
 
 describe('newSourceId', () => {
@@ -308,8 +335,10 @@ describe('scene collection', () => {
     expect(scenes.map((item) => item.id)).toEqual(['a', 'b', 'c'])
   })
 
-  it('duplicateScene menyalin source dengan id baru dan nama unik', () => {
-    const scenes = [scene('a', 'Game', [source({ id: 'src', z: 1 })])]
+  it('duplicateScene menyalin source dengan id item baru dan sourceId bersama', () => {
+    const scenes = [
+      scene('a', 'Game', [source({ id: 'src', sourceId: 'shared-src', z: 1 })])
+    ]
     let count = 0
     const next = duplicateScene(scenes, 'a', {
       sceneId: 'copy',
@@ -319,6 +348,7 @@ describe('scene collection', () => {
     const copy = next[1]
     expect(copy.name).toBe('Game copy')
     expect(copy.sources[0].id).toBe('copy-src-1')
+    expect(copy.sources[0].sourceId).toBe('shared-src')
     expect(copy.sources[0].values).not.toBe(scenes[0].sources[0].values)
     expect(scenes[0].sources[0].id).toBe('src')
   })

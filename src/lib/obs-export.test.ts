@@ -37,6 +37,9 @@ const sources = [
     y: 0,
     w: 1920,
     h: 1080,
+    shutdown: true,
+    rerouteAudio: true,
+    refreshWhenActive: true,
     z: 1
   }),
   exportSource({
@@ -121,7 +124,7 @@ describe('source records', () => {
     expect(names).toEqual(['Overlay · Droplets', 'Overlay · Droplets 2', 'Tako · Droplets'])
   })
 
-  it('menyimpan url, ukuran, css, dan opsi audio/shutdown', () => {
+  it('menyimpan url, ukuran, css, dan opsi browser source', () => {
     const browserSources = collection.sources.filter((source) => source.id === 'browser_source') as unknown as Array<{
       name: string
       settings: Record<string, unknown>
@@ -131,14 +134,36 @@ describe('source records', () => {
       url: 'https://ardyhim.github.io/streamoverlay/Droplets/starting.html?streamer=jaden',
       width: 1920,
       height: 1080,
-      shutdown: true
+      shutdown: true,
+      restart_when_active: true,
+      reroute_audio: true
     })
 
     const chat = browserSources.find((source) => source.name === 'Overlay · Droplets 2')
-    expect(chat?.settings).toMatchObject({ width: 420, height: 900, shutdown: false, css: '.foo{}' })
+    expect(chat?.settings).toMatchObject({
+      width: 420,
+      height: 900,
+      shutdown: false,
+      restart_when_active: false,
+      css: '.foo{}'
+    })
 
     const tako = browserSources.find((source) => source.name === 'Tako · Droplets')
     expect(tako?.settings).toMatchObject({ reroute_audio: true, shutdown: false })
+  })
+
+  it('mematikan opsi browser source bila tidak diisi', () => {
+    const defaults = buildSceneCollection({
+      sources: [exportSource({ label: 'Default', url: 'x' })],
+      model,
+      collectionName: 'x',
+      uuid: uuidSeq()
+    })
+    const record = defaults.sources.find((source) => source.id === 'browser_source') as unknown as {
+      settings: Record<string, unknown>
+    }
+    expect(record.settings).toMatchObject({ shutdown: false, restart_when_active: false })
+    expect(record.settings.reroute_audio).toBeUndefined()
   })
 
   it('membulatkan ukuran minimal 1 piksel', () => {
@@ -290,6 +315,77 @@ describe('multi-scene', () => {
         expect(browser.find((source) => source.uuid === item.source_uuid)?.name).toBe(item.name)
       }
     }
+  })
+
+  it('menggabungkan sourceKey sama menjadi satu browser source lintas scene', () => {
+    const shared = buildSceneCollection({
+      scenes: [
+        {
+          name: 'Scene 1',
+          sources: [
+            exportSource({
+              label: 'Overlay',
+              sourceKey: 'shared-overlay',
+              url: 'https://example.test/overlay',
+              shutdown: false,
+              rerouteAudio: true,
+              z: 1
+            })
+          ]
+        },
+        {
+          name: 'Scene 2',
+          sources: [
+            exportSource({
+              label: 'Overlay',
+              sourceKey: 'shared-overlay',
+              url: 'https://example.test/overlay',
+              x: 100,
+              y: 50,
+              w: 960,
+              h: 540,
+              z: 1
+            })
+          ]
+        }
+      ],
+      model,
+      collectionName: 'x',
+      uuid: uuidSeq()
+    })
+    const browser = shared.sources.filter(
+      (source) => source.id === 'browser_source'
+    ) as unknown as Array<{ name: string; uuid: string; settings: Record<string, unknown> }>
+    const sceneRecords = shared.sources.filter(
+      (source) => source.id === 'scene'
+    ) as unknown as Array<{
+      settings: {
+        items: Array<{
+          name: string
+          source_uuid: string
+          scale: { x: number; y: number }
+          scale_rel: { x: number; y: number }
+        }>
+      }
+    }>
+    const items = sceneRecords.flatMap((scene) => scene.settings.items)
+
+    expect(browser).toHaveLength(1)
+    expect(browser[0].name).toBe('Overlay')
+    expect(browser[0].settings).toMatchObject({
+      width: 1920,
+      height: 1080,
+      reroute_audio: true,
+      shutdown: false
+    })
+    expect(items).toHaveLength(2)
+    expect(items.map((item) => item.name)).toEqual(['Overlay', 'Overlay'])
+    expect(new Set(items.map((item) => item.source_uuid))).toEqual(
+      new Set([browser[0].uuid])
+    )
+    expect(items[0].scale).toEqual({ x: 1, y: 1 })
+    expect(items[1].scale).toEqual({ x: 0.5, y: 0.5 })
+    expect(items[1].scale_rel).toEqual({ x: 0.5, y: 0.5 })
   })
 
   it('membuat nama scene unik dan memetakan scene aktif ke nama hasil normalisasi', () => {

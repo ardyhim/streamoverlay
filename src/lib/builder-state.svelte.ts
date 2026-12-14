@@ -51,6 +51,7 @@ import {
   createScene,
   cropByDelta,
   cropOf,
+  defaultSourceOptions,
   duplicateScene,
   moveLayer,
   moveScene,
@@ -60,6 +61,7 @@ import {
   sceneById,
   scaleForOrientation,
   sourceById,
+  sourceKey,
   uniqueSceneName,
   type Box,
   type CanvasModel,
@@ -69,7 +71,8 @@ import {
   type CropKey,
   type CroppedBox,
   type SourceCrop,
-  type SourceKind
+  type SourceKind,
+  type SourceOptionKey
 } from './canvas.ts'
 import {
   buildSceneCollection,
@@ -82,7 +85,8 @@ import {
 export type Mode = 'scene' | 'canvas' | 'tako' | 'chat'
 export type LoadState = 'idle' | 'loading' | 'ready' | 'error'
 
-const STORAGE_KEY = 'streamoverlay.builder.canvas.v3'
+const STORAGE_KEY = 'streamoverlay.builder.canvas.v4'
+const PREVIOUS_STORAGE_KEY = 'streamoverlay.builder.canvas.v3'
 const LEGACY_STORAGE_KEY = 'streamoverlay.builder.canvas.v2'
 
 export const CHAT_CANVAS: CanvasModel = { width: 1920, height: 1080 }
@@ -230,8 +234,12 @@ function sanitizeSource(
   crop.top = Math.min(crop.top, model.height)
   crop.bottom = Math.min(crop.bottom, model.height)
 
+  const options = defaultSourceOptions(kind)
+
   return {
     id: item.id,
+    sourceId:
+      typeof item.sourceId === 'string' && item.sourceId ? item.sourceId : item.id,
     kind,
     label:
       typeof item.label === 'string' && item.label.trim()
@@ -247,7 +255,42 @@ function sanitizeSource(
     cropLeft: crop.left,
     cropTop: crop.top,
     cropRight: crop.right,
-    cropBottom: crop.bottom
+    cropBottom: crop.bottom,
+    controlAudio:
+      typeof item.controlAudio === 'boolean' ? item.controlAudio : options.controlAudio,
+    shutdown: typeof item.shutdown === 'boolean' ? item.shutdown : options.shutdown,
+    refreshWhenActive:
+      typeof item.refreshWhenActive === 'boolean'
+        ? item.refreshWhenActive
+        : options.refreshWhenActive
+  }
+}
+
+/**
+ * Satu source OBS bisa muncul sebagai scene item di beberapa scene. Saat
+ * memuat project, samakan konfigurasi semua item dengan kemunculan pertama
+ * supaya data lama atau file yang diedit manual tidak membuat definisi berbeda.
+ */
+function normalizeSharedSources(scenes: CanvasScene[]): void {
+  const firstByKey = new Map<string, CanvasSource>()
+  for (const scene of scenes) {
+    for (const source of scene.sources) {
+      const key = sourceKey(source)
+      source.sourceId = key
+      const canonical = firstByKey.get(key)
+      if (!canonical) {
+        firstByKey.set(key, source)
+        continue
+      }
+      source.kind = canonical.kind
+      source.label = canonical.label
+      source.theme = canonical.theme
+      source.file = canonical.file
+      source.values = { ...canonical.values }
+      source.controlAudio = canonical.controlAudio
+      source.shutdown = canonical.shutdown
+      source.refreshWhenActive = canonical.refreshWhenActive
+    }
   }
 }
 
@@ -535,8 +578,71 @@ class BuilderState {
     return this.scenes.reduce((total, scene) => total + scene.sources.length, 0)
   }
 
+  get uniqueSourceTotal(): number {
+    const keys = new Set<string>()
+    for (const scene of this.scenes) {
+      for (const source of scene.sources) keys.add(sourceKey(source))
+    }
+    return keys.size
+  }
+
   get canvasCountText(): string {
-    return this.scenes.length + ' scene · ' + this.sourceTotal + ' source'
+    return this.scenes.length + ' scene · ' + this.sourceTotal + ' item · ' +
+      this.uniqueSourceTotal + ' source'
+  }
+
+  get referenceSources(): Array<{
+    sourceId: string
+    label: string
+    kind: SourceKind
+    theme: string
+    file: string
+    sceneNames: string[]
+    inActiveScene: boolean
+  }> {
+    const entries = new Map<string, {
+      sourceId: string
+      label: string
+      kind: SourceKind
+      theme: string
+      file: string
+      sceneNames: string[]
+      inActiveScene: boolean
+    }>()
+    for (const scene of this.scenes) {
+      for (const source of scene.sources) {
+        const key = sourceKey(source)
+        let entry = entries.get(key)
+        if (!entry) {
+          entry = {
+            sourceId: key,
+            label: source.label,
+            kind: source.kind,
+            theme: source.theme,
+            file: source.file,
+            sceneNames: [],
+            inActiveScene: false
+          }
+          entries.set(key, entry)
+        }
+        if (!entry.sceneNames.includes(scene.name)) entry.sceneNames.push(scene.name)
+        if (scene.id === this.activeSceneId) entry.inActiveScene = true
+      }
+    }
+    return [...entries.values()]
+  }
+
+  sharedCount(source: Pick<CanvasSource, 'id' | 'sourceId'>): number {
+    const key = sourceKey(source)
+    return this.scenes.reduce(
+      (total, scene) =>
+        total + scene.sources.filter((item) => sourceKey(item) === key).length,
+      0
+    )
+  }
+
+  get selectedSharedCount(): number {
+    return this.selectedSource ? this.sharedCount(this.selectedSource) : 0
   }
 
   get exportDisabled(): boolean {
@@ -631,22 +737,26 @@ class BuilderState {
   }
 
   private applyThemeAndFileToSource(source: CanvasSource, theme: ThemeEntry, file: string): void {
+    let nextFile = file
     if (source.kind === 'scene') {
       const match = theme.scenes.some((scene) => scene.file === file)
-      source.file = match ? file : theme.scenes[0]?.file ?? 'starting.html'
+      nextFile = match ? file : theme.scenes[0]?.file ?? 'starting.html'
     } else if (source.kind === 'chat') {
       const styles = themeChatStyles(theme)
-      source.file = styles.some((style) => style.file === file)
+      nextFile = styles.some((style) => style.file === file)
         ? file
         : styles[0]?.file ?? ''
     } else {
       const overlays = themeTakoOverlays(theme)
-      source.file = overlays.some((overlay) => overlay.file === file)
+      nextFile = overlays.some((overlay) => overlay.file === file)
         ? file
         : overlays[0]?.file ?? TAKO_ALERT
     }
-    source.theme = theme.id
-    source.label = canvasSourceLabel(source.kind, theme, source.file)
+    for (const item of this.sourceReferences(source)) {
+      item.theme = theme.id
+      item.file = nextFile
+      item.label = canvasSourceLabel(item.kind, theme, nextFile)
+    }
   }
 
   applyPreset(name: string): void {
@@ -964,21 +1074,38 @@ class BuilderState {
 
   private readCanvas(): void {
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as
-        | Record<string, unknown>
-        | null
-      const legacy =
-        !raw || !Array.isArray(raw.scenes)
-          ? (JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || 'null') as
-              | Record<string, unknown>
-              | null)
-          : null
-      const project = raw && Array.isArray(raw.scenes) ? raw : null
-      const migrated =
-        !project && legacy && Array.isArray(legacy.sources) ? legacy : null
-      if (!project && !migrated) return
+      const read = (key: string): Record<string, unknown> | null => {
+        try {
+          return JSON.parse(localStorage.getItem(key) || 'null') as Record<
+            string,
+            unknown
+          > | null
+        } catch {
+          return null
+        }
+      }
 
-      const stored = (project ?? migrated) as Record<string, unknown>
+      let stored: Record<string, unknown> | null = null
+      let project: Record<string, unknown> | null = null
+      for (const key of [STORAGE_KEY, PREVIOUS_STORAGE_KEY]) {
+        const candidate = read(key)
+        if (candidate && Array.isArray(candidate.scenes)) {
+          stored = candidate
+          project = candidate
+          break
+        }
+      }
+
+      let migrated: Record<string, unknown> | null = null
+      if (!stored) {
+        const legacy = read(LEGACY_STORAGE_KEY)
+        if (legacy && Array.isArray(legacy.sources)) {
+          stored = legacy
+          migrated = legacy
+        }
+      }
+      if (!stored) return
+
       if (stored.orientation === 'portrait' || stored.orientation === 'landscape') {
         this.orientation = stored.orientation
       }
@@ -1007,7 +1134,9 @@ class BuilderState {
           })
         })
       } else {
-        const legacySources = Array.isArray(migrated?.sources) ? (migrated?.sources as unknown[]) : []
+        const legacySources = Array.isArray(migrated?.sources)
+          ? (migrated?.sources as unknown[])
+          : []
         const sources = legacySources
           .map((item) => sanitizeSource(item, model, this.chatId))
           .filter(Boolean) as CanvasSource[]
@@ -1016,6 +1145,7 @@ class BuilderState {
       }
 
       if (!scenes.length) return
+      normalizeSharedSources(scenes)
       this.scenes = scenes
       const active = typeof stored.activeSceneId === 'string' ? stored.activeSceneId : null
       this.activeSceneId = sceneById(scenes, active)?.id ?? scenes[0].id
@@ -1035,7 +1165,7 @@ class BuilderState {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          version: 3,
+          version: 4,
           orientation: this.orientation,
           backdrop: this.canvasBackdrop,
           activeSceneId: this.activeSceneId,
@@ -1045,6 +1175,7 @@ class BuilderState {
             name: scene.name,
             sources: scene.sources.map((source) => ({
               id: source.id,
+              sourceId: sourceKey(source),
               kind: source.kind,
               label: source.label,
               theme: source.theme,
@@ -1060,7 +1191,10 @@ class BuilderState {
               cropLeft: source.cropLeft ?? 0,
               cropTop: source.cropTop ?? 0,
               cropRight: source.cropRight ?? 0,
-              cropBottom: source.cropBottom ?? 0
+              cropBottom: source.cropBottom ?? 0,
+              controlAudio: source.controlAudio ?? false,
+              shutdown: source.shutdown ?? false,
+              refreshWhenActive: source.refreshWhenActive ?? false
             }))
           }))
         })
@@ -1170,6 +1304,23 @@ class BuilderState {
     }
   }
 
+  /** Semua scene item yang memakai definisi source yang sama. */
+  private sourceReferences(source: CanvasSource): CanvasSource[] {
+    const key = sourceKey(source)
+    const out: CanvasSource[] = []
+    for (const scene of this.scenes) {
+      for (const item of scene.sources) {
+        if (sourceKey(item) === key) out.push(item)
+      }
+    }
+    return out
+  }
+
+  private patchSourceDefinition(source: CanvasSource, patch: (item: CanvasSource) => void): void {
+    for (const item of this.sourceReferences(source)) patch(item)
+    this.save()
+  }
+
   addSource(kind: SourceKind, preset: Partial<Pick<CanvasSource, 'theme' | 'file'>> = {}): void {
     const scene = this.activeCanvasScene
     if (!scene) return
@@ -1210,8 +1361,10 @@ class BuilderState {
     }
 
     const box = boxFor(kind, model)
+    const id = newSourceId()
     const source: CanvasSource = {
-      id: newSourceId(),
+      id,
+      sourceId: id,
       kind,
       label: canvasSourceLabel(kind, theme, file),
       theme: theme.id,
@@ -1220,6 +1373,7 @@ class BuilderState {
       z: nextZ(scene.sources),
       visible: true,
       locked: false,
+      ...defaultSourceOptions(kind),
       ...box
     }
     scene.sources.push(source)
@@ -1238,9 +1392,47 @@ class BuilderState {
       ...source,
       ...box,
       id: newSourceId(),
+      sourceId: newSourceId(),
       label: source.label + ' copy',
       values: JSON.parse(JSON.stringify(source.values || {})),
       z: nextZ(scene.sources),
+      locked: false
+    }
+    scene.sources.push(copy)
+    this.selectSource(copy.id)
+  }
+
+  /**
+   * Tambahkan definisi source yang sudah ada sebagai scene item di scene aktif
+   * (seperti Add Existing di OBS). Semua item berbagi sourceId sehingga OBS
+   * hanya membuat satu browser source dan audionya tetap satu.
+   */
+  referenceSource(sourceId: string): void {
+    const scene = this.activeCanvasScene
+    if (!scene) return
+    const existing = this.scenes
+      .flatMap((entry) => entry.sources)
+      .find((source) => sourceKey(source) === sourceId)
+    if (!existing) return
+
+    const already = scene.sources.find((source) => sourceKey(source) === sourceId)
+    if (already) {
+      this.selectSource(already.id)
+      return
+    }
+
+    const box = clampBox(
+      { x: existing.x + 40, y: existing.y + 40, w: existing.w, h: existing.h },
+      this.model
+    )
+    const copy: CanvasSource = {
+      ...existing,
+      ...box,
+      id: newSourceId(),
+      sourceId,
+      values: JSON.parse(JSON.stringify(existing.values || {})),
+      z: nextZ(scene.sources),
+      visible: true,
       locked: false
     }
     scene.sources.push(copy)
@@ -1271,8 +1463,9 @@ class BuilderState {
   updateSourceLabel(value: string): void {
     const source = this.selectedSource
     if (!source) return
-    source.label = value
-    this.save()
+    this.patchSourceDefinition(source, (item) => {
+      item.label = value
+    })
   }
 
   updateSourceBox(key: keyof Box, value: number): void {
@@ -1353,27 +1546,40 @@ class BuilderState {
     this.save()
   }
 
+  setSourceOption(key: SourceOptionKey, value: boolean): void {
+    const source = this.selectedSource
+    if (!source) return
+    this.patchSourceDefinition(source, (item) => {
+      item[key] = value
+    })
+  }
+
   updateSourceChatId(value: string): void {
     const source = this.selectedSource
     if (!source || source.kind !== 'chat') return
-    source.values = source.values || {}
-    source.values.chatId = value.trim()
-    this.save()
+    this.patchSourceDefinition(source, (item) => {
+      item.values = item.values || {}
+      item.values.chatId = value.trim()
+    })
   }
 
   valuesChanged(): void {
     const source = this.selectedSource
     if (this.mode === 'canvas' && source?.kind === 'scene') {
-      source.values = pickParamValues(this.values) as Record<string, string>
-      this.save()
+      const values = pickParamValues(this.values) as Record<string, string>
+      this.patchSourceDefinition(source, (item) => {
+        item.values = { ...values }
+      })
     }
   }
 
   takoChanged(): void {
     const source = this.selectedSource
     if (this.mode === 'canvas' && source?.kind === 'tako') {
-      source.values = { ...(this.tako as unknown as Record<string, string>) }
-      this.save()
+      const values = { ...(this.tako as unknown as Record<string, string>) }
+      this.patchSourceDefinition(source, (item) => {
+        item.values = { ...values }
+      })
     }
   }
 
@@ -1443,7 +1649,7 @@ class BuilderState {
     const jobs: Array<{
       sceneIndex: number
       source: CanvasSource
-      promise: Promise<{ url: string; css: string; rerouteAudio?: boolean; shutdown?: boolean }>
+      promise: Promise<{ url: string; css: string }>
     }> = []
 
     this.scenes.forEach((scene, sceneIndex) => {
@@ -1456,7 +1662,7 @@ class BuilderState {
           }
           if (source.kind === 'tako') takoPlaceholders++
 
-          let promise: Promise<{ url: string; css: string; rerouteAudio?: boolean; shutdown?: boolean }>
+          let promise: Promise<{ url: string; css: string }>
           if (source.kind === 'scene') {
             const url = resolveUrl(
               sceneUrl(source.theme, source.file, source.values),
@@ -1467,8 +1673,7 @@ class BuilderState {
             promise = getChatCss(source.theme + '/' + source.file)
               .then((css) => ({
                 url: youtubeChatUrl(source, this.chatId),
-                css,
-                shutdown: false
+                css
               }))
               .catch((error: unknown) => {
                 warnings.push(
@@ -1476,14 +1681,12 @@ class BuilderState {
                     (error instanceof Error ? error.message : String(error)) +
                     '); source diekspor tanpa CSS.'
                 )
-                return { url: youtubeChatUrl(source, this.chatId), css: '', shutdown: false }
+                return { url: youtubeChatUrl(source, this.chatId), css: '' }
               })
           } else {
             promise = Promise.resolve({
               url: takoPlaceholderUrl(source.file),
-              css: '',
-              rerouteAudio: true,
-              shutdown: false
+              css: ''
             })
           }
           jobs.push({ sceneIndex, source, promise })
@@ -1502,10 +1705,12 @@ class BuilderState {
         const source = job.source
         const exported: ExportSource = {
           label: source.label,
+          sourceKey: sourceKey(source),
           url: payload.url,
           css: payload.css || '',
-          rerouteAudio: payload.rerouteAudio,
-          shutdown: payload.shutdown,
+          rerouteAudio: source.controlAudio ?? false,
+          shutdown: source.shutdown ?? false,
+          refreshWhenActive: source.refreshWhenActive ?? false,
           x: source.x,
           y: source.y,
           w: source.w,
@@ -1539,7 +1744,7 @@ class BuilderState {
 
       let note =
         'Export ' + filename + ' — ' + this.scenes.length + ' scene · ' + this.sourceTotal +
-        ' source (' + model.width + '×' + model.height +
+        ' item · ' + this.uniqueSourceTotal + ' source (' + model.width + '×' + model.height +
         '). Import di OBS: Scene Collection → Import.'
       if (this.orientation === 'portrait') {
         note += ' Set Base Canvas Resolution OBS ke 1080×1920 agar posisi source pas.'
@@ -1573,10 +1778,18 @@ class BuilderState {
   }
 
   // ---------------------------------------------------------------- helper UI
-  get sourceRows(): Array<CanvasSource & { short: string }> {
+  get sourceRows(): Array<CanvasSource & { short: string; sharedCount: number }> {
+    const counts = new Map<string, number>()
+    for (const scene of this.scenes) {
+      for (const source of scene.sources) {
+        const key = sourceKey(source)
+        counts.set(key, (counts.get(key) ?? 0) + 1)
+      }
+    }
     return orderedByLayer(this.sources).map((source) => ({
       ...source,
-      short: kindShort(source.kind)
+      short: kindShort(source.kind),
+      sharedCount: counts.get(sourceKey(source)) ?? 1
     }))
   }
 
