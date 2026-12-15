@@ -93,9 +93,15 @@ Mode **Canvas** di builder meniru OBS, bukan sekadar menghasilkan JSON.
   Scene terakhir tidak bisa dihapus; isinya dikosongkan seperti di OBS. Duplikat scene
   memakai sumber yang sama (scene item baru), seperti Add Existing.
 - Panel tengah berisi source scene aktif: Overlay, Live chat, dan Tako. Source punya
-  visibilitas, kunci posisi, urutan layer, serta bisa diduplikat/dihapus.
+  visibilitas, kunci posisi, urutan layer, serta bisa diduplikat/dihapus. Tombol
+  **+ Tambah source** membuka pemilih dengan tab jenis source, pencarian lintas tema,
+  daftar tema di kiri, dan detail file di kanan. Tema terakhir yang dipakai ditandai
+  dan dipilih lagi saat pemilih dibuka. `↑`/`↓` berpindah hasil, `Enter` menambah,
+  `Esc` menutup.
 - **Duplikat source** membuat definisi browser source baru yang independen. Untuk
-  memakai source yang sama di scene lain, pakai **+ Existing**: scene item baru dibuat
+  memakai source yang sama di scene lain, pakai **+ Existing**: pemilih source bergaya
+  sama dengan pencarian, daftar scene pemakai, dan penanda bila source sudah ada di
+  scene aktif. Scene item baru dibuat
   dengan `sourceId` yang sama, sehingga URL, tema, nilai, dan opsi browser source
   dibagi; posisi, ukuran, crop, visibilitas, dan layer tetap per scene. Export OBS
   menghasilkan satu record `browser_source` (satu audio) yang dipakai beberapa scene

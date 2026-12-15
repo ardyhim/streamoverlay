@@ -438,54 +438,276 @@
       flex-wrap: wrap;
     }
 
-    .cv-picker {
+    .cv-picker-backdrop {
       position: fixed;
+      inset: 0;
       z-index: 90;
-      width: min(24rem, calc(100vw - 2rem));
-      max-height: 17rem;
-      overflow-y: auto;
-      border: 0.14rem solid var(--ink);
-      background: var(--cream);
-      box-shadow: 0.35rem 0.35rem 0 rgba(17, 17, 17, 0.22);
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(17, 17, 17, 0.55);
     }
 
-    .cv-picker[hidden] {
-      display: none;
+    .cv-picker {
+      display: flex;
+      flex-direction: column;
+      width: min(48rem, calc(100vw - 2rem));
+      max-height: min(84vh, 42rem);
+      overflow: hidden;
+      border: 0.16rem solid var(--ink);
+      background: var(--cream);
+      box-shadow: 0.5rem 0.5rem 0 rgba(17, 17, 17, 0.35);
     }
 
     .cv-picker-head {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      margin: 0;
-      padding: 0.32rem 0.42rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 0.7rem 0.9rem;
       border-bottom: 0.14rem solid var(--ink);
       background: var(--yellow);
-      font-size: 0.52rem;
+    }
+
+    .cv-picker-kicker {
+      margin: 0 0 0.15rem;
+      font-size: 0.58rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
     }
 
-    .cv-picker-group {
+    .cv-picker-title {
       margin: 0;
-      padding: 0.24rem 0.42rem 0.1rem;
-      font-size: 0.48rem;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+
+    .cv-picker-close {
+      flex: 0 0 auto;
+      width: 1.75rem;
+      height: 1.75rem;
+      border: 0.12rem solid var(--ink);
+      background: var(--cream);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .cv-picker-close:hover,
+    .cv-picker-close:focus-visible {
+      background: var(--ink);
+      color: var(--cream);
+      outline: none;
+    }
+
+    .cv-picker-kinds {
+      display: flex;
+      padding: 0.6rem 0.9rem 0;
+    }
+
+    .cv-picker-kind {
+      flex: 0 0 auto;
+      margin-right: -0.1rem;
+      padding: 0.32rem 0.7rem;
+      border: 0.1rem solid var(--ink);
+      background: var(--cream);
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .cv-picker-kind:hover {
+      background: rgba(233, 255, 50, 0.5);
+    }
+
+    .cv-picker-kind:focus-visible {
+      position: relative;
+      z-index: 1;
+      outline: 0.12rem solid var(--blue);
+      outline-offset: 0.08rem;
+    }
+
+    .cv-picker-kind.is-active {
+      position: relative;
+      z-index: 1;
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .cv-picker-search {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0.55rem 0.9rem;
+      padding: 0 0.55rem;
+      border: 0.12rem solid var(--ink);
+      background: #ffffff;
+    }
+
+    .cv-picker-search:focus-within {
+      box-shadow: 0.18rem 0.18rem 0 var(--ink);
+    }
+
+    .cv-picker-search-icon {
+      display: inline-flex;
+      flex: 0 0 auto;
+      color: var(--ink);
+    }
+
+    .cv-picker-search input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.45rem 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.78rem;
+    }
+
+    .cv-picker-search input:focus {
+      outline: none;
+    }
+
+    .cv-picker-search input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .cv-picker-clear {
+      flex: 0 0 auto;
+      width: 1.4rem;
+      height: 1.4rem;
+      padding: 0;
+      border: 0.08rem solid var(--ink);
+      background: var(--cream);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.75rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .cv-picker-clear:hover,
+    .cv-picker-clear:focus-visible {
+      background: var(--ink);
+      color: var(--cream);
+      outline: none;
+    }
+
+    .cv-picker-body {
+      display: flex;
+      flex: 1;
+      min-height: 12rem;
+      overflow: hidden;
+      border-top: 0.1rem dashed rgba(17, 17, 17, 0.35);
+    }
+
+    .cv-picker-themes {
+      display: flex;
+      flex: 0 0 12rem;
+      flex-direction: column;
+      overflow-y: auto;
+      border-right: 0.12rem solid var(--ink);
+      background: #ffffff;
+    }
+
+    .cv-picker-theme {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.55rem;
+      border: 0;
+      border-bottom: 0.06rem solid rgba(17, 17, 17, 0.12);
+      border-left: 0.18rem solid transparent;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.68rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .cv-picker-theme:hover {
+      background: rgba(233, 255, 50, 0.45);
+    }
+
+    .cv-picker-theme:focus-visible {
+      outline: 0.12rem solid var(--ink);
+      outline-offset: -0.12rem;
+    }
+
+    .cv-picker-theme.is-active {
+      border-left-color: var(--yellow);
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .cv-picker-theme-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .cv-picker-theme-badge {
+      flex: 0 0 auto;
+      padding: 0.02rem 0.22rem;
+      border: 0.06rem solid currentColor;
+      font-size: 0.4rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .cv-picker-theme-count {
+      flex: 0 0 auto;
+      min-width: 1.1rem;
+      padding: 0.02rem 0.2rem;
+      border: 0.06rem solid currentColor;
+      font-size: 0.48rem;
+      text-align: center;
+    }
+
+    .cv-picker-files {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      background: var(--cream);
+    }
+
+    .cv-picker-result {
+      margin: 0;
+      padding: 0.42rem 0.65rem;
+      border-bottom: 0.1rem dashed rgba(17, 17, 17, 0.3);
+      background: #ffffff;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
     }
 
     .cv-picker-item {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
+      flex-direction: column;
+      gap: 0.15rem;
       width: 100%;
-      padding: 0.26rem 0.42rem;
+      padding: 0.55rem 0.65rem;
       border: 0;
-      border-top: 0.06rem solid rgba(17, 17, 17, 0.14);
+      border-bottom: 0.06rem solid rgba(17, 17, 17, 0.14);
       background: transparent;
       color: inherit;
       font-family: inherit;
@@ -497,18 +719,101 @@
     .cv-picker-item:focus-visible {
       background: var(--yellow);
       outline: none;
+      box-shadow: inset 0.18rem 0 0 var(--ink);
+    }
+
+    .cv-picker-item-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6rem;
     }
 
     .cv-picker-item strong {
-      font-size: 0.62rem;
+      font-size: 0.78rem;
       font-weight: 700;
+      line-height: 1.3;
     }
 
     .cv-picker-item small {
       flex: 0 0 auto;
+      max-width: 60%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-family: var(--font-mono);
-      font-size: 0.5rem;
+      font-size: 0.54rem;
       color: var(--muted);
+    }
+
+    .cv-picker-item-desc {
+      font-size: 0.62rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .cv-picker-empty {
+      margin: 0;
+      padding: 1.4rem 0.8rem;
+      font-size: 0.68rem;
+      line-height: 1.5;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .cv-picker-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.42rem 0.9rem;
+      border-top: 0.12rem solid var(--ink);
+      background: #ffffff;
+      font-size: 0.54rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .cv-picker-hint {
+      text-align: right;
+    }
+
+    @media (max-width: 46rem) {
+      .cv-picker-body {
+        flex-direction: column;
+      }
+
+      .cv-picker-themes {
+        flex: 0 0 auto;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-right: 0;
+        border-bottom: 0.12rem solid var(--ink);
+      }
+
+      .cv-picker-theme {
+        flex: 0 0 auto;
+        width: auto;
+        border-bottom: 0;
+        border-left: 0;
+        border-top: 0.18rem solid transparent;
+      }
+
+      .cv-picker-theme.is-active {
+        border-left-color: transparent;
+        border-top-color: var(--yellow);
+      }
+
+      .cv-picker-foot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.15rem;
+      }
+
+      .cv-picker-hint {
+        text-align: left;
+      }
     }
 
     .canvas-count {
@@ -667,34 +972,35 @@
       text-transform: none;
     }
 
-    .cv-existing {
-      max-height: 13rem;
-      overflow-y: auto;
-      border-bottom: 0.12rem solid rgba(17, 17, 17, 0.28);
-      background: #ffffff;
+    .cv-picker--existing {
+      width: min(40rem, calc(100vw - 2rem));
     }
 
-    .cv-existing-head {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      margin: 0;
-      padding: 0.28rem 0.4rem;
-      border-bottom: 0.1rem solid rgba(17, 17, 17, 0.28);
-      background: var(--yellow);
-      font-size: 0.5rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .cv-existing-note {
+      margin: 0 0.9rem 0.55rem;
+      padding: 0.38rem 0.5rem;
+      border-left: 0.16rem solid var(--blue);
+      background: #ffffff;
+      font-size: 0.6rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .cv-existing-list {
+      flex: 1;
+      min-height: 9rem;
+      overflow-y: auto;
+      border-top: 0.1rem dashed rgba(17, 17, 17, 0.35);
+      background: var(--cream);
     }
 
     .cv-existing-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.45rem;
+      gap: 0.7rem;
       width: 100%;
-      padding: 0.28rem 0.4rem;
+      padding: 0.55rem 0.65rem;
       border: 0;
       border-bottom: 0.06rem solid rgba(17, 17, 17, 0.14);
       background: transparent;
@@ -704,50 +1010,56 @@
       cursor: pointer;
     }
 
-    .cv-existing-item:hover,
+    .cv-existing-item:hover:not(:disabled),
     .cv-existing-item:focus-visible {
       background: var(--yellow);
       outline: none;
+      box-shadow: inset 0.18rem 0 0 var(--ink);
     }
 
     .cv-existing-item:disabled {
-      opacity: 0.45;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     .cv-existing-main {
       display: flex;
+      flex: 1;
       flex-direction: column;
+      gap: 0.15rem;
       min-width: 0;
     }
 
     .cv-existing-main strong {
+      font-size: 0.78rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .cv-existing-main small {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 0.62rem;
-    }
-
-    .cv-existing-main small,
-    .cv-existing-scenes {
       font-family: var(--font-mono);
-      font-size: 0.5rem;
+      font-size: 0.54rem;
       color: var(--muted);
     }
 
     .cv-existing-scenes {
-      flex: 0 1 auto;
+      flex: 0 0 auto;
+      max-width: 38%;
       overflow: hidden;
       text-align: right;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      color: var(--muted);
     }
 
-    .cv-existing-empty {
-      margin: 0;
-      padding: 0.55rem 0.4rem;
-      font-size: 0.6rem;
-      color: var(--muted);
+    .cv-existing-scenes.is-current {
+      color: var(--pink);
+      font-weight: 700;
     }
 
     .cv-scene-rename {
