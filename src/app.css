@@ -972,10 +972,6 @@
       text-transform: none;
     }
 
-    .cv-picker--existing {
-      width: min(40rem, calc(100vw - 2rem));
-    }
-
     .cv-existing-note {
       margin: 0 0.9rem 0.55rem;
       padding: 0.38rem 0.5rem;
