@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening Scene — Lyrical Motion Edit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:ital,wght@0,500;0,700;1,700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* Default Theme: light */
+      --scene-bg: #f4f4f0;
+      --ink: #0a0a0c;
+      --ink-soft: rgba(10, 10, 12, 0.56);
+      --accent: #1b3bff;
+      --accent-ink: #f4f4f0;
+      --scrim: rgba(244, 244, 240, 0.34);
+      --rule: rgba(10, 10, 12, 0.14);
+
+      --chat-bg: #eaeae4;
+      --chat-ink: #0a0a0c;
+      --chat-accent: #1b3bff;
+      --chat-rule: rgba(10, 10, 12, 0.14);
+
+      --font-impact: "Anton", "Arial Black", Impact, sans-serif;
+      --font-grotesk: "Space Grotesk", system-ui, -apple-system, sans-serif;
+
+      --ease-slam: cubic-bezier(0.12, 0.95, 0.2, 1);
+      --ease-out-cut: cubic-bezier(0.75, 0, 0.25, 1);
+    }
+
+    :root[data-theme="dark"] {
+      --scene-bg: #060608;
+      --ink: #f5f5f2;
+      --ink-soft: rgba(245, 245, 242, 0.56);
+      --accent: #d4ff00;
+      --accent-ink: #060608;
+      --scrim: rgba(6, 6, 8, 0.44);
+      --rule: rgba(245, 245, 242, 0.14);
+
+      --chat-bg: #0d0d10;
+      --chat-ink: #f5f5f2;
+      --chat-accent: #d4ff00;
+      --chat-rule: rgba(245, 245, 242, 0.14);
+    }
+
+    :root[data-theme="crimson"] {
+      --scene-bg: #090507;
+      --ink: #f6f1ee;
+      --ink-soft: rgba(246, 241, 238, 0.58);
+      --accent: #e5192b;
+      --accent-ink: #f6f1ee;
+      --scrim: rgba(16, 5, 9, 0.46);
+      --rule: rgba(246, 241, 238, 0.15);
+
+      --chat-bg: #11080b;
+      --chat-ink: #f6f1ee;
+      --chat-accent: #e5192b;
+      --chat-rule: rgba(246, 241, 238, 0.15);
+    }
+
+    :root[data-theme="cobalt"] {
+      --scene-bg: #0d25e8;
+      --ink: #fafafa;
+      --ink-soft: rgba(250, 250, 250, 0.68);
+      --accent: #e6ff55;
+      --accent-ink: #090b1a;
+      --scrim: rgba(13, 37, 232, 0.42);
+      --rule: rgba(250, 250, 250, 0.22);
+
+      --chat-bg: #091bb8;
+      --chat-ink: #fafafa;
+      --chat-accent: #e6ff55;
+      --chat-rule: rgba(250, 250, 250, 0.2);
+    }
+
+    :root[data-theme="paper"] {
+      --scene-bg: #eae3d2;
+      --ink: #1c1613;
+      --ink-soft: rgba(28, 22, 19, 0.58);
+      --accent: #e84a1b;
+      --accent-ink: #eae3d2;
+      --scrim: rgba(234, 227, 210, 0.36);
+      --rule: rgba(28, 22, 19, 0.16);
+
+      --chat-bg: #dfd7c4;
+      --chat-ink: #1c1613;
+      --chat-accent: #e84a1b;
+      --chat-rule: rgba(28, 22, 19, 0.16);
+    }
+
+    :root[data-theme="chrome"] {
+      --scene-bg: #d8d9dc;
+      --ink: #0c0d0f;
+      --ink-soft: rgba(12, 13, 15, 0.56);
+      --accent: #ffffff;
+      --accent-ink: #0c0d0f;
+      --scrim: rgba(216, 217, 220, 0.34);
+      --rule: rgba(12, 13, 15, 0.16);
+
+      --chat-bg: #cccdd1;
+      --chat-ink: #0c0d0f;
+      --chat-accent: #0c0d0f;
+      --chat-rule: rgba(12, 13, 15, 0.16);
+    }
+
+    :root[data-theme="sakura"] {
+      --scene-bg: #120c10;
+      --ink: #f9eef2;
+      --ink-soft: rgba(249, 238, 242, 0.6);
+      --accent: #ff5c8d;
+      --accent-ink: #120c10;
+      --scrim: rgba(18, 12, 16, 0.45);
+      --rule: rgba(249, 238, 242, 0.16);
+
+      --chat-bg: #191016;
+      --chat-ink: #f9eef2;
+      --chat-accent: #ff5c8d;
+      --chat-rule: rgba(249, 238, 242, 0.16);
+    }
+
+    :root[data-bg="transparent"] {
+      --scene-bg: transparent;
+      --scrim: transparent;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font-grotesk);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .scene {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: 1fr clamp(300px, 22%, 400px);
+      background: transparent;
+    }
+
+    .scene.no-chat {
+      grid-template-columns: 1fr;
+    }
+
+    /* FULL-BLEED MAIN STAGE */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--scene-bg);
+    }
+
+    .media-stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    :root[data-bg="transparent"] .media-stage {
+      display: none;
+    }
+
+    .media-motion {
+      position: absolute;
+      inset: 0;
+      transform: scale(1.03);
+      will-change: transform, filter;
+    }
+
+    .media-motion.velocity-kick {
+      animation: velocityKick 0.55s var(--ease-slam);
+    }
+
+    .media-motion.flash-cut {
+      animation: flashCut 0.16s steps(2, end);
+    }
+
+    .media-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .media-el {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border: 0;
+      display: block;
+    }
+
+    .media-iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border: 0;
+      pointer-events: none;
+      filter: grayscale(100%) contrast(1.16) brightness(1.06);
+    }
+
+    :root[data-theme="dark"] .media-iframe,
+    :root[data-theme="crimson"] .media-iframe,
+    :root[data-theme="cobalt"] .media-iframe,
+    :root[data-theme="sakura"] .media-iframe {
+      filter: grayscale(100%) contrast(1.24) brightness(0.9);
+    }
+
+    .media-halftone {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image: radial-gradient(rgba(10, 10, 12, 0.85) 1px, transparent 1px);
+      background-size: 4px 4px;
+      display: none;
+    }
+
+    :root[data-theme="dark"] .media-halftone,
+    :root[data-theme="crimson"] .media-halftone,
+    :root[data-theme="cobalt"] .media-halftone,
+    :root[data-theme="sakura"] .media-halftone {
+      opacity: 0.24;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.92) 1px, transparent 1px);
+    }
+
+    .media-stage.is-embed .media-halftone {
+      display: block;
+    }
+
+    .stage-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: var(--scrim);
+      pointer-events: none;
+    }
+
+    .cinema-bar-top,
+    .cinema-bar-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: clamp(10px, 1.4%, 18px);
+      background: var(--ink);
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .cinema-bar-top { top: 0; }
+    .cinema-bar-bottom { bottom: 0; }
+
+    :root[data-bg="transparent"] .cinema-bar-top,
+    :root[data-bg="transparent"] .cinema-bar-bottom {
+      display: none;
+    }
+
+    /* TYPOGRAPHIC ANCHORS */
+    .corner-id {
+      position: absolute;
+      top: clamp(28px, 3.6%, 48px);
+      left: clamp(28px, 3.6%, 54px);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(11px, 0.85vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .id-slash {
+      color: var(--accent);
+    }
+
+    .corner-status {
+      position: absolute;
+      top: clamp(28px, 3.6%, 48px);
+      right: clamp(28px, 3.6%, 54px);
+      z-index: 4;
+      font-size: clamp(11px, 0.85vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* KINETIC LYRIC LAYER */
+    .lyric-layer {
+      position: absolute;
+      inset: clamp(64px, 8%, 110px) clamp(28px, 4%, 64px);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .lyric-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2px, 0.5vw, 8px);
+    }
+
+    .lyric-stack.layout-split .line-wrap:nth-child(1) {
+      align-self: flex-start;
+    }
+    .lyric-stack.layout-split .line-wrap:nth-child(2) {
+      align-self: flex-end;
+      text-align: right;
+    }
+    .lyric-stack.layout-split .line-wrap:nth-child(3) {
+      align-self: flex-start;
+      margin-left: 8%;
+    }
+
+    .lyric-stack.layout-center .line-wrap {
+      align-self: center;
+      text-align: center;
+    }
+
+    .lyric-stack.layout-step .line-wrap:nth-child(1) {
+      align-self: flex-start;
+    }
+    .lyric-stack.layout-step .line-wrap:nth-child(2) {
+      align-self: flex-start;
+      margin-left: 16%;
+    }
+    .lyric-stack.layout-step .line-wrap:nth-child(3) {
+      align-self: flex-start;
+      margin-left: 34%;
+    }
+
+    .line-wrap {
+      overflow: hidden;
+      max-width: 100%;
+      padding: 2px 4px;
+    }
+
+    .lyric-token {
+      display: inline-block;
+      will-change: transform, opacity, letter-spacing;
+      opacity: 0;
+      transform: translate3d(0, 115%, 0);
+      transition:
+        transform 0.44s var(--ease-slam),
+        opacity 0.2s linear,
+        letter-spacing 0.48s var(--ease-slam);
+    }
+
+    .lyric-token.from-left {
+      transform: translate3d(-24%, 0, 0) skewX(-8deg);
+    }
+
+    .lyric-token.from-right {
+      transform: translate3d(24%, 0, 0) skewX(8deg);
+    }
+
+    .lyric-token.from-scale {
+      transform: scale(1.28);
+      letter-spacing: 0.08em;
+    }
+
+    .lyric-token.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1) skewX(0deg);
+    }
+
+    .lyric-token.is-visible.from-scale {
+      letter-spacing: -0.03em;
+    }
+
+    .lyric-stack.is-exiting .lyric-token {
+      opacity: 0;
+      transform: translate3d(0, -108%, 0);
+      transition:
+        transform 0.24s var(--ease-out-cut),
+        opacity 0.16s linear;
+    }
+
+    .t-impact {
+      font-family: var(--font-impact);
+      font-size: clamp(68px, 9.2vw, 168px);
+      line-height: 0.88;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .t-wide {
+      font-family: var(--font-grotesk);
+      font-weight: 700;
+      font-size: clamp(22px, 2.5vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .t-italic {
+      font-family: var(--font-grotesk);
+      font-weight: 700;
+      font-style: italic;
+      font-size: clamp(32px, 4vw, 72px);
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .t-accent {
+      color: var(--accent);
+    }
+
+    .t-block {
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 0.04em 0.16em 0.02em 0.16em;
+    }
+
+    .t-outline {
+      color: transparent;
+      -webkit-text-stroke: 2px var(--ink);
+    }
+
+    /* BOTTOM ANCHORS */
+    .bottom-left {
+      position: absolute;
+      left: clamp(28px, 3.6%, 54px);
+      bottom: clamp(28px, 3.6%, 48px);
+      z-index: 4;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .bottom-left[hidden] {
+      display: none;
+    }
+
+    .cd-tag {
+      font-size: clamp(10px, 0.75vw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .cd-num {
+      font-family: var(--font-impact);
+      font-size: clamp(40px, 4.4vw, 72px);
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .bottom-right {
+      position: absolute;
+      right: clamp(28px, 3.6%, 54px);
+      bottom: clamp(30px, 3.8%, 50px);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px 20px;
+      font-size: clamp(11px, 0.82vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .soc-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .soc-k {
+      color: var(--accent);
+    }
+
+    .soc-v {
+      color: var(--ink);
+    }
+
+    /* CHAT COLUMN */
+    .chat-pane {
+      height: 100%;
+      background: var(--chat-bg);
+      color: var(--chat-ink);
+      border-left: 1px solid var(--chat-rule);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .scene.no-chat .chat-pane {
+      display: none;
+    }
+
+    :root[data-chat-cutout="1"] .chat-pane {
+      background: transparent;
+      color: var(--ink);
+      border-left-color: var(--rule);
+    }
+
+    :root[data-bg="transparent"] .chat-pane {
+      background: transparent;
+      border-left-color: var(--rule);
+    }
+
+    .chat-head {
+      padding: clamp(24px, 3.2%, 44px) 20px 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--chat-rule);
+    }
+
+    :root[data-chat-cutout="1"] .chat-head,
+    :root[data-bg="transparent"] .chat-head {
+      color: var(--ink);
+      border-bottom-color: var(--rule);
+    }
+
+    .chat-tag {
+      color: var(--chat-accent);
+    }
+
+    :root[data-chat-cutout="1"] .chat-tag {
+      color: var(--accent);
+    }
+
+    .chat-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    :root[data-chat-cutout="1"] .chat-body {
+      background: transparent;
+    }
+
+    .chat-iframe-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--chat-bg);
+    }
+
+    .chat-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    :root[data-iframe-tone="light"] .chat-iframe {
+      filter: contrast(1.03) saturate(0.9) brightness(0.98);
+    }
+
+    :root[data-iframe-tone="dark"] .chat-iframe {
+      filter: contrast(1.06) saturate(0.94) brightness(0.96);
+    }
+
+    :root[data-chat-crop="1"] .chat-iframe {
+      top: -56px;
+      height: calc(100% + 164px);
+    }
+
+    @keyframes velocityKick {
+      0% { transform: scale(1.13) rotate(-0.6deg); }
+      100% { transform: scale(1.03) rotate(0deg); }
+    }
+
+    @keyframes flashCut {
+      0% { filter: invert(1) contrast(1.4); }
+      100% { filter: invert(0) contrast(1); }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <section class="stage" id="stage">
+      <div class="cinema-bar-top"></div>
+      <div class="cinema-bar-bottom"></div>
+
+      <div class="media-stage" id="media-stage">
+        <div class="media-motion" id="media-motion">
+          <canvas class="media-canvas" id="motion-canvas"></canvas>
+        </div>
+        <div class="media-halftone"></div>
+      </div>
+      <div class="stage-scrim"></div>
+
+      <div class="corner-id">
+        <span id="top-title">STARTING SOON</span>
+        <span class="id-slash">//</span>
+        <span id="streamer-label">CREATOR</span>
+      </div>
+
+      <div class="corner-status" id="cut-indicator">01 — 04</div>
+
+      <div class="lyric-layer">
+        <div class="lyric-stack" id="lyric-stack" aria-live="polite"></div>
+      </div>
+
+      <div class="bottom-left" id="countdown-wrap" hidden>
+        <span class="cd-tag">STARTS IN</span>
+        <span class="cd-num" id="countdown-clock">00:00</span>
+      </div>
+
+      <div class="bottom-right" id="socials-strip"></div>
+    </section>
+
+    <aside class="chat-pane" id="chat-pane">
+      <div class="chat-head">
+        <span>LIVE CHAT</span>
+        <span class="chat-tag" id="chat-mode-tag">BOX</span>
+      </div>
+      <div class="chat-body" id="chat-body"></div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+
+      const getParam = (name) => {
+        const val = params.get(name);
+        return val !== null ? val.trim() : "";
+      };
+
+      const formatHandle = (raw) => {
+        if (!raw) return "";
+        return raw.startsWith("@") ? raw : "@" + raw;
+      };
+
+      const THEMES = {
+        light: {
+          polarity: "light",
+          canvasBg: "#f4f4f0",
+          canvasStripe: "rgba(10, 10, 12, 0.065)",
+          canvasSlice: "rgba(27, 59, 255, 0.09)"
+        },
+        dark: {
+          polarity: "dark",
+          canvasBg: "#060608",
+          canvasStripe: "rgba(245, 245, 242, 0.075)",
+          canvasSlice: "rgba(212, 255, 0, 0.12)"
+        },
+        crimson: {
+          polarity: "dark",
+          canvasBg: "#090507",
+          canvasStripe: "rgba(246, 241, 238, 0.07)",
+          canvasSlice: "rgba(229, 25, 43, 0.18)"
+        },
+        cobalt: {
+          polarity: "dark",
+          canvasBg: "#0d25e8",
+          canvasStripe: "rgba(250, 250, 250, 0.1)",
+          canvasSlice: "rgba(230, 255, 85, 0.16)"
+        },
+        paper: {
+          polarity: "light",
+          canvasBg: "#eae3d2",
+          canvasStripe: "rgba(28, 22, 19, 0.07)",
+          canvasSlice: "rgba(232, 74, 27, 0.12)"
+        },
+        chrome: {
+          polarity: "light",
+          canvasBg: "#d8d9dc",
+          canvasStripe: "rgba(12, 13, 15, 0.08)",
+          canvasSlice: "rgba(255, 255, 255, 0.35)"
+        },
+        sakura: {
+          polarity: "dark",
+          canvasBg: "#120c10",
+          canvasStripe: "rgba(249, 238, 242, 0.07)",
+          canvasSlice: "rgba(255, 92, 141, 0.16)"
+        }
+      };
+
+      const THEME_ORDER = Object.keys(THEMES);
+
+      const streamerRaw = getParam("streamer") || "CREATOR";
+      const streamerDisplay = streamerRaw;
+      const titleRaw = getParam("title") || "STARTING SOON";
+      const requestedTheme = getParam("theme").toLowerCase();
+      let themeKey = Object.prototype.hasOwnProperty.call(THEMES, requestedTheme)
+        ? requestedTheme
+        : "light";
+      let activeTheme = THEMES[themeKey];
+
+      const bgParam = getParam("bg").toLowerCase();
+      const rawChat = getParam("chat").toLowerCase();
+      const chatId = getParam("chatId");
+      const rawChatBg = getParam("chatBg").toLowerCase();
+      const chatCrop = getParam("chatCrop") === "1";
+      const mediaUrl = getParam("media") || getParam("img");
+      const mediaAudio = getParam("mediaAudio") === "1";
+      const minusMin = parseFloat(getParam("minus"));
+
+      /* Chat mode resolution */
+      const sceneEl = document.getElementById("scene");
+      let chatMode = "box";
+      if (rawChat === "off" || rawChat === "none" || rawChat === "hide") {
+        chatMode = "off";
+      } else if (rawChat === "box") {
+        chatMode = "box";
+      } else if (!rawChat && chatId) {
+        chatMode = "iframe";
+      } else if (rawChat && chatId) {
+        chatMode = "box";
+      }
+
+      if (bgParam === "transparent") {
+        root.setAttribute("data-bg", "transparent");
+      }
+      if (mediaAudio) {
+        root.setAttribute("data-media-audio", "1");
+      }
+      if (rawChatBg === "transparent" && chatMode === "box") {
+        root.setAttribute("data-chat-cutout", "1");
+      }
+      if (chatCrop && chatMode === "iframe") {
+        root.setAttribute("data-chat-crop", "1");
+      }
+
+      const buildChatIframeUrl = (tone) => {
+        const host = window.location.hostname || "localhost";
+        let src =
+          "https://www.youtube.com/live_chat?is_popout=1&v=" +
+          encodeURIComponent(chatId) +
+          "&embed_domain=" +
+          encodeURIComponent(host);
+        if (tone === "dark") {
+          src += "&dark_theme=1";
+        }
+        return src;
+      };
+
+      let chatIframeEl = null;
+      let lastChatTone = "";
+
+      const applyTheme = (nextKey) => {
+        if (!Object.prototype.hasOwnProperty.call(THEMES, nextKey)) return;
+        themeKey = nextKey;
+        activeTheme = THEMES[themeKey];
+
+        if (themeKey !== "light") {
+          root.setAttribute("data-theme", themeKey);
+        } else {
+          root.removeAttribute("data-theme");
+        }
+
+        const effectiveChatTone =
+          rawChatBg === "light" || rawChatBg === "dark"
+            ? rawChatBg
+            : activeTheme.polarity;
+
+        root.setAttribute("data-chat-bg", effectiveChatTone);
+        root.setAttribute("data-iframe-tone", effectiveChatTone);
+
+        if (rawChatBg === "light") {
+          root.style.setProperty("--chat-bg", "#eaeae4");
+          root.style.setProperty("--chat-ink", "#0a0a0c");
+          root.style.setProperty("--chat-accent", "#1b3bff");
+          root.style.setProperty("--chat-rule", "rgba(10, 10, 12, 0.14)");
+        } else if (rawChatBg === "dark") {
+          root.style.setProperty("--chat-bg", "#0d0d10");
+          root.style.setProperty("--chat-ink", "#f5f5f2");
+          root.style.setProperty("--chat-accent", "#d4ff00");
+          root.style.setProperty("--chat-rule", "rgba(245, 245, 242, 0.14)");
+        }
+
+        if (chatIframeEl && lastChatTone !== effectiveChatTone) {
+          chatIframeEl.src = buildChatIframeUrl(effectiveChatTone);
+        }
+        lastChatTone = effectiveChatTone;
+      };
+
+      applyTheme(themeKey);
+
+      document.getElementById("top-title").textContent = titleRaw;
+      document.getElementById("streamer-label").textContent = streamerDisplay;
+
+      /* Socials */
+      const socialsEl = document.getElementById("socials-strip");
+      const socials = [
+        { k: "TT", v: formatHandle(getParam("tt")) },
+        { k: "IG", v: formatHandle(getParam("ig")) },
+        { k: "YT", v: formatHandle(getParam("yt")) }
+      ].filter((s) => Boolean(s.v));
+
+      socials.forEach((item) => {
+        const span = document.createElement("span");
+        span.className = "soc-item";
+        const key = document.createElement("span");
+        key.className = "soc-k";
+        key.textContent = item.k;
+        const val = document.createElement("span");
+        val.className = "soc-v";
+        val.textContent = item.v;
+        span.appendChild(key);
+        span.appendChild(val);
+        socialsEl.appendChild(span);
+      });
+
+      /* Countdown (minus) */
+      const cdWrap = document.getElementById("countdown-wrap");
+      const cdClock = document.getElementById("countdown-clock");
+      if (!Number.isNaN(minusMin) && minusMin > 0) {
+        cdWrap.hidden = false;
+        const endAt = Date.now() + minusMin * 60 * 1000;
+        const tickCd = () => {
+          const left = Math.max(0, endAt - Date.now());
+          const secTotal = Math.ceil(left / 1000);
+          const h = Math.floor(secTotal / 3600);
+          const m = Math.floor((secTotal % 3600) / 60);
+          const s = secTotal % 60;
+          cdClock.textContent =
+            h > 0
+              ? String(h).padStart(2, "0") +
+                ":" +
+                String(m).padStart(2, "0") +
+                ":" +
+                String(s).padStart(2, "0")
+              : String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+          if (left > 0) setTimeout(tickCd, 250);
+        };
+        tickCd();
+      }
+
+      /* Chat Panel */
+      const chatBody = document.getElementById("chat-body");
+      const chatModeTag = document.getElementById("chat-mode-tag");
+      if (chatMode === "off") {
+        sceneEl.classList.add("no-chat");
+      } else if (chatMode === "iframe" && chatId) {
+        chatModeTag.textContent = "YT LIVE";
+        const wrap = document.createElement("div");
+        wrap.className = "chat-iframe-wrap";
+        const iframe = document.createElement("iframe");
+        iframe.className = "chat-iframe";
+        iframe.src = buildChatIframeUrl(lastChatTone);
+        iframe.allow = "autoplay";
+        wrap.appendChild(iframe);
+        chatBody.appendChild(wrap);
+        chatIframeEl = iframe;
+      } else {
+        chatModeTag.textContent =
+          rawChatBg === "transparent" ? "CUTOUT" : "OBS";
+      }
+
+      /* Theme-derived optical kinetic canvas fallback */
+      const mediaStage = document.getElementById("media-stage");
+      const mediaMotion = document.getElementById("media-motion");
+      const motionCanvas = document.getElementById("motion-canvas");
+      let canvasActive = true;
+      let beatPulseEnergy = 0;
+
+      const startCanvasBackdrop = () => {
+        if (!motionCanvas || bgParam === "transparent") return;
+        const ctx = motionCanvas.getContext("2d");
+        if (!ctx) return;
+        canvasActive = true;
+
+        const resize = () => {
+          const rect = mediaStage.getBoundingClientRect();
+          motionCanvas.width = Math.max(1, Math.floor(rect.width));
+          motionCanvas.height = Math.max(1, Math.floor(rect.height));
+        };
+        resize();
+        window.addEventListener("resize", resize);
+
+        let t = 0;
+        const draw = () => {
+          if (!canvasActive) return;
+          const w = motionCanvas.width;
+          const h = motionCanvas.height;
+          t += 0.018 + beatPulseEnergy * 0.04;
+          beatPulseEnergy *= 0.9;
+
+          ctx.fillStyle = activeTheme.canvasBg;
+          ctx.fillRect(0, 0, w, h);
+
+          const stripeCount = 18;
+          ctx.strokeStyle = activeTheme.canvasStripe;
+          ctx.lineWidth = Math.max(1, w * 0.0015);
+
+          for (let i = 0; i < stripeCount; i++) {
+            const prog = i / stripeCount;
+            const xBase = prog * w;
+            const wave = Math.sin(t + i * 0.45) * (w * 0.03 + beatPulseEnergy * 45);
+            ctx.beginPath();
+            ctx.moveTo(xBase + wave, 0);
+            ctx.lineTo(xBase - wave, h);
+            ctx.stroke();
+          }
+
+          const bandY = h * (0.5 + Math.sin(t * 0.7) * 0.18);
+          const bandH = Math.max(2, h * (0.012 + beatPulseEnergy * 0.04));
+          ctx.fillStyle = activeTheme.canvasSlice;
+          ctx.fillRect(0, bandY - bandH / 2, w, bandH);
+
+          requestAnimationFrame(draw);
+        };
+        requestAnimationFrame(draw);
+      };
+
+      const restoreCanvasFallback = () => {
+        mediaStage.classList.remove("is-embed");
+        mediaMotion.innerHTML = "";
+        mediaMotion.appendChild(motionCanvas);
+        startCanvasBackdrop();
+      };
+
+      const extractYouTubeId = (url) => {
+        try {
+          const parsed = new URL(url, window.location.href);
+          const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+          if (host === "youtu.be") {
+            return parsed.pathname.slice(1).split("/")[0] || "";
+          }
+          if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
+            if (parsed.pathname === "/watch") return parsed.searchParams.get("v") || "";
+            const parts = parsed.pathname.split("/").filter(Boolean);
+            if (parts[0] === "shorts" || parts[0] === "embed" || parts[0] === "live") {
+              return parts[1] || "";
+            }
+          }
+        } catch (e) {
+          return "";
+        }
+        return "";
+      };
+
+      const isVideoUrl = (url) => {
+        const clean = url.split("?")[0].split("#")[0].toLowerCase();
+        return /\.(mp4|webm|mov|m4v|ogv)$/.test(clean);
+      };
+
+      if (mediaUrl && bgParam !== "transparent") {
+        canvasActive = false;
+        const ytId = extractYouTubeId(mediaUrl);
+
+        if (ytId) {
+          mediaStage.classList.add("is-embed");
+          const iframe = document.createElement("iframe");
+          iframe.className = "media-iframe";
+          iframe.src =
+            "https://www.youtube.com/embed/" +
+            encodeURIComponent(ytId) +
+            "?autoplay=1&mute=" +
+            (mediaAudio ? "0" : "1") +
+            "&loop=1&playlist=" +
+            encodeURIComponent(ytId) +
+            "&controls=0&modestbranding=1&rel=0";
+          iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+
+          const fitCoverIframe = () => {
+            const rect = mediaStage.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const ratio = 16 / 9;
+            if (rect.width / rect.height > ratio) {
+              iframe.style.width = Math.ceil(rect.width) + "px";
+              iframe.style.height = Math.ceil(rect.width / ratio) + "px";
+            } else {
+              iframe.style.height = Math.ceil(rect.height) + "px";
+              iframe.style.width = Math.ceil(rect.height * ratio) + "px";
+            }
+          };
+
+          iframe.addEventListener("error", restoreCanvasFallback);
+          mediaMotion.innerHTML = "";
+          mediaMotion.appendChild(iframe);
+          fitCoverIframe();
+
+          if (typeof ResizeObserver !== "undefined") {
+            new ResizeObserver(fitCoverIframe).observe(mediaStage);
+          } else {
+            window.addEventListener("resize", fitCoverIframe);
+          }
+
+          fetch(
+            "https://www.youtube.com/oembed?url=" +
+              encodeURIComponent("https://www.youtube.com/watch?v=" + ytId) +
+              "&format=json"
+          )
+            .then((r) => {
+              if (r.status === 401 || r.status === 403 || r.status === 404) {
+                restoreCanvasFallback();
+              }
+            })
+            .catch(() => {});
+        } else if (isVideoUrl(mediaUrl)) {
+          const video = document.createElement("video");
+          video.className = "media-el";
+          video.src = mediaUrl;
+          video.autoplay = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.muted = !mediaAudio;
+          video.addEventListener("error", restoreCanvasFallback);
+          mediaMotion.innerHTML = "";
+          mediaMotion.appendChild(video);
+
+          const p = video.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              video.muted = true;
+              video.play().catch(restoreCanvasFallback);
+            });
+          }
+        } else {
+          const img = document.createElement("img");
+          img.className = "media-el";
+          img.alt = titleRaw;
+          img.src = mediaUrl;
+          img.addEventListener("error", restoreCanvasFallback);
+          mediaMotion.innerHTML = "";
+          mediaMotion.appendChild(img);
+        }
+      } else {
+        startCanvasBackdrop();
+      }
+
+      /* MULTI-CUT KINETIC LYRIC SEQUENCER */
+      const words = titleRaw.trim().split(/\s+/);
+      const t1 = words.slice(0, Math.ceil(words.length / 2)).join(" ") || "STARTING";
+      const t2 = words.slice(Math.ceil(words.length / 2)).join(" ") || "SOON";
+
+      const cuts = [
+        {
+          layout: "layout-split",
+          duration: 2400,
+          lines: [
+            { text: "WAIT", cls: "t-impact", entry: "from-left", delay: 0 },
+            { text: "A SECOND", cls: "t-impact t-block", entry: "from-right", delay: 240 },
+            { text: "feel the tempo shift", cls: "t-italic", entry: "from-left", delay: 500 }
+          ]
+        },
+        {
+          layout: "layout-center",
+          duration: 2400,
+          lines: [
+            { text: "TURN", cls: "t-impact t-outline", entry: "from-scale", delay: 0 },
+            { text: "EVERYTHING", cls: "t-impact t-accent", entry: "from-scale", delay: 220 },
+            { text: "UP RIGHT NOW", cls: "t-wide", entry: "from-scale", delay: 460 }
+          ]
+        },
+        {
+          layout: "layout-step",
+          duration: 2400,
+          lines: [
+            { text: "DON'T", cls: "t-impact", entry: "from-left", delay: 0 },
+            { text: "BLINK", cls: "t-impact t-block", entry: "from-left", delay: 230 },
+            { text: "IT'S ABOUT TO DROP", cls: "t-wide", entry: "from-right", delay: 480 }
+          ]
+        },
+        {
+          layout: "layout-center",
+          duration: 2800,
+          lines: [
+            { text: t1, cls: "t-impact", entry: "from-scale", delay: 0 },
+            { text: t2, cls: "t-impact t-block", entry: "from-scale", delay: 230 },
+            { text: streamerDisplay, cls: "t-italic t-accent", entry: "from-left", delay: 480 }
+          ]
+        }
+      ];
+
+      const lyricStack = document.getElementById("lyric-stack");
+      const cutIndicator = document.getElementById("cut-indicator");
+      let currentCutIdx = 0;
+      let statusFlashTimer = null;
+
+      const getCutLabel = (index) =>
+        String(index + 1).padStart(2, "0") +
+        " — " +
+        String(cuts.length).padStart(2, "0");
+
+      const flashThemeIndicator = (label) => {
+        if (statusFlashTimer) clearTimeout(statusFlashTimer);
+        cutIndicator.textContent = "THEME // " + label.toUpperCase();
+        statusFlashTimer = setTimeout(() => {
+          cutIndicator.textContent = getCutLabel(currentCutIdx);
+          statusFlashTimer = null;
+        }, 1200);
+      };
+
+      const triggerBeatReaction = (withFlash) => {
+        beatPulseEnergy = 1;
+        mediaMotion.classList.remove("velocity-kick", "flash-cut");
+        void mediaMotion.offsetWidth;
+        mediaMotion.classList.add("velocity-kick");
+        if (withFlash && bgParam !== "transparent") {
+          mediaMotion.classList.add("flash-cut");
+        }
+      };
+
+      const playCut = (index) => {
+        currentCutIdx = index;
+        if (!statusFlashTimer) {
+          cutIndicator.textContent = getCutLabel(index);
+        }
+
+        const cut = cuts[index];
+        lyricStack.className = "lyric-stack " + cut.layout;
+        lyricStack.innerHTML = "";
+
+        const tokens = [];
+        cut.lines.forEach((line) => {
+          const wrap = document.createElement("div");
+          wrap.className = "line-wrap";
+
+          const token = document.createElement("span");
+          token.className = "lyric-token " + line.cls + " " + (line.entry || "");
+          token.textContent = line.text;
+
+          wrap.appendChild(token);
+          lyricStack.appendChild(wrap);
+          tokens.push({ el: token, delay: line.delay });
+        });
+
+        triggerBeatReaction(true);
+
+        tokens.forEach((item) => {
+          setTimeout(() => {
+            item.el.classList.add("is-visible");
+            if (item.delay > 0) {
+              beatPulseEnergy = 0.6;
+            }
+          }, item.delay + 30);
+        });
+
+        const exitAt = cut.duration - 280;
+        setTimeout(() => {
+          lyricStack.classList.add("is-exiting");
+        }, exitAt);
+
+        setTimeout(() => {
+          playCut((index + 1) % cuts.length);
+        }, cut.duration);
+      };
+
+      /* Keybinds: T / Shift+T to cycle themes, 1-7 to jump directly */
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = e.target && e.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        let nextTheme = "";
+        if (e.key === "t" || e.key === "T") {
+          const idx = THEME_ORDER.indexOf(themeKey);
+          const step = e.shiftKey ? -1 : 1;
+          nextTheme = THEME_ORDER[(idx + step + THEME_ORDER.length) % THEME_ORDER.length];
+        } else if (e.key >= "1" && e.key <= String(THEME_ORDER.length)) {
+          nextTheme = THEME_ORDER[Number(e.key) - 1];
+        }
+
+        if (nextTheme) {
+          applyTheme(nextTheme);
+          triggerBeatReaction(false);
+          flashThemeIndicator(nextTheme);
+        }
+      });
+
+      playCut(0);
+    })();
+  </script>
+</body>
+</html>

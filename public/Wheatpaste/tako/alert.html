@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wheatpaste — Tako Alert</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root,
+    html[data-theme="light"] {
+      --paper: #ebe3d3;
+      --paper-mid: #d7cebc;
+      --slate: #161d24;
+      --ink: #0a0b0e;
+      --bone: #f3ece0;
+      --red: #d71016;
+      --red-hot: #ff1e25;
+      --strip-bg: #f3ece0;
+      --tape-bg: #d7cebc;
+      --shadow-ink: #0a0b0e;
+      --on-red: #f3ece0;
+      --font-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+      --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --paper: #090a0d;
+      --paper-mid: #14181e;
+      --slate: #1b242d;
+      --ink: #f2ebdd;
+      --bone: #0a0b0e;
+      --red: #e01319;
+      --red-hot: #ff2a31;
+      --strip-bg: #14181e;
+      --tape-bg: #1b242d;
+      --shadow-ink: #000000;
+      --on-red: #f3ece0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0.62rem 0.78rem 0.9rem 0.68rem;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .poster-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .tape {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      background: var(--tape-bg);
+      border-left: 0.06rem solid rgba(0, 0, 0, 0.22);
+      border-right: 0.06rem solid rgba(0, 0, 0, 0.22);
+      opacity: 0.92;
+    }
+
+    .tape-a {
+      left: 1.3rem;
+      top: -0.42rem;
+      width: 2.5rem;
+      height: 0.82rem;
+      transform: rotate(-3.5deg);
+    }
+
+    .tape-b {
+      right: 1.4rem;
+      bottom: -0.44rem;
+      width: 2.2rem;
+      height: 0.78rem;
+      transform: rotate(2.8deg);
+    }
+
+    .poster {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(10, 11, 14, 0.08) 0.05rem, transparent 0.05rem),
+        radial-gradient(rgba(215, 16, 22, 0.06) 0.055rem, transparent 0.06rem);
+      background-size: 0.44rem 0.44rem, 1.15rem 1.15rem;
+      border: 0.22rem solid var(--ink);
+      box-shadow: 0.36rem 0.36rem 0 var(--red);
+      animation: pastedIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    html[data-theme="dark"] .poster {
+      background-image:
+        radial-gradient(rgba(242, 235, 221, 0.07) 0.05rem, transparent 0.05rem),
+        radial-gradient(rgba(224, 19, 25, 0.1) 0.055rem, transparent 0.06rem);
+    }
+
+    @keyframes pastedIn {
+      0% {
+        opacity: 0;
+        transform: translateY(0.5rem) rotate(-1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0);
+      }
+    }
+
+    .top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      height: 1.98rem;
+      padding: 0 0.68rem;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .strip-left {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .strip-mark {
+      width: 0.42rem;
+      height: 0.42rem;
+      flex-shrink: 0;
+      background: var(--red-hot);
+    }
+
+    .strip-right {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      flex-shrink: 0;
+    }
+
+    .tier-tag {
+      display: inline-block;
+      background: var(--red);
+      color: var(--on-red);
+      padding: 0.06rem 0.34rem;
+      font-family: var(--font-display);
+      font-size: 0.56rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+    }
+
+    .stamp {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.06em;
+      color: var(--paper);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .poster-body {
+      position: relative;
+      padding: 0.76rem 0.76rem 0.62rem;
+    }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.74rem;
+    }
+
+    .avatar-frame {
+      position: relative;
+      width: 3.45rem;
+      height: 3.45rem;
+      flex-shrink: 0;
+      background: var(--red);
+      border: 0.18rem solid var(--ink);
+      box-shadow: 0.16rem 0.16rem 0 var(--shadow-ink);
+      transform: rotate(-1.2deg);
+      overflow: hidden;
+    }
+
+    .avatar {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .avatar-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-red);
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .identity-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .micro {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.17em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.38rem;
+      min-width: 0;
+      height: 1.78rem;
+    }
+
+    .gifter-name {
+      min-width: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 1.06rem;
+      height: 1.06rem;
+      flex-shrink: 0;
+      background: var(--red);
+      color: var(--on-red);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .verified-mark[data-verified="true"] {
+      display: inline-flex;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.24rem;
+      margin-top: 0.24rem;
+    }
+
+    .badges.is-empty {
+      display: none;
+    }
+
+    .badge-icon {
+      width: 1.02rem;
+      height: 1.02rem;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      background: var(--strip-bg);
+      border: 0.09rem solid var(--ink);
+      padding: 0.04rem 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.28;
+      text-transform: uppercase;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .amount-zone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 3.15rem;
+      margin-top: 0.64rem;
+    }
+
+    .stencil-num {
+      position: absolute;
+      right: 0.04rem;
+      top: -0.86rem;
+      z-index: 0;
+      font-family: var(--font-display);
+      font-size: 5.6rem;
+      font-weight: 400;
+      line-height: 0.86;
+      letter-spacing: -0.01em;
+      color: var(--red);
+      opacity: 0.92;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 0 48%, transparent 48% 50.4%, #000 50.4% 100%);
+      mask-image: linear-gradient(90deg, #000 0 48%, transparent 48% 50.4%, #000 50.4% 100%);
+    }
+
+    .amount-strip {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.56rem;
+      background: var(--red);
+      color: var(--on-red);
+      border: 0.14rem solid var(--ink);
+      box-shadow: 0.16rem 0.16rem 0 var(--shadow-ink);
+      padding: 0.3rem 0.62rem 0.34rem;
+      transform: rotate(-0.8deg);
+    }
+
+    .amount-label {
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1;
+      opacity: 0.86;
+    }
+
+    .amount {
+      font-family: var(--font-display);
+      font-size: 1.74rem;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .message-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      margin-top: 0.68rem;
+      padding: 0.56rem 0.62rem 0.54rem 0.78rem;
+      background: var(--strip-bg);
+      border: 0.12rem solid var(--ink);
+      clip-path: polygon(
+        0.6% 4%, 14% 0, 29% 3.5%, 44% 0.5%, 58% 4%, 73% 0, 87% 3.5%, 99.5% 1%,
+        100% 96%, 86% 100%, 71% 96.5%, 56% 100%, 41% 97%, 26% 100%, 12% 96%, 0 99%
+      );
+    }
+
+    .message-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0.28rem;
+      background: var(--red);
+    }
+
+    .note-label {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+      line-height: 1.55;
+    }
+
+    .message {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.45;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .poster-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.55rem;
+      margin-top: 0.58rem;
+      padding-top: 0.4rem;
+      border-top: 0.1rem solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .media-tag {
+      display: none;
+      flex-shrink: 0;
+      background: var(--red);
+      color: var(--on-red);
+      padding: 0.05rem 0.3rem;
+      line-height: 1.3;
+      letter-spacing: 0.1em;
+    }
+
+    .foot-code {
+      margin-left: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-wrap">
+    <span class="tape tape-a" aria-hidden="true"></span>
+    <span class="tape tape-b" aria-hidden="true"></span>
+
+    <article class="poster" id="alert-card">
+      <div class="top-strip">
+        <div class="strip-left">
+          <span class="strip-mark" aria-hidden="true"></span>
+          <span>SUPPORT TIP // PASTE UP</span>
+        </div>
+        <div class="strip-right">
+          <span class="tier-tag" id="tier-tag">TIP</span>
+          <span class="stamp" id="stamp">{{timestamp}}</span>
+        </div>
+      </div>
+
+      <div class="poster-body">
+        <div class="identity-row">
+          <div class="avatar-frame">
+            <span class="avatar-fallback" id="avatar-fallback">?</span>
+            <img
+              class="avatar"
+              id="avatar"
+              src="{{gifterPicture}}"
+              width="55"
+              height="55"
+              alt=""
+            />
+          </div>
+
+          <div class="identity-col">
+            <span class="micro">NEW SUPPORT</span>
+            <div class="name-line">
+              <span class="gifter-name" id="gifter-name">{{gifterName}}</span>
+              <span class="verified-mark" id="verified-mark" data-verified="{{isGifterVerified}}" aria-label="Verified">&#10003;</span>
+            </div>
+            <div class="badges" id="badges"></div>
+          </div>
+        </div>
+
+        <div class="amount-zone">
+          <span class="stencil-num" id="stencil-num" aria-hidden="true">01</span>
+          <div class="amount-strip">
+            <span class="amount-label">AMOUNT</span>
+            <span class="amount" id="amount">{{formattedAmount}}</span>
+          </div>
+        </div>
+
+        <div class="message-row" id="message-row">
+          <span class="note-label">NOTE</span>
+          <p class="message" id="message">{{message}}</p>
+        </div>
+
+        <footer class="poster-foot">
+          <span class="media-tag" id="media-tag"></span>
+          <span class="foot-code">TAKO / WHEATPASTE / NO. 01</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var requestedTheme = (params.get("theme") || "").trim().toLowerCase();
+      var themeName = requestedTheme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", themeName);
+
+      var demo = params.has("demo");
+
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      function clean(value) {
+        var text = String(value == null ? "" : value).trim();
+        if (text.indexOf("{{") !== -1 || text.charAt(0) === "{") {
+          return "";
+        }
+        return text;
+      }
+
+      var avatar = document.getElementById("avatar");
+      var avatarFallback = document.getElementById("avatar-fallback");
+      var gifterNameEl = document.getElementById("gifter-name");
+      var verifiedEl = document.getElementById("verified-mark");
+      var badgesEl = document.getElementById("badges");
+      var amountEl = document.getElementById("amount");
+      var tierEl = document.getElementById("tier-tag");
+      var stencilNum = document.getElementById("stencil-num");
+      var messageEl = document.getElementById("message");
+      var messageRow = document.getElementById("message-row");
+      var mediaTag = document.getElementById("media-tag");
+      var stampEl = document.getElementById("stamp");
+
+      var picture = clean("{{gifterPicture}}");
+      var gifterName = clean(gifterNameEl.textContent);
+      var badgesRaw = clean("{{gifterBadges}}");
+      var isVerified = "{{isGifterVerified}}" === "true";
+      var mediaDuration = clean("{{mediaDuration}}");
+      var showTimestamp = "{{showTimestamp}}" === "true";
+      var rawAmount = Number("{{amount}}") || 0;
+      var formattedAmount = clean(amountEl.textContent);
+      var messageText = clean(messageEl.textContent);
+      var timestampText = clean(stampEl.textContent);
+
+      if (demo) {
+        gifterName = "Budi Santoso";
+        rawAmount = 150000;
+        formattedAmount = "Rp 150.000";
+        messageText = "Semangat terus! Karyanya keren.";
+        badgesRaw = "Tako Verified Creator, VTuber, VIP";
+        mediaDuration = "8";
+        picture = "";
+        isVerified = true;
+        showTimestamp = true;
+        timestampText = "21:04";
+      }
+
+      if (!gifterName) {
+        gifterName = "SUPPORTER";
+      }
+      gifterNameEl.textContent = gifterName;
+      avatarFallback.textContent = gifterName.charAt(0).toUpperCase();
+
+      if (!formattedAmount) {
+        formattedAmount = "-";
+      }
+      amountEl.textContent = formattedAmount;
+
+      verifiedEl.setAttribute("data-verified", isVerified ? "true" : "false");
+
+      if (rawAmount >= 100000) {
+        tierEl.textContent = "HEADLINE";
+        stencilNum.textContent = "03";
+      } else if (rawAmount >= 50000) {
+        tierEl.textContent = "FEATURE";
+        stencilNum.textContent = "02";
+      } else {
+        tierEl.textContent = "TIP";
+        stencilNum.textContent = "01";
+      }
+
+      if (picture) {
+        avatar.src = picture;
+        avatar.onerror = function () {
+          avatar.style.display = "none";
+        };
+      } else {
+        avatar.style.display = "none";
+      }
+
+      function isUrlPrefix(val) {
+        return (
+          val.indexOf("https://") === 0 ||
+          val.indexOf("http://") === 0 ||
+          val.indexOf("/") === 0
+        );
+      }
+
+      function appendBadgeTag(label) {
+        var tag = document.createElement("span");
+        tag.className = "badge-tag";
+        tag.textContent = label;
+        badgesEl.appendChild(tag);
+      }
+
+      if (badgesRaw) {
+        var parts = badgesRaw.split(",");
+        for (var i = 0; i < parts.length; i++) {
+          var token = parts[i].trim();
+          if (!token) continue;
+
+          if (isUrlPrefix(token)) {
+            var directImg = document.createElement("img");
+            directImg.className = "badge-icon";
+            directImg.width = 16;
+            directImg.height = 16;
+            directImg.src = token;
+            directImg.alt = "";
+            directImg.onerror = function () {
+              this.style.display = "none";
+            };
+            badgesEl.appendChild(directImg);
+          } else if (BADGE_ICON_URLS[token]) {
+            (function (badgeName, badgeUrl) {
+              var mappedImg = document.createElement("img");
+              mappedImg.className = "badge-icon";
+              mappedImg.width = 16;
+              mappedImg.height = 16;
+              mappedImg.src = badgeUrl;
+              mappedImg.alt = badgeName;
+              mappedImg.title = badgeName;
+              mappedImg.onerror = function () {
+                this.style.display = "none";
+                appendBadgeTag(badgeName);
+              };
+              badgesEl.appendChild(mappedImg);
+            })(token, BADGE_ICON_URLS[token]);
+          } else {
+            appendBadgeTag(token);
+          }
+        }
+      }
+      if (!badgesEl.children.length) {
+        badgesEl.classList.add("is-empty");
+      }
+
+      if (messageText) {
+        messageEl.textContent = messageText;
+      } else {
+        messageRow.style.display = "none";
+      }
+
+      var durationSeconds = parseFloat(mediaDuration);
+      if (!isNaN(durationSeconds) && durationSeconds > 0) {
+        mediaTag.textContent = "MEDIA " + durationSeconds + "S";
+        mediaTag.style.display = "inline-block";
+      } else {
+        mediaTag.style.display = "none";
+      }
+
+      if (showTimestamp && timestampText) {
+        stampEl.textContent = timestampText;
+      } else {
+        stampEl.style.display = "none";
+      }
+    })();
+  </script>
+</body>
+</html>

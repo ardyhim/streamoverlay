@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-palette="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moon — Tako Song Share</title>
+  <style>
+    :root,
+    html[data-palette="dark"] {
+      --disc-bg: #070709;
+      --disc-ink: #efe8dd;
+      --disc-muted: rgba(239, 232, 221, 0.58);
+      --disc-faint: rgba(239, 232, 221, 0.32);
+      --hairline: rgba(239, 232, 221, 0.14);
+      --hairline-strong: rgba(239, 232, 221, 0.32);
+      --accent-core: #fff4e6;
+      --accent-mid: #e07a38;
+      --accent-outer: #8c3114;
+      --avatar-bg: rgba(239, 232, 221, 0.1);
+      --bar-track: rgba(239, 232, 221, 0.14);
+      --font-display: "Bodoni MT", "Didot", "Palatino Linotype", Georgia, "Times New Roman", serif;
+      --font-mono: Consolas, "Courier New", monospace;
+      --font-sans: "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+    }
+
+    html[data-palette="light"] {
+      --disc-bg: #141211;
+      --disc-ink: #f4eee4;
+      --disc-muted: rgba(244, 238, 228, 0.62);
+      --disc-faint: rgba(244, 238, 228, 0.34);
+      --hairline: rgba(244, 238, 228, 0.15);
+      --hairline-strong: rgba(244, 238, 228, 0.34);
+      --accent-core: #fff6ea;
+      --accent-mid: #c75420;
+      --accent-outer: #75270b;
+      --avatar-bg: rgba(244, 238, 228, 0.1);
+      --bar-track: rgba(244, 238, 228, 0.14);
+    }
+
+    html[data-palette="blood"] {
+      --disc-bg: #050203;
+      --disc-ink: #f4e4e2;
+      --disc-muted: rgba(244, 228, 226, 0.58);
+      --disc-faint: rgba(244, 228, 226, 0.32);
+      --hairline: rgba(244, 228, 226, 0.14);
+      --hairline-strong: rgba(244, 228, 226, 0.32);
+      --accent-core: #ffe9e4;
+      --accent-mid: #d43b2c;
+      --accent-outer: #6e1312;
+      --avatar-bg: rgba(244, 228, 226, 0.1);
+      --bar-track: rgba(244, 228, 226, 0.14);
+    }
+
+    html[data-palette="cobalt"] {
+      --disc-bg: #04060b;
+      --disc-ink: #e7eef9;
+      --disc-muted: rgba(231, 238, 249, 0.58);
+      --disc-faint: rgba(231, 238, 249, 0.32);
+      --hairline: rgba(231, 238, 249, 0.14);
+      --hairline-strong: rgba(231, 238, 249, 0.32);
+      --accent-core: #f0f7ff;
+      --accent-mid: #4e94e4;
+      --accent-outer: #1b3e78;
+      --avatar-bg: rgba(231, 238, 249, 0.1);
+      --bar-track: rgba(231, 238, 249, 0.14);
+    }
+
+    html[data-palette="emerald"] {
+      --disc-bg: #030706;
+      --disc-ink: #e4f0ea;
+      --disc-muted: rgba(228, 240, 234, 0.58);
+      --disc-faint: rgba(228, 240, 234, 0.32);
+      --hairline: rgba(228, 240, 234, 0.14);
+      --hairline-strong: rgba(228, 240, 234, 0.32);
+      --accent-core: #ecfff6;
+      --accent-mid: #37a87c;
+      --accent-outer: #134d38;
+      --avatar-bg: rgba(228, 240, 234, 0.1);
+      --bar-track: rgba(228, 240, 234, 0.14);
+    }
+
+    html[data-palette="gold"] {
+      --disc-bg: #070503;
+      --disc-ink: #f5ecd8;
+      --disc-muted: rgba(245, 236, 216, 0.58);
+      --disc-faint: rgba(245, 236, 216, 0.34);
+      --hairline: rgba(245, 236, 216, 0.15);
+      --hairline-strong: rgba(245, 236, 216, 0.33);
+      --accent-core: #fff9eb;
+      --accent-mid: #d6a045;
+      --accent-outer: #734d14;
+      --avatar-bg: rgba(245, 236, 216, 0.1);
+      --bar-track: rgba(245, 236, 216, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0.55rem 0.72rem 0.82rem 0.6rem;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      color: var(--disc-ink);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .player-card {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--disc-bg);
+      background-image: radial-gradient(circle at 86% 6%, rgba(255, 244, 230, 0.07), transparent 40%);
+      border: 1px solid var(--hairline);
+      animation: eclipseIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes eclipseIn {
+      0% {
+        opacity: 0;
+        transform: translateY(0.34rem);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ring-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--accent-outer) 18%,
+        var(--accent-mid) 38%,
+        var(--accent-core) 52%,
+        var(--accent-mid) 66%,
+        var(--accent-outer) 82%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .topline {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.6rem;
+      height: 1.92rem;
+      padding: 0 0.86rem;
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .topline-left {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .phase-mark {
+      flex-shrink: 0;
+      color: var(--accent-mid);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.36rem;
+      flex-shrink: 0;
+      color: var(--accent-mid);
+    }
+
+    .status-dot {
+      width: 0.38rem;
+      height: 0.38rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--accent-core);
+      box-shadow: 0 0 0 0.1rem var(--accent-outer);
+    }
+
+    .status-text::after {
+      content: "STANDBY";
+    }
+
+    .player-card[data-playing="true"] .status-text::after {
+      content: "PLAYING";
+    }
+
+    .player-card[data-paused="true"] .status-text::after {
+      content: "PAUSED";
+    }
+
+    .player-card[data-gap="true"] .status-text::after {
+      content: "ECLIPSED";
+    }
+
+    .player-card.is-idle .status-text::after {
+      content: "STANDBY";
+    }
+
+    .error-banner,
+    .gap-banner,
+    .idle-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.55rem;
+      height: 2.02rem;
+      padding: 0 0.86rem;
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .error-banner {
+      background: var(--accent-mid);
+      color: var(--disc-bg);
+    }
+
+    .gap-banner {
+      color: var(--accent-mid);
+      background: transparent;
+    }
+
+    .idle-banner {
+      color: var(--disc-muted);
+      background: transparent;
+    }
+
+    .banner-key {
+      flex-shrink: 0;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+    }
+
+    .banner-text,
+    .gap-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner-tail {
+      flex-shrink: 0;
+      color: var(--disc-faint);
+    }
+
+    .player-card[data-gap="true"] .gap-banner {
+      display: flex;
+    }
+
+    .player-card[data-gap="true"] .player-body {
+      display: none;
+    }
+
+    .player-card.is-idle .idle-banner {
+      display: flex;
+    }
+
+    .player-card.is-idle .player-body {
+      display: none;
+    }
+
+    .player-body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.84rem;
+      padding: 0.76rem 0.86rem 0.66rem;
+    }
+
+    .cover-orbit {
+      position: relative;
+      width: 4.92rem;
+      height: 4.92rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      padding: 0.2rem;
+    }
+
+    .cover-orbit::before {
+      content: "";
+      position: absolute;
+      left: -0.26rem;
+      top: 50%;
+      width: 0.18rem;
+      height: 0.18rem;
+      margin-top: -0.09rem;
+      border-radius: 50%;
+      background: var(--accent-mid);
+    }
+
+    .cover-orbit::after {
+      content: "";
+      position: absolute;
+      right: -0.2rem;
+      top: 22%;
+      width: 0.12rem;
+      height: 0.12rem;
+      border-radius: 50%;
+      background: var(--accent-core);
+    }
+
+    .cover-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 32% 28%, var(--accent-outer), var(--disc-bg) 72%);
+    }
+
+    .cover-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--accent-core);
+    }
+
+    .cover-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .track-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .song-title {
+      height: 1.7rem;
+      line-height: 1.7rem;
+      font-family: var(--font-display);
+      font-size: 1.42rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--disc-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      height: 1rem;
+      line-height: 1rem;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .requester-row {
+      height: 1.44rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.34rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .req-label {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-mid);
+    }
+
+    .req-pic-box {
+      position: relative;
+      width: 1.22rem;
+      height: 1.22rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      background: var(--avatar-bg);
+      overflow: hidden;
+    }
+
+    .req-initial {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      line-height: 1;
+      color: var(--accent-core);
+    }
+
+    .requester-pic {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .requester-name {
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      color: var(--disc-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 0.96rem;
+      height: 0.96rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--accent-mid);
+      background: rgba(224, 122, 56, 0.16);
+      color: var(--accent-core);
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      line-height: 1;
+    }
+
+    .verified-mark[data-verified="true"] {
+      display: inline-flex;
+    }
+
+    .requester-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.22rem;
+      flex-shrink: 0;
+    }
+
+    .badge-icon {
+      width: 0.96rem;
+      height: 0.96rem;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      border: 1px solid var(--hairline-strong);
+      padding: 0.02rem 0.26rem;
+      font-family: var(--font-mono);
+      font-size: 0.48rem;
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      white-space: nowrap;
+    }
+
+    .progress-row {
+      height: 1.14rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 0.28rem;
+      background: var(--bar-track);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-outer) 0%, var(--accent-mid) 55%, var(--accent-core) 100%);
+    }
+
+    .time-el {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.03em;
+      color: var(--disc-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .setlist-wrap {
+      display: none;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .setlist-head {
+      height: 1.52rem;
+      padding: 0 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 0.53rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .setlist-label {
+      color: var(--accent-mid);
+    }
+
+    .setlist-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .queue-row {
+      height: 1.72rem;
+      padding: 0 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.55rem;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.7rem;
+      overflow: hidden;
+    }
+
+    .queue-row:last-child {
+      border-bottom: none;
+    }
+
+    .queue-song {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 0.36rem;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .queue-num {
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.78rem;
+      color: var(--accent-mid);
+    }
+
+    .queue-title {
+      min-width: 0;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      color: var(--disc-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-artist {
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.26rem;
+      flex-shrink: 0;
+    }
+
+    .queue-sender {
+      max-width: 7rem;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--disc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.14rem;
+      flex-shrink: 0;
+    }
+
+    .queue-badge-icon {
+      width: 0.88rem;
+      height: 0.88rem;
+      display: block;
+      object-fit: contain;
+    }
+
+    .queue-badges .badge-tag {
+      font-size: 0.44rem;
+      padding: 0.02rem 0.18rem;
+    }
+
+    .queue-dur {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--disc-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .queue-more {
+      height: 1.32rem;
+      padding: 0 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--disc-faint);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div
+    class="player-card"
+    id="player-card"
+    data-playing="{{isPlaying}}"
+    data-paused="{{isPaused}}"
+    data-gap="{{isInGap}}"
+  >
+    <div class="ring-line" aria-hidden="true"></div>
+
+    <div class="topline">
+      <div class="topline-left">
+        <span class="phase-mark">&#10022;</span>
+        <span>NOW PLAYING // LUNAR TRANSMISSION</span>
+      </div>
+      <div class="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text" id="status-el"></span>
+      </div>
+    </div>
+
+    <div class="error-banner" id="error-banner">
+      <span class="banner-key">ERROR</span>
+      <span class="banner-text" id="error-text">{{error}}</span>
+      <span class="banner-tail">SKIP</span>
+    </div>
+
+    <div class="gap-banner" id="gap-banner">
+      <span class="banner-key">UMBRA</span>
+      <span class="gap-text" id="gap-text">{{gapText}}</span>
+      <span class="banner-tail">NEXT</span>
+    </div>
+
+    <div class="idle-banner" id="idle-banner">
+      <span class="banner-key">STANDBY</span>
+      <span>NO TRACK REQUESTED</span>
+      <span class="banner-tail">TAKO</span>
+    </div>
+
+    <div class="player-body" id="player-body">
+      <div class="cover-orbit">
+        <div class="cover-disc">
+          <span class="cover-fallback" aria-hidden="true">&#9834;</span>
+          <img
+            class="cover-img"
+            id="cover-img"
+            src="{{songCoverArtUrl}}"
+            width="70"
+            height="70"
+            alt=""
+          />
+        </div>
+      </div>
+
+      <div class="track-col">
+        <div class="song-title" id="title-el">{{songTitle}}</div>
+        <div class="song-artist" id="artist-el">{{songArtist}}</div>
+
+        <div class="requester-row" id="requester-row">
+          <span class="req-label">REQ</span>
+          <span class="req-pic-box">
+            <span class="req-initial" id="req-initial" aria-hidden="true">?</span>
+            <img
+              class="requester-pic"
+              id="requester-pic"
+              src="{{requesterPicture}}"
+              width="19"
+              height="19"
+              alt=""
+            />
+          </span>
+          <span class="requester-name" id="requester-name">{{requesterName}}</span>
+          <span class="verified-mark" id="verified-mark" data-verified="{{isRequesterVerified}}" aria-label="Verified">&#10003;</span>
+          <span class="requester-badges" id="requester-badges"></span>
+        </div>
+
+        <div class="progress-row" id="progress-row">
+          <div class="bar-track">
+            <div class="bar-fill" id="bar-fill" style="width: {{progressPercent}}%"></div>
+          </div>
+          <div
+            class="time-el"
+            id="time-el"
+            data-elapsed="{{elapsed}}"
+            data-duration="{{duration}}"
+          >{{formattedElapsed}} / {{formattedDuration}}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setlist-wrap" id="setlist-wrap">
+      <div class="setlist-head">
+        <span class="setlist-label" id="setlist-label">UP NEXT</span>
+        <span id="setlist-count"></span>
+      </div>
+      <div class="setlist-body" id="setlist-body"></div>
+    </div>
+  </div>
+
+  <div id="now-playing-data" hidden>{{nowPlaying}}</div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var validPalettes = {
+        dark: "dark",
+        light: "light",
+        blood: "dark",
+        cobalt: "dark",
+        emerald: "dark",
+        gold: "dark"
+      };
+      var requestedPalette = (params.get("palette") || params.get("theme") || "").trim().toLowerCase();
+      var paletteName = validPalettes[requestedPalette] ? requestedPalette : "dark";
+      document.documentElement.setAttribute("data-palette", paletteName);
+      document.documentElement.setAttribute("data-theme", validPalettes[paletteName]);
+
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      function clean(value) {
+        var text = String(value == null ? "" : value).trim();
+        if (text.indexOf("{{") !== -1) {
+          return "";
+        }
+        return text;
+      }
+
+      function parseNum(val) {
+        if (typeof val === "number") return isFinite(val) ? val : 0;
+        var str = String(val == null ? "" : val).replace("%", "").trim();
+        if (!str || str.indexOf("{") !== -1) return 0;
+        var n = parseFloat(str);
+        return isFinite(n) ? n : 0;
+      }
+
+      function formatSec(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var hrs = Math.floor(s / 3600);
+        var mins = Math.floor((s % 3600) / 60);
+        var rem = s % 60;
+        var mm = String(mins).padStart(hrs > 0 ? 2 : 1, "0");
+        var ss = String(rem).padStart(2, "0");
+        if (hrs > 0) {
+          return hrs + ":" + mm + ":" + ss;
+        }
+        return mm + ":" + ss;
+      }
+
+      function isUrlPrefix(val) {
+        return (
+          val.indexOf("https://") === 0 ||
+          val.indexOf("http://") === 0 ||
+          val.indexOf("/") === 0
+        );
+      }
+
+      function appendBadgeTag(container, label) {
+        var tag = document.createElement("span");
+        tag.className = "badge-tag";
+        tag.textContent = label;
+        container.appendChild(tag);
+      }
+
+      function renderBadgeTokens(container, rawBadges, imgClass, iconSize) {
+        if (!rawBadges || rawBadges.indexOf("{{") !== -1) return;
+        var parts = rawBadges.split(",");
+        for (var i = 0; i < parts.length; i++) {
+          var token = parts[i].trim();
+          if (!token) continue;
+          if (isUrlPrefix(token)) {
+            var directImg = document.createElement("img");
+            directImg.className = imgClass;
+            directImg.width = iconSize;
+            directImg.height = iconSize;
+            directImg.src = token;
+            directImg.alt = "";
+            directImg.onerror = function () {
+              this.style.display = "none";
+            };
+            container.appendChild(directImg);
+          } else if (BADGE_ICON_URLS[token]) {
+            (function (badgeName, badgeUrl) {
+              var mappedImg = document.createElement("img");
+              mappedImg.className = imgClass;
+              mappedImg.width = iconSize;
+              mappedImg.height = iconSize;
+              mappedImg.src = badgeUrl;
+              mappedImg.alt = badgeName;
+              mappedImg.title = badgeName;
+              mappedImg.onerror = function () {
+                this.style.display = "none";
+                appendBadgeTag(container, badgeName);
+              };
+              container.appendChild(mappedImg);
+            })(token, BADGE_ICON_URLS[token]);
+          } else {
+            appendBadgeTag(container, token);
+          }
+        }
+      }
+
+      var card = document.getElementById("player-card");
+      var coverImg = document.getElementById("cover-img");
+      var titleEl = document.getElementById("title-el");
+      var artistEl = document.getElementById("artist-el");
+      var requesterRow = document.getElementById("requester-row");
+      var requesterPic = document.getElementById("requester-pic");
+      var reqInitial = document.getElementById("req-initial");
+      var requesterNameEl = document.getElementById("requester-name");
+      var badgesEl = document.getElementById("requester-badges");
+      var errorBanner = document.getElementById("error-banner");
+      var errorTextEl = document.getElementById("error-text");
+      var gapTextEl = document.getElementById("gap-text");
+      var barFill = document.getElementById("bar-fill");
+      var timeEl = document.getElementById("time-el");
+      var setlistWrap = document.getElementById("setlist-wrap");
+      var setlistLabel = document.getElementById("setlist-label");
+      var setlistCount = document.getElementById("setlist-count");
+      var setlistBody = document.getElementById("setlist-body");
+
+      var isPlaying = "{{isPlaying}}" === "true";
+      var isPaused = "{{isPaused}}" === "true";
+      var isInGap = "{{isInGap}}" === "true";
+      var gapRemaining = Number("{{gapRemaining}}") || 0;
+      var requesterBadgesRaw = "{{requesterBadges}}".trim();
+      var queueData = {{queue}};
+
+      var nowPlayingData = null;
+      var npEl = document.getElementById("now-playing-data");
+      var npRaw = npEl ? clean(npEl.textContent) : "";
+      if (npRaw) {
+        try {
+          var parsedNp = JSON.parse(npRaw);
+          if (parsedNp && typeof parsedNp === "object") {
+            nowPlayingData = parsedNp;
+          }
+        } catch (err) {
+          nowPlayingData = null;
+        }
+      }
+
+      var titleText = clean(titleEl.textContent);
+      var artistText = clean(artistEl.textContent);
+      var requesterName = clean(requesterNameEl.textContent);
+      if (nowPlayingData) {
+        if (!titleText && nowPlayingData.title) {
+          titleText = String(nowPlayingData.title);
+        }
+        if (!artistText && nowPlayingData.artist) {
+          artistText = String(nowPlayingData.artist);
+        }
+        if (!requesterName) {
+          if (nowPlayingData.requesterName) {
+            requesterName = String(nowPlayingData.requesterName);
+          } else if (nowPlayingData.sender && nowPlayingData.sender.name) {
+            requesterName = String(nowPlayingData.sender.name);
+          }
+        }
+      }
+      titleEl.textContent = titleText;
+      artistEl.textContent = artistText;
+      requesterNameEl.textContent = requesterName;
+
+      var isIdle = !titleText && !isInGap;
+      if (isIdle) {
+        card.classList.add("is-idle");
+      }
+
+      if (!requesterName) {
+        requesterRow.style.visibility = "hidden";
+        reqInitial.textContent = "?";
+      } else {
+        reqInitial.textContent = requesterName.charAt(0).toUpperCase();
+      }
+
+      var errorText = clean(errorTextEl.textContent);
+      if (errorText) {
+        errorTextEl.textContent = errorText;
+        errorBanner.style.display = "flex";
+      }
+
+      if (isInGap) {
+        var gapLabel = clean(gapTextEl.textContent);
+        if (!gapLabel) {
+          gapLabel = gapRemaining > 0
+            ? "NEXT TRACK IN " + Math.ceil(gapRemaining) + "S"
+            : "PREPARING NEXT TRACK...";
+        }
+        gapTextEl.textContent = gapLabel;
+      }
+
+      coverImg.onerror = function () {
+        coverImg.style.display = "none";
+      };
+      requesterPic.onerror = function () {
+        requesterPic.style.display = "none";
+      };
+
+      renderBadgeTokens(badgesEl, requesterBadgesRaw, "badge-icon", 16);
+
+      var baseElapsed = parseNum("{{elapsed}}");
+      var totalDuration = parseNum("{{duration}}");
+      var initPct = parseNum("{{progressPercent}}");
+      if (initPct <= 0 && totalDuration > 0 && baseElapsed > 0) {
+        initPct = Math.min(100, (baseElapsed / totalDuration) * 100);
+      }
+      barFill.style.width = Math.min(100, Math.max(0, initPct)).toFixed(2) + "%";
+
+      var baseTimestamp = Date.now();
+      var lastExternalTick = 0;
+
+      function applyProgress(elapsedVal, durationVal, pctVal, formattedText) {
+        var dur = durationVal > 0 ? durationVal : totalDuration;
+        var elap = Math.max(0, elapsedVal);
+        if (dur > 0 && elap > dur) {
+          elap = dur;
+        }
+        var pct = typeof pctVal === "number" && isFinite(pctVal)
+          ? pctVal
+          : (dur > 0 ? (elap / dur) * 100 : 0);
+        pct = Math.min(100, Math.max(0, pct));
+
+        barFill.style.width = pct.toFixed(2) + "%";
+        if (formattedText) {
+          timeEl.textContent = formattedText;
+        } else if (dur > 0) {
+          timeEl.textContent = formatSec(elap) + " / " + formatSec(dur);
+        }
+        timeEl.setAttribute("data-elapsed", String(Math.floor(elap)));
+        timeEl.setAttribute("data-duration", String(Math.floor(dur)));
+      }
+
+      function handleExternalTick(payload) {
+        if (!payload || typeof payload !== "object") return;
+        if (
+          payload.data &&
+          typeof payload.data === "object" &&
+          payload.elapsed === undefined &&
+          payload.percentage === undefined &&
+          payload.progressPercent === undefined &&
+          payload.duration === undefined
+        ) {
+          payload = payload.data;
+        }
+        if (payload.type && payload.type !== "progress-tick" && payload.type !== "songshare-tick") return;
+        var hasData =
+          payload.elapsed !== undefined ||
+          payload.percentage !== undefined ||
+          payload.progressPercent !== undefined ||
+          payload.duration !== undefined;
+        if (!hasData) return;
+
+        lastExternalTick = Date.now();
+        if (payload.duration !== undefined) {
+          totalDuration = parseNum(payload.duration);
+        }
+        var extPct = undefined;
+        if (payload.progressPercent !== undefined) {
+          extPct = parseNum(payload.progressPercent);
+        } else if (payload.percentage !== undefined) {
+          extPct = parseNum(payload.percentage);
+        }
+        if (payload.elapsed !== undefined) {
+          baseElapsed = parseNum(payload.elapsed);
+          baseTimestamp = Date.now();
+        } else if (extPct !== undefined && totalDuration > 0) {
+          baseElapsed = (extPct / 100) * totalDuration;
+          baseTimestamp = Date.now();
+        }
+        var extText = (payload.formattedElapsed && payload.formattedDuration)
+          ? (payload.formattedElapsed + " / " + payload.formattedDuration)
+          : "";
+        applyProgress(baseElapsed, totalDuration, extPct, extText);
+      }
+
+      window.addEventListener("progress-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      document.addEventListener("progress-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      window.addEventListener("songshare-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      document.addEventListener("songshare-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      window.addEventListener("message", function (e) {
+        handleExternalTick(e ? e.data : null);
+      });
+
+      if (isPlaying && !isPaused && !isInGap && !isIdle && totalDuration > 0) {
+        setInterval(function () {
+          if (Date.now() - lastExternalTick < 700) return;
+          var domElapsed = parseNum(timeEl.getAttribute("data-elapsed"));
+          var domDuration = parseNum(timeEl.getAttribute("data-duration"));
+          if (domDuration > 0) {
+            totalDuration = domDuration;
+          }
+          if (Math.abs(domElapsed - baseElapsed) >= 2) {
+            baseElapsed = domElapsed;
+            baseTimestamp = Date.now();
+          }
+          var currentElapsed = baseElapsed + (Date.now() - baseTimestamp) / 1000;
+          if (currentElapsed > totalDuration) {
+            currentElapsed = totalDuration;
+          }
+          applyProgress(currentElapsed, totalDuration);
+        }, 250);
+      }
+
+      if (Array.isArray(queueData) && queueData.length > 0) {
+        setlistWrap.style.display = "block";
+        setlistLabel.textContent = "UP NEXT";
+        setlistCount.textContent = queueData.length + " TRACKS";
+        var maxItems = Math.min(queueData.length, 4);
+        for (var q = 0; q < maxItems; q++) {
+          var song = queueData[q] || {};
+          var row = document.createElement("div");
+          row.className = "queue-row";
+
+          var songEl = document.createElement("div");
+          songEl.className = "queue-song";
+
+          var numEl = document.createElement("span");
+          numEl.className = "queue-num";
+          numEl.textContent = (q + 1 < 10 ? "0" : "") + (q + 1);
+          songEl.appendChild(numEl);
+
+          var titleSpan = document.createElement("span");
+          titleSpan.className = "queue-title";
+          titleSpan.textContent = song.title || "Untitled";
+          songEl.appendChild(titleSpan);
+
+          if (song.artist) {
+            var artistSpan = document.createElement("span");
+            artistSpan.className = "queue-artist";
+            artistSpan.textContent = "/ " + song.artist;
+            songEl.appendChild(artistSpan);
+          }
+          row.appendChild(songEl);
+
+          var meta = document.createElement("div");
+          meta.className = "queue-meta";
+
+          if (song.senderName) {
+            var senderEl = document.createElement("span");
+            senderEl.className = "queue-sender";
+            senderEl.textContent = "@" + song.senderName;
+            meta.appendChild(senderEl);
+          }
+
+          var qBadges = document.createElement("span");
+          qBadges.className = "queue-badges";
+          if (Array.isArray(song.senderBadgeItems) && song.senderBadgeItems.length > 0) {
+            for (var bi = 0; bi < song.senderBadgeItems.length; bi++) {
+              var bItem = song.senderBadgeItems[bi];
+              if (bItem && bItem.url) {
+                var qImg = document.createElement("img");
+                qImg.className = "queue-badge-icon";
+                qImg.width = 14;
+                qImg.height = 14;
+                qImg.src = bItem.url;
+                qImg.alt = bItem.title || "";
+                qImg.title = bItem.title || "";
+                qImg.onerror = function () {
+                  this.style.display = "none";
+                };
+                qBadges.appendChild(qImg);
+              }
+            }
+          } else if (song.senderBadges) {
+            renderBadgeTokens(qBadges, String(song.senderBadges), "queue-badge-icon", 14);
+          }
+          if (qBadges.children.length > 0) {
+            meta.appendChild(qBadges);
+          }
+
+          var durEl = document.createElement("span");
+          durEl.className = "queue-dur";
+          durEl.textContent = song.formattedDuration || formatSec(song.duration || 0);
+          meta.appendChild(durEl);
+
+          row.appendChild(meta);
+          setlistBody.appendChild(row);
+        }
+
+        if (queueData.length > maxItems) {
+          var moreEl = document.createElement("div");
+          moreEl.className = "queue-more";
+          moreEl.textContent = "+" + (queueData.length - maxItems) + " MORE IN QUEUE";
+          setlistBody.appendChild(moreEl);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

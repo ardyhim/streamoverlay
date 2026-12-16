@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brutalism — Tako Song Share</title>
+  <style>
+    :root {
+      --paper: #efeade;
+      --paper-2: #e1dbc9;
+      --concrete: #b7b3a6;
+      --ink: #0f0f0e;
+      --orange: #ff4a00;
+      --white: #f8f5ec;
+      --grey: #6f6b60;
+      --font-display: "Arial Black", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+      --font-hand: "Comic Sans MS", "Comic Sans", "Segoe Print", cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0.78rem 0.95rem 1.05rem;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 1.3;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .zine {
+      position: relative;
+      width: 100%;
+      animation: zineSlam 0.46s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+    }
+
+    @keyframes zineSlam {
+      0% {
+        opacity: 0;
+        transform: translateY(0.8rem) rotate(-1.6deg) scale(0.97);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-0.08rem) rotate(0.4deg) scale(1.004);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+    }
+
+    .concrete-sheet {
+      position: absolute;
+      left: 0.46rem;
+      right: -0.5rem;
+      top: 0.5rem;
+      bottom: -0.52rem;
+      background-color: var(--concrete);
+      background-image:
+        radial-gradient(rgba(15, 15, 14, 0.16) 0.05rem, transparent 0.05rem),
+        linear-gradient(98deg, transparent 46%, rgba(15, 15, 14, 0.13) 46.6%, transparent 47.4%);
+      background-size: 0.42rem 0.42rem, 100% 100%;
+      border: 0.14rem solid rgba(15, 15, 14, 0.42);
+      transform: rotate(-0.9deg);
+      z-index: 0;
+    }
+
+    .tape {
+      position: absolute;
+      z-index: 3;
+      left: 1.55rem;
+      top: -0.36rem;
+      width: 2.45rem;
+      height: 0.76rem;
+      background: rgba(255, 74, 0, 0.84);
+      border: 0.06rem solid rgba(15, 15, 14, 0.72);
+      transform: rotate(-4deg);
+      pointer-events: none;
+    }
+
+    .player-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(15, 15, 14, 0.06) 0.05rem, transparent 0.05rem);
+      background-size: 0.48rem 0.48rem;
+      border: 0.24rem solid var(--ink);
+      box-shadow: 0.26rem 0.26rem 0 var(--ink);
+      transform: rotate(0.3deg);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.55rem;
+      height: 1.92rem;
+      padding: 0 0.68rem;
+      background-color: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sq {
+      width: 0.44rem;
+      height: 0.44rem;
+      flex-shrink: 0;
+      background-color: var(--orange);
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+      flex-shrink: 0;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 0.4rem;
+      height: 0.4rem;
+      flex-shrink: 0;
+      background-color: var(--orange);
+    }
+
+    .status-text::after {
+      content: "STANDBY";
+    }
+
+    .player-card[data-playing="true"] .status-text::after {
+      content: "SPINNING";
+    }
+
+    .player-card[data-paused="true"] .status-text::after {
+      content: "PAUSED";
+    }
+
+    .player-card[data-gap="true"] .status-text::after {
+      content: "IN GAP";
+    }
+
+    .player-card.is-idle .status-text::after {
+      content: "STANDBY";
+    }
+
+    .error-banner,
+    .gap-banner,
+    .idle-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      height: 2.02rem;
+      padding: 0 0.68rem;
+      border-top: 0.16rem solid var(--ink);
+      border-bottom: 0.16rem solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .error-banner {
+      background-color: var(--orange);
+      color: var(--ink);
+    }
+
+    .gap-banner {
+      background-color: var(--paper-2);
+      color: var(--ink);
+    }
+
+    .idle-banner {
+      background-color: var(--white);
+      color: var(--ink);
+    }
+
+    .banner-key {
+      flex-shrink: 0;
+      background-color: var(--ink);
+      color: var(--paper);
+      padding: 0.06rem 0.34rem;
+      font-family: var(--font-display);
+      font-size: 0.52rem;
+      letter-spacing: 0.05em;
+      line-height: 1.3;
+    }
+
+    .error-banner .banner-text,
+    .gap-banner .gap-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gap-tag,
+    .idle-tag {
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-size: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .player-card[data-gap="true"] .gap-banner {
+      display: flex;
+    }
+
+    .player-card[data-gap="true"] .player-body {
+      display: none;
+    }
+
+    .player-card.is-idle .idle-banner {
+      display: flex;
+    }
+
+    .player-card.is-idle .player-body {
+      display: none;
+    }
+
+    .player-body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.8rem;
+      padding: 0.74rem 0.76rem 0.68rem;
+    }
+
+    .cover-box {
+      position: relative;
+      width: 4.6rem;
+      height: 4.6rem;
+      flex-shrink: 0;
+      border: 0.2rem solid var(--ink);
+      background-color: var(--orange);
+      box-shadow: 0.18rem 0.18rem 0 var(--ink);
+      transform: rotate(-1.6deg);
+      overflow: hidden;
+    }
+
+    .cover-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .cover-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .track-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .song-title {
+      height: 1.72rem;
+      line-height: 1.72rem;
+      font-family: var(--font-display);
+      font-size: 1.46rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      height: 1rem;
+      line-height: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--grey);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .requester-row {
+      height: 1.42rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.32rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .req-label {
+      flex-shrink: 0;
+      background-color: var(--ink);
+      color: var(--paper);
+      padding: 0.05rem 0.28rem;
+      font-family: var(--font-display);
+      font-size: 0.5rem;
+      letter-spacing: 0.05em;
+      line-height: 1.25;
+    }
+
+    .req-pic-box {
+      position: relative;
+      width: 1.2rem;
+      height: 1.2rem;
+      flex-shrink: 0;
+      border: 0.1rem solid var(--ink);
+      background-color: var(--paper-2);
+      overflow: hidden;
+    }
+
+    .req-initial {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.58rem;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .requester-pic {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .requester-name {
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+      background-color: var(--orange);
+      border: 0.1rem solid var(--ink);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.56rem;
+      line-height: 1;
+    }
+
+    .verified-mark[data-verified="true"] {
+      display: inline-flex;
+    }
+
+    .requester-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.22rem;
+      flex-shrink: 0;
+    }
+
+    .badge-icon {
+      width: 1rem;
+      height: 1rem;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background-color: var(--paper-2);
+      border: 0.08rem solid var(--ink);
+      padding: 0.04rem 0.28rem;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .progress-row {
+      height: 1.15rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.48rem;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 0.62rem;
+      border: 0.14rem solid var(--ink);
+      background-color: var(--white);
+      overflow: hidden;
+      transform: skewX(-11deg);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(135deg, var(--orange) 0 0.34rem, var(--ink) 0.34rem 0.42rem);
+    }
+
+    .time-el {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .setlist-wrap {
+      display: none;
+      border-top: 0.2rem solid var(--ink);
+      background-color: var(--white);
+    }
+
+    .setlist-head {
+      height: 1.52rem;
+      padding: 0 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      border-bottom: 0.12rem dashed var(--concrete);
+      font-family: var(--font-display);
+      font-size: 0.54rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .setlist-count {
+      color: var(--orange);
+    }
+
+    .setlist-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .queue-row {
+      height: 1.72rem;
+      padding: 0 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.55rem;
+      border-bottom: 0.08rem dashed var(--concrete);
+      font-size: 0.7rem;
+      overflow: hidden;
+    }
+
+    .queue-row:last-child {
+      border-bottom: none;
+    }
+
+    .queue-song {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .queue-num {
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      color: var(--orange);
+    }
+
+    .queue-title {
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-artist {
+      color: var(--grey);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.28rem;
+      flex-shrink: 0;
+    }
+
+    .queue-sender {
+      max-width: 7rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--grey);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.16rem;
+      flex-shrink: 0;
+    }
+
+    .queue-badge-icon {
+      width: 0.9rem;
+      height: 0.9rem;
+      display: block;
+      object-fit: contain;
+    }
+
+    .queue-badges .badge-tag {
+      font-size: 0.46rem;
+      padding: 0.02rem 0.2rem;
+      background-color: var(--paper);
+    }
+
+    .queue-dur {
+      flex-shrink: 0;
+      font-size: 0.64rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .queue-more {
+      height: 1.34rem;
+      padding: 0 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-family: var(--font-display);
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--grey);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="zine">
+    <div class="concrete-sheet" aria-hidden="true"></div>
+    <div class="tape" aria-hidden="true"></div>
+
+    <div
+      class="player-card"
+      id="player-card"
+      data-playing="{{isPlaying}}"
+      data-paused="{{isPaused}}"
+      data-gap="{{isInGap}}"
+    >
+      <div class="topbar">
+        <div class="topbar-left">
+          <span class="sq" aria-hidden="true"></span>
+          <span>ON THE PLATTER // ZINE CUT</span>
+        </div>
+        <div class="topbar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="status-el"></span>
+        </div>
+      </div>
+
+      <div class="error-banner" id="error-banner">
+        <span class="banner-key">ERR</span>
+        <span class="banner-text" id="error-text">{{error}}</span>
+        <span class="gap-tag">SKIP</span>
+      </div>
+
+      <div class="gap-banner" id="gap-banner">
+        <span class="banner-key">GAP</span>
+        <span class="gap-text" id="gap-text">{{gapText}}</span>
+        <span class="gap-tag">SIDE B</span>
+      </div>
+
+      <div class="idle-banner" id="idle-banner">
+        <span class="banner-key">IDLE</span>
+        <span>NO TRACK ON THE PLATTER</span>
+        <span class="idle-tag">QUEUE UP &#8599;</span>
+      </div>
+
+      <div class="player-body" id="player-body">
+        <div class="cover-box">
+          <span class="cover-fallback" aria-hidden="true">&#9834;</span>
+          <img
+            class="cover-img"
+            id="cover-img"
+            src="{{songCoverArtUrl}}"
+            width="74"
+            height="74"
+            alt=""
+          />
+        </div>
+
+        <div class="track-col">
+          <div class="song-title" id="title-el">{{songTitle}}</div>
+          <div class="song-artist" id="artist-el">{{songArtist}}</div>
+
+          <div class="requester-row" id="requester-row">
+            <span class="req-label">REQ</span>
+            <span class="req-pic-box">
+              <span class="req-initial" id="req-initial" aria-hidden="true">?</span>
+              <img
+                class="requester-pic"
+                id="requester-pic"
+                src="{{requesterPicture}}"
+                width="19"
+                height="19"
+                alt=""
+              />
+            </span>
+            <span class="requester-name" id="requester-name">{{requesterName}}</span>
+            <span class="verified-mark" id="verified-mark" data-verified="{{isRequesterVerified}}" aria-label="Verified">&#10003;</span>
+            <span class="requester-badges" id="requester-badges"></span>
+          </div>
+
+          <div class="progress-row" id="progress-row">
+            <div class="bar-track">
+              <div class="bar-fill" id="bar-fill" style="width: {{progressPercent}}%"></div>
+            </div>
+            <div
+              class="time-el"
+              id="time-el"
+              data-elapsed="{{elapsed}}"
+              data-duration="{{duration}}"
+            >{{formattedElapsed}} / {{formattedDuration}}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setlist-wrap" id="setlist-wrap">
+        <div class="setlist-head">
+          <span id="setlist-label">NEXT ON THE ZINE</span>
+          <span class="setlist-count" id="setlist-count"></span>
+        </div>
+        <div class="setlist-body" id="setlist-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="now-playing-data" hidden>{{nowPlaying}}</div>
+
+  <script>
+    (function () {
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      function clean(value) {
+        var text = String(value == null ? "" : value).trim();
+        if (text.indexOf("{{") !== -1) {
+          return "";
+        }
+        return text;
+      }
+
+      function parseNum(val) {
+        if (typeof val === "number") return isFinite(val) ? val : 0;
+        var str = String(val == null ? "" : val).replace("%", "").trim();
+        if (!str || str.indexOf("{") !== -1) return 0;
+        var n = parseFloat(str);
+        return isFinite(n) ? n : 0;
+      }
+
+      function formatSec(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var hrs = Math.floor(s / 3600);
+        var mins = Math.floor((s % 3600) / 60);
+        var rem = s % 60;
+        var mm = String(mins).padStart(hrs > 0 ? 2 : 1, "0");
+        var ss = String(rem).padStart(2, "0");
+        if (hrs > 0) {
+          return hrs + ":" + mm + ":" + ss;
+        }
+        return mm + ":" + ss;
+      }
+
+      function isUrlPrefix(val) {
+        return (
+          val.indexOf("https://") === 0 ||
+          val.indexOf("http://") === 0 ||
+          val.indexOf("/") === 0
+        );
+      }
+
+      function appendBadgeTag(container, label) {
+        var tag = document.createElement("span");
+        tag.className = "badge-tag";
+        tag.textContent = label;
+        container.appendChild(tag);
+      }
+
+      function renderBadgeTokens(container, rawBadges, imgClass, iconSize) {
+        if (!rawBadges || rawBadges.indexOf("{{") !== -1) return;
+        var parts = rawBadges.split(",");
+        for (var i = 0; i < parts.length; i++) {
+          var token = parts[i].trim();
+          if (!token) continue;
+          if (isUrlPrefix(token)) {
+            var directImg = document.createElement("img");
+            directImg.className = imgClass;
+            directImg.width = iconSize;
+            directImg.height = iconSize;
+            directImg.src = token;
+            directImg.alt = "";
+            directImg.onerror = function () {
+              this.style.display = "none";
+            };
+            container.appendChild(directImg);
+          } else if (BADGE_ICON_URLS[token]) {
+            (function (badgeName, badgeUrl) {
+              var mappedImg = document.createElement("img");
+              mappedImg.className = imgClass;
+              mappedImg.width = iconSize;
+              mappedImg.height = iconSize;
+              mappedImg.src = badgeUrl;
+              mappedImg.alt = badgeName;
+              mappedImg.title = badgeName;
+              mappedImg.onerror = function () {
+                this.style.display = "none";
+                appendBadgeTag(container, badgeName);
+              };
+              container.appendChild(mappedImg);
+            })(token, BADGE_ICON_URLS[token]);
+          } else {
+            appendBadgeTag(container, token);
+          }
+        }
+      }
+
+      var card = document.getElementById("player-card");
+      var coverImg = document.getElementById("cover-img");
+      var titleEl = document.getElementById("title-el");
+      var artistEl = document.getElementById("artist-el");
+      var requesterRow = document.getElementById("requester-row");
+      var requesterPic = document.getElementById("requester-pic");
+      var reqInitial = document.getElementById("req-initial");
+      var requesterNameEl = document.getElementById("requester-name");
+      var badgesEl = document.getElementById("requester-badges");
+      var errorBanner = document.getElementById("error-banner");
+      var errorTextEl = document.getElementById("error-text");
+      var gapTextEl = document.getElementById("gap-text");
+      var barFill = document.getElementById("bar-fill");
+      var timeEl = document.getElementById("time-el");
+      var setlistWrap = document.getElementById("setlist-wrap");
+      var setlistLabel = document.getElementById("setlist-label");
+      var setlistCount = document.getElementById("setlist-count");
+      var setlistBody = document.getElementById("setlist-body");
+
+      var isPlaying = "{{isPlaying}}" === "true";
+      var isPaused = "{{isPaused}}" === "true";
+      var isInGap = "{{isInGap}}" === "true";
+      var gapRemaining = Number("{{gapRemaining}}") || 0;
+      var requesterBadgesRaw = "{{requesterBadges}}".trim();
+      var queueData = {{queue}};
+
+      var nowPlayingData = null;
+      var npEl = document.getElementById("now-playing-data");
+      var npRaw = npEl ? clean(npEl.textContent) : "";
+      if (npRaw) {
+        try {
+          var parsedNp = JSON.parse(npRaw);
+          if (parsedNp && typeof parsedNp === "object") {
+            nowPlayingData = parsedNp;
+          }
+        } catch (err) {
+          nowPlayingData = null;
+        }
+      }
+
+      var titleText = clean(titleEl.textContent);
+      var artistText = clean(artistEl.textContent);
+      var requesterName = clean(requesterNameEl.textContent);
+      if (nowPlayingData) {
+        if (!titleText && nowPlayingData.title) {
+          titleText = String(nowPlayingData.title);
+        }
+        if (!artistText && nowPlayingData.artist) {
+          artistText = String(nowPlayingData.artist);
+        }
+        if (!requesterName) {
+          if (nowPlayingData.requesterName) {
+            requesterName = String(nowPlayingData.requesterName);
+          } else if (nowPlayingData.sender && nowPlayingData.sender.name) {
+            requesterName = String(nowPlayingData.sender.name);
+          }
+        }
+      }
+      titleEl.textContent = titleText;
+      artistEl.textContent = artistText;
+      requesterNameEl.textContent = requesterName;
+
+      var isIdle = !titleText && !isInGap;
+      if (isIdle) {
+        card.classList.add("is-idle");
+      }
+
+      if (!requesterName) {
+        requesterRow.style.visibility = "hidden";
+        reqInitial.textContent = "?";
+      } else {
+        reqInitial.textContent = requesterName.charAt(0).toUpperCase();
+      }
+
+      var errorText = clean(errorTextEl.textContent);
+      if (errorText) {
+        errorTextEl.textContent = errorText;
+        errorBanner.style.display = "flex";
+      }
+
+      if (isInGap) {
+        var gapLabel = clean(gapTextEl.textContent);
+        if (!gapLabel) {
+          gapLabel = gapRemaining > 0
+            ? "NEXT TRACK IN " + Math.ceil(gapRemaining) + "S"
+            : "PREPARING NEXT TRACK...";
+        }
+        gapTextEl.textContent = gapLabel;
+      }
+
+      coverImg.onerror = function () {
+        coverImg.style.display = "none";
+      };
+      requesterPic.onerror = function () {
+        requesterPic.style.display = "none";
+      };
+
+      renderBadgeTokens(badgesEl, requesterBadgesRaw, "badge-icon", 16);
+
+      var baseElapsed = parseNum("{{elapsed}}");
+      var totalDuration = parseNum("{{duration}}");
+      var initPct = parseNum("{{progressPercent}}");
+      if (initPct <= 0 && totalDuration > 0 && baseElapsed > 0) {
+        initPct = Math.min(100, (baseElapsed / totalDuration) * 100);
+      }
+      barFill.style.width = Math.min(100, Math.max(0, initPct)).toFixed(2) + "%";
+
+      var baseTimestamp = Date.now();
+      var lastExternalTick = 0;
+
+      function applyProgress(elapsedVal, durationVal, pctVal, formattedText) {
+        var dur = durationVal > 0 ? durationVal : totalDuration;
+        var elap = Math.max(0, elapsedVal);
+        if (dur > 0 && elap > dur) {
+          elap = dur;
+        }
+        var pct = typeof pctVal === "number" && isFinite(pctVal)
+          ? pctVal
+          : (dur > 0 ? (elap / dur) * 100 : 0);
+        pct = Math.min(100, Math.max(0, pct));
+
+        barFill.style.width = pct.toFixed(2) + "%";
+        if (formattedText) {
+          timeEl.textContent = formattedText;
+        } else if (dur > 0) {
+          timeEl.textContent = formatSec(elap) + " / " + formatSec(dur);
+        }
+        timeEl.setAttribute("data-elapsed", String(Math.floor(elap)));
+        timeEl.setAttribute("data-duration", String(Math.floor(dur)));
+      }
+
+      function handleExternalTick(payload) {
+        if (!payload || typeof payload !== "object") return;
+        if (
+          payload.data &&
+          typeof payload.data === "object" &&
+          payload.elapsed === undefined &&
+          payload.percentage === undefined &&
+          payload.progressPercent === undefined &&
+          payload.duration === undefined
+        ) {
+          payload = payload.data;
+        }
+        if (payload.type && payload.type !== "progress-tick" && payload.type !== "songshare-tick") return;
+        var hasData =
+          payload.elapsed !== undefined ||
+          payload.percentage !== undefined ||
+          payload.progressPercent !== undefined ||
+          payload.duration !== undefined;
+        if (!hasData) return;
+
+        lastExternalTick = Date.now();
+        if (payload.duration !== undefined) {
+          totalDuration = parseNum(payload.duration);
+        }
+        var extPct = undefined;
+        if (payload.progressPercent !== undefined) {
+          extPct = parseNum(payload.progressPercent);
+        } else if (payload.percentage !== undefined) {
+          extPct = parseNum(payload.percentage);
+        }
+        if (payload.elapsed !== undefined) {
+          baseElapsed = parseNum(payload.elapsed);
+          baseTimestamp = Date.now();
+        } else if (extPct !== undefined && totalDuration > 0) {
+          baseElapsed = (extPct / 100) * totalDuration;
+          baseTimestamp = Date.now();
+        }
+        var extText = (payload.formattedElapsed && payload.formattedDuration)
+          ? (payload.formattedElapsed + " / " + payload.formattedDuration)
+          : "";
+        applyProgress(baseElapsed, totalDuration, extPct, extText);
+      }
+
+      window.addEventListener("progress-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      document.addEventListener("progress-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      window.addEventListener("songshare-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      document.addEventListener("songshare-tick", function (e) {
+        handleExternalTick(e && e.detail ? e.detail : e);
+      });
+      window.addEventListener("message", function (e) {
+        handleExternalTick(e ? e.data : null);
+      });
+
+      if (isPlaying && !isPaused && !isInGap && !isIdle && totalDuration > 0) {
+        setInterval(function () {
+          if (Date.now() - lastExternalTick < 700) return;
+          var domElapsed = parseNum(timeEl.getAttribute("data-elapsed"));
+          var domDuration = parseNum(timeEl.getAttribute("data-duration"));
+          if (domDuration > 0) {
+            totalDuration = domDuration;
+          }
+          if (Math.abs(domElapsed - baseElapsed) >= 2) {
+            baseElapsed = domElapsed;
+            baseTimestamp = Date.now();
+          }
+          var currentElapsed = baseElapsed + (Date.now() - baseTimestamp) / 1000;
+          if (currentElapsed > totalDuration) {
+            currentElapsed = totalDuration;
+          }
+          applyProgress(currentElapsed, totalDuration);
+        }, 250);
+      }
+
+      if (Array.isArray(queueData) && queueData.length > 0) {
+        setlistWrap.style.display = "block";
+        setlistLabel.textContent = "NEXT ON THE ZINE";
+        setlistCount.textContent = queueData.length + " TRACKS";
+        var maxItems = Math.min(queueData.length, 4);
+        for (var q = 0; q < maxItems; q++) {
+          var song = queueData[q] || {};
+          var row = document.createElement("div");
+          row.className = "queue-row";
+
+          var songEl = document.createElement("div");
+          songEl.className = "queue-song";
+
+          var numEl = document.createElement("span");
+          numEl.className = "queue-num";
+          numEl.textContent = (q + 1 < 10 ? "0" : "") + (q + 1);
+          songEl.appendChild(numEl);
+
+          var titleSpan = document.createElement("span");
+          titleSpan.className = "queue-title";
+          titleSpan.textContent = song.title || "Untitled";
+          songEl.appendChild(titleSpan);
+
+          if (song.artist) {
+            var artistSpan = document.createElement("span");
+            artistSpan.className = "queue-artist";
+            artistSpan.textContent = "/ " + song.artist;
+            songEl.appendChild(artistSpan);
+          }
+          row.appendChild(songEl);
+
+          var meta = document.createElement("div");
+          meta.className = "queue-meta";
+
+          if (song.senderName) {
+            var senderEl = document.createElement("span");
+            senderEl.className = "queue-sender";
+            senderEl.textContent = "@" + song.senderName;
+            meta.appendChild(senderEl);
+          }
+
+          var qBadges = document.createElement("span");
+          qBadges.className = "queue-badges";
+          if (Array.isArray(song.senderBadgeItems) && song.senderBadgeItems.length > 0) {
+            for (var bi = 0; bi < song.senderBadgeItems.length; bi++) {
+              var bItem = song.senderBadgeItems[bi];
+              if (bItem && bItem.url) {
+                var qImg = document.createElement("img");
+                qImg.className = "queue-badge-icon";
+                qImg.width = 14;
+                qImg.height = 14;
+                qImg.src = bItem.url;
+                qImg.alt = bItem.title || "";
+                qImg.title = bItem.title || "";
+                qImg.onerror = function () {
+                  this.style.display = "none";
+                };
+                qBadges.appendChild(qImg);
+              }
+            }
+          } else if (song.senderBadges) {
+            renderBadgeTokens(qBadges, String(song.senderBadges), "queue-badge-icon", 14);
+          }
+          if (qBadges.children.length > 0) {
+            meta.appendChild(qBadges);
+          }
+
+          var durEl = document.createElement("span");
+          durEl.className = "queue-dur";
+          durEl.textContent = song.formattedDuration || formatSec(song.duration || 0);
+          meta.appendChild(durEl);
+
+          row.appendChild(meta);
+          setlistBody.appendChild(row);
+        }
+
+        if (queueData.length > maxItems) {
+          var moreEl = document.createElement("div");
+          moreEl.className = "queue-more";
+          moreEl.textContent = "+" + (queueData.length - maxItems) + " MORE IN THE ZINE";
+          setlistBody.appendChild(moreEl);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

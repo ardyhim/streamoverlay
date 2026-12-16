@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-palette="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moon — Tako Alert</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root,
+    html[data-palette="dark"] {
+      --disc-bg: #070709;
+      --disc-ink: #efe8dd;
+      --disc-muted: rgba(239, 232, 221, 0.58);
+      --hairline: rgba(239, 232, 221, 0.14);
+      --hairline-strong: rgba(239, 232, 221, 0.32);
+      --accent-core: #fff4e6;
+      --accent-mid: #e07a38;
+      --accent-outer: #8c3114;
+      --font-display: "Cinzel", "Bodoni MT", "Didot", "Times New Roman", serif;
+      --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+    }
+
+    html[data-palette="light"] {
+      --disc-bg: #141211;
+      --disc-ink: #f4eee4;
+      --disc-muted: rgba(244, 238, 228, 0.62);
+      --hairline: rgba(244, 238, 228, 0.15);
+      --hairline-strong: rgba(244, 238, 228, 0.34);
+      --accent-core: #fff6ea;
+      --accent-mid: #c75420;
+      --accent-outer: #75270b;
+    }
+
+    html[data-palette="blood"] {
+      --disc-bg: #050203;
+      --disc-ink: #f4e4e2;
+      --disc-muted: rgba(244, 228, 226, 0.58);
+      --hairline: rgba(244, 228, 226, 0.14);
+      --hairline-strong: rgba(244, 228, 226, 0.32);
+      --accent-core: #ffe9e4;
+      --accent-mid: #d43b2c;
+      --accent-outer: #6e1312;
+    }
+
+    html[data-palette="cobalt"] {
+      --disc-bg: #04060b;
+      --disc-ink: #e7eef9;
+      --disc-muted: rgba(231, 238, 249, 0.58);
+      --hairline: rgba(231, 238, 249, 0.14);
+      --hairline-strong: rgba(231, 238, 249, 0.32);
+      --accent-core: #f0f7ff;
+      --accent-mid: #4e94e4;
+      --accent-outer: #1b3e78;
+    }
+
+    html[data-palette="emerald"] {
+      --disc-bg: #030706;
+      --disc-ink: #e4f0ea;
+      --disc-muted: rgba(228, 240, 234, 0.58);
+      --hairline: rgba(228, 240, 234, 0.14);
+      --hairline-strong: rgba(228, 240, 234, 0.32);
+      --accent-core: #ecfff6;
+      --accent-mid: #37a87c;
+      --accent-outer: #134d38;
+    }
+
+    html[data-palette="gold"] {
+      --disc-bg: #070503;
+      --disc-ink: #f5ecd8;
+      --disc-muted: rgba(245, 236, 216, 0.58);
+      --hairline: rgba(245, 236, 216, 0.15);
+      --hairline-strong: rgba(245, 236, 216, 0.33);
+      --accent-core: #fff9eb;
+      --accent-mid: #d6a045;
+      --accent-outer: #734d14;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0.55rem 0.72rem 0.82rem 0.6rem;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      color: var(--disc-ink);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .moon-plate {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--disc-bg);
+      background-image: radial-gradient(circle at 84% 8%, rgba(255, 244, 230, 0.07), transparent 42%);
+      border: 1px solid var(--hairline);
+      animation: eclipseIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes eclipseIn {
+      0% {
+        opacity: 0;
+        transform: translateY(0.34rem);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ring-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--accent-outer) 18%,
+        var(--accent-mid) 38%,
+        var(--accent-core) 52%,
+        var(--accent-mid) 66%,
+        var(--accent-outer) 82%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.68rem;
+      padding: 0.66rem 0.82rem 0.58rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .orb {
+      position: relative;
+      width: 2.35rem;
+      height: 2.35rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--disc-bg);
+      border: 1px solid var(--hairline-strong);
+      box-shadow:
+        0 0 0 0.07rem var(--accent-outer),
+        0 0 0 0.12rem rgba(224, 122, 56, 0.45);
+    }
+
+    .orb::before {
+      content: "";
+      position: absolute;
+      inset: 0.28rem;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      border-top-color: var(--accent-core);
+      border-right-color: var(--accent-mid);
+      transform: rotate(-22deg);
+    }
+
+    .orb-spark {
+      position: absolute;
+      right: 0.28rem;
+      top: 0.14rem;
+      width: 0.26rem;
+      height: 0.26rem;
+      border-radius: 50%;
+      background: var(--accent-core);
+    }
+
+    .head-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-mid);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .head-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--disc-ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stamp {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--disc-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.76rem;
+      padding: 0.78rem 0.82rem 0.62rem;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 3.5rem;
+      height: 3.5rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      padding: 0.14rem;
+      border: 1px solid var(--hairline-strong);
+      background: var(--disc-bg);
+      overflow: hidden;
+    }
+
+    .avatar-ring::after {
+      content: "";
+      position: absolute;
+      inset: 0.06rem;
+      border-radius: 50%;
+      border: 1px solid var(--accent-outer);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .avatar {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .avatar-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, var(--accent-outer), var(--disc-bg) 72%);
+      color: var(--accent-core);
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .identity-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.36rem;
+      min-width: 0;
+      height: 1.72rem;
+    }
+
+    .gifter-name {
+      min-width: 0;
+      font-family: var(--font-display);
+      font-size: 1.36rem;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: 0.035em;
+      color: var(--disc-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 1.02rem;
+      height: 1.02rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--accent-mid);
+      background: rgba(224, 122, 56, 0.16);
+      color: var(--accent-core);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .verified-mark[data-verified="true"] {
+      display: inline-flex;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.26rem;
+      margin-top: 0.22rem;
+    }
+
+    .badges.is-empty {
+      display: none;
+    }
+
+    .badge-icon {
+      width: 1rem;
+      height: 1rem;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      border: 1px solid var(--hairline-strong);
+      padding: 0.04rem 0.32rem;
+      font-family: var(--font-mono);
+      font-size: 0.52rem;
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      white-space: nowrap;
+    }
+
+    .amount-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.22rem;
+      padding-left: 0.66rem;
+      border-left: 1px solid var(--hairline);
+    }
+
+    .amount-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.48rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      line-height: 1;
+    }
+
+    .amount {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 1.34rem;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      color: var(--accent-core);
+      border-bottom: 1px solid var(--accent-mid);
+      padding-bottom: 0.08rem;
+      white-space: nowrap;
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      gap: 0.58rem;
+      margin: 0 0.82rem;
+      padding: 0.56rem 0 0.58rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .note-mark {
+      flex-shrink: 0;
+      color: var(--accent-mid);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      line-height: 1.55;
+    }
+
+    .message {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.94rem;
+      font-style: italic;
+      line-height: 1.48;
+      color: var(--disc-ink);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.55rem;
+      height: 1.66rem;
+      padding: 0 0.82rem;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--disc-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .media-tag {
+      display: none;
+      flex-shrink: 0;
+      color: var(--accent-mid);
+      letter-spacing: 0.12em;
+    }
+
+    .foot-text {
+      margin-left: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <article class="moon-plate" id="alert-card">
+    <div class="ring-line" aria-hidden="true"></div>
+
+    <header class="head">
+      <div class="orb" aria-hidden="true">
+        <span class="orb-spark"></span>
+      </div>
+      <div class="head-copy">
+        <div class="kicker" id="tier-el">SUPPORT // PHASE I</div>
+        <div class="head-title">CORONAL OFFERING</div>
+      </div>
+      <div class="stamp" id="stamp">{{timestamp}}</div>
+    </header>
+
+    <div class="identity-row">
+      <div class="avatar-ring">
+        <span class="avatar-fallback" id="avatar-fallback">?</span>
+        <img
+          class="avatar"
+          id="avatar"
+          src="{{gifterPicture}}"
+          width="54"
+          height="54"
+          alt=""
+        />
+      </div>
+
+      <div class="identity-col">
+        <div class="name-line">
+          <span class="gifter-name" id="gifter-name">{{gifterName}}</span>
+          <span class="verified-mark" id="verified-mark" data-verified="{{isGifterVerified}}" aria-label="Verified">&#10003;</span>
+        </div>
+        <div class="badges" id="badges"></div>
+      </div>
+
+      <div class="amount-wrap">
+        <span class="amount-kicker">AMOUNT</span>
+        <span class="amount" id="amount">{{formattedAmount}}</span>
+      </div>
+    </div>
+
+    <div class="message-row" id="message-row">
+      <span class="note-mark" aria-hidden="true">&#10022;</span>
+      <p class="message" id="message">{{message}}</p>
+    </div>
+
+    <footer class="foot">
+      <span class="media-tag" id="media-tag"></span>
+      <span class="foot-text">TAKO // LUNAR TRANSMISSION</span>
+    </footer>
+  </article>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var validPalettes = {
+        dark: "dark",
+        light: "light",
+        blood: "dark",
+        cobalt: "dark",
+        emerald: "dark",
+        gold: "dark"
+      };
+      var requestedPalette = (params.get("palette") || params.get("theme") || "").trim().toLowerCase();
+      var paletteName = validPalettes[requestedPalette] ? requestedPalette : "dark";
+      document.documentElement.setAttribute("data-palette", paletteName);
+      document.documentElement.setAttribute("data-theme", validPalettes[paletteName]);
+
+      var demo = params.has("demo");
+
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      function clean(value) {
+        var text = String(value == null ? "" : value).trim();
+        if (text.indexOf("{{") !== -1 || text.charAt(0) === "{") {
+          return "";
+        }
+        return text;
+      }
+
+      var avatar = document.getElementById("avatar");
+      var avatarFallback = document.getElementById("avatar-fallback");
+      var gifterNameEl = document.getElementById("gifter-name");
+      var verifiedEl = document.getElementById("verified-mark");
+      var badgesEl = document.getElementById("badges");
+      var amountEl = document.getElementById("amount");
+      var tierEl = document.getElementById("tier-el");
+      var messageEl = document.getElementById("message");
+      var messageRow = document.getElementById("message-row");
+      var mediaTag = document.getElementById("media-tag");
+      var stampEl = document.getElementById("stamp");
+
+      var picture = clean("{{gifterPicture}}");
+      var gifterName = clean(gifterNameEl.textContent);
+      var badgesRaw = clean("{{gifterBadges}}");
+      var isVerified = "{{isGifterVerified}}" === "true";
+      var mediaDuration = clean("{{mediaDuration}}");
+      var showTimestamp = "{{showTimestamp}}" === "true";
+      var rawAmount = Number("{{amount}}") || 0;
+      var formattedAmount = clean(amountEl.textContent);
+      var messageText = clean(messageEl.textContent);
+      var timestampText = clean(stampEl.textContent);
+
+      if (demo) {
+        gifterName = "Budi Santoso";
+        rawAmount = 150000;
+        formattedAmount = "Rp 150.000";
+        messageText = "Semangat terus! Karyanya keren.";
+        badgesRaw = "Tako Verified Creator, VTuber, VIP";
+        mediaDuration = "8";
+        picture = "";
+        isVerified = true;
+        showTimestamp = true;
+        timestampText = "21.04";
+      }
+
+      if (!gifterName) {
+        gifterName = "SUPPORTER";
+      }
+      gifterNameEl.textContent = gifterName;
+      avatarFallback.textContent = gifterName.charAt(0).toUpperCase();
+
+      if (!formattedAmount) {
+        formattedAmount = "-";
+      }
+      amountEl.textContent = formattedAmount;
+
+      verifiedEl.setAttribute("data-verified", isVerified ? "true" : "false");
+
+      if (rawAmount >= 100000) {
+        tierEl.textContent = "HEADLINE // TOTALITY";
+      } else if (rawAmount >= 50000) {
+        tierEl.textContent = "FEATURE // PHASE II";
+      } else {
+        tierEl.textContent = "SUPPORT // PHASE I";
+      }
+
+      if (picture) {
+        avatar.src = picture;
+        avatar.onerror = function () {
+          avatar.style.display = "none";
+        };
+      } else {
+        avatar.style.display = "none";
+      }
+
+      function isUrlPrefix(val) {
+        return (
+          val.indexOf("https://") === 0 ||
+          val.indexOf("http://") === 0 ||
+          val.indexOf("/") === 0
+        );
+      }
+
+      function appendBadgeTag(label) {
+        var tag = document.createElement("span");
+        tag.className = "badge-tag";
+        tag.textContent = label;
+        badgesEl.appendChild(tag);
+      }
+
+      if (badgesRaw) {
+        var parts = badgesRaw.split(",");
+        for (var i = 0; i < parts.length; i++) {
+          var token = parts[i].trim();
+          if (!token) continue;
+
+          if (isUrlPrefix(token)) {
+            var directImg = document.createElement("img");
+            directImg.className = "badge-icon";
+            directImg.width = 16;
+            directImg.height = 16;
+            directImg.src = token;
+            directImg.alt = "";
+            directImg.onerror = function () {
+              this.style.display = "none";
+            };
+            badgesEl.appendChild(directImg);
+          } else if (BADGE_ICON_URLS[token]) {
+            (function (badgeName, badgeUrl) {
+              var mappedImg = document.createElement("img");
+              mappedImg.className = "badge-icon";
+              mappedImg.width = 16;
+              mappedImg.height = 16;
+              mappedImg.src = badgeUrl;
+              mappedImg.alt = badgeName;
+              mappedImg.title = badgeName;
+              mappedImg.onerror = function () {
+                this.style.display = "none";
+                appendBadgeTag(badgeName);
+              };
+              badgesEl.appendChild(mappedImg);
+            })(token, BADGE_ICON_URLS[token]);
+          } else {
+            appendBadgeTag(token);
+          }
+        }
+      }
+      if (!badgesEl.children.length) {
+        badgesEl.classList.add("is-empty");
+      }
+
+      if (messageText) {
+        messageEl.textContent = messageText;
+      } else {
+        messageRow.style.display = "none";
+      }
+
+      var durationSeconds = parseFloat(mediaDuration);
+      if (!isNaN(durationSeconds) && durationSeconds > 0) {
+        mediaTag.textContent = "MEDIA " + durationSeconds + "S";
+        mediaTag.style.display = "inline-block";
+      } else {
+        mediaTag.style.display = "none";
+      }
+
+      if (showTimestamp && timestampText) {
+        stampEl.textContent = timestampText;
+      } else {
+        stampEl.style.display = "none";
+      }
+    })();
+  </script>
+</body>
+</html>

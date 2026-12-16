@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-verified="{{isGifterVerified}}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyrical — Tako Alert</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root,
+    html[data-theme="light"] {
+      --paper: #f4f4f0;
+      --ink: #0a0a0c;
+      --soft: rgba(10, 10, 12, 0.56);
+      --accent: #1b3bff;
+      --accent-ink: #f4f4f0;
+      --shadow: #1b3bff;
+      --rule: rgba(10, 10, 12, 0.16);
+      --font-impact: "Anton", "Arial Black", Impact, sans-serif;
+      --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --paper: #060608;
+      --ink: #f5f5f2;
+      --soft: rgba(245, 245, 242, 0.56);
+      --accent: #d4ff00;
+      --accent-ink: #060608;
+      --shadow: #d4ff00;
+      --rule: rgba(245, 245, 242, 0.15);
+    }
+
+    html[data-theme="crimson"] {
+      --paper: #090507;
+      --ink: #f6f1ee;
+      --soft: rgba(246, 241, 238, 0.58);
+      --accent: #e5192b;
+      --accent-ink: #f6f1ee;
+      --shadow: #e5192b;
+      --rule: rgba(246, 241, 238, 0.15);
+    }
+
+    html[data-theme="cobalt"] {
+      --paper: #0d25e8;
+      --ink: #fafafa;
+      --soft: rgba(250, 250, 250, 0.68);
+      --accent: #e6ff55;
+      --accent-ink: #090b1a;
+      --shadow: #e6ff55;
+      --rule: rgba(250, 250, 250, 0.22);
+    }
+
+    html[data-theme="paper"] {
+      --paper: #eae3d2;
+      --ink: #1c1613;
+      --soft: rgba(28, 22, 19, 0.58);
+      --accent: #e84a1b;
+      --accent-ink: #eae3d2;
+      --shadow: #e84a1b;
+      --rule: rgba(28, 22, 19, 0.16);
+    }
+
+    html[data-theme="chrome"] {
+      --paper: #d8d9dc;
+      --ink: #0c0d0f;
+      --soft: rgba(12, 13, 15, 0.56);
+      --accent: #ffffff;
+      --accent-ink: #0c0d0f;
+      --shadow: #0c0d0f;
+      --rule: rgba(12, 13, 15, 0.16);
+    }
+
+    html[data-theme="sakura"] {
+      --paper: #120c10;
+      --ink: #f9eef2;
+      --soft: rgba(249, 238, 242, 0.6);
+      --accent: #ff5c8d;
+      --accent-ink: #120c10;
+      --shadow: #ff5c8d;
+      --rule: rgba(249, 238, 242, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0.55rem 0.72rem 0.85rem 0.55rem;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .edit-card {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: var(--paper);
+      border: 0.14rem solid var(--ink);
+      box-shadow: 0.36rem 0.36rem 0 var(--shadow);
+      padding: 0.62rem 0.8rem 0.58rem 1.02rem;
+      animation: cutIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .edit-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0.34rem;
+      background: var(--accent);
+    }
+
+    .slash {
+      position: absolute;
+      right: -1.4rem;
+      top: -2.4rem;
+      width: 3.6rem;
+      height: 9rem;
+      background: var(--accent);
+      opacity: 0.13;
+      transform: rotate(24deg);
+      pointer-events: none;
+    }
+
+    @keyframes cutIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-0.8rem) skewX(-4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) skewX(0);
+      }
+    }
+
+    .topline {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.6rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+
+    .topline-left {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cut-mark {
+      width: 0.42rem;
+      height: 0.42rem;
+      flex-shrink: 0;
+      background: var(--accent);
+    }
+
+    .tier-word {
+      color: var(--ink);
+    }
+
+    .media-tag {
+      flex-shrink: 0;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      padding: 0.06rem 0.34rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .cut-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.7rem;
+      padding-top: 0.68rem;
+    }
+
+    .avatar-frame {
+      position: relative;
+      width: 3.45rem;
+      height: 3.45rem;
+      flex-shrink: 0;
+      border: 0.14rem solid var(--ink);
+      background: var(--accent);
+      overflow: hidden;
+    }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-impact);
+      font-size: 1.75rem;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .cut-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      min-width: 0;
+      height: 1.75rem;
+    }
+
+    .gifter-name {
+      font-family: var(--font-impact);
+      font-size: 1.55rem;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 1.05rem;
+      height: 1.05rem;
+      flex-shrink: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    html[data-verified="true"] .verified-mark {
+      display: inline-flex;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+      margin-top: 0.3rem;
+    }
+
+    .badges.is-empty {
+      display: none;
+    }
+
+    .badge-icon {
+      height: 1rem;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge-tag {
+      border: 1px solid var(--ink);
+      background: transparent;
+      padding: 0.04rem 0.3rem;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.25;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .amount-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.18rem;
+    }
+
+    .amount-kicker {
+      font-size: 0.54rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--soft);
+      line-height: 1;
+    }
+
+    .amount {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 0.12rem solid var(--ink);
+      padding: 0.1rem 0.42rem 0.12rem;
+      font-family: var(--font-impact);
+      font-size: 1.55rem;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: rotate(-1.2deg);
+    }
+
+    .message-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-top: 0.64rem;
+      padding-top: 0.56rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .note-label {
+      flex-shrink: 0;
+      margin-top: 0.12rem;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .message {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.42;
+      letter-spacing: 0.005em;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .foot-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.6rem;
+      margin-top: 0.58rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--rule);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+
+    .foot-brand {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stamp {
+      flex-shrink: 0;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.09em;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <article class="edit-card" id="edit-card">
+    <div class="slash" aria-hidden="true"></div>
+
+    <div class="topline">
+      <div class="topline-left">
+        <span class="cut-mark" aria-hidden="true"></span>
+        <span><span class="tier-word" id="tier-el">SUPPORT CUT</span> // LYRICAL</span>
+      </div>
+      <span class="media-tag" id="media-tag"></span>
+    </div>
+
+    <div class="cut-row">
+      <div class="avatar-frame">
+        <img
+          class="avatar"
+          id="avatar"
+          src="{{gifterPicture}}"
+          width="56"
+          height="56"
+          alt=""
+        />
+        <span class="avatar-fallback" id="avatar-fallback">?</span>
+      </div>
+
+      <div class="cut-meta">
+        <div class="name-line">
+          <span class="gifter-name" id="gifter-name">{{gifterName}}</span>
+          <span class="verified-mark" aria-label="Verified">&#10003;</span>
+        </div>
+        <div class="badges" id="badges"></div>
+      </div>
+
+      <div class="amount-wrap">
+        <span class="amount-kicker">AMOUNT</span>
+        <span class="amount" id="amount-el">{{formattedAmount}}</span>
+      </div>
+    </div>
+
+    <div class="message-row" id="message-row">
+      <span class="note-label">NOTE</span>
+      <p class="message" id="message">{{message}}</p>
+    </div>
+
+    <div class="foot-row">
+      <span class="foot-brand">TAKO // KINETIC EDIT</span>
+      <span class="stamp" id="stamp">{{timestamp}}</span>
+    </div>
+  </article>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var validThemes = {
+        light: true,
+        dark: true,
+        crimson: true,
+        cobalt: true,
+        paper: true,
+        chrome: true,
+        sakura: true
+      };
+      var requestedTheme = (params.get("theme") || "").trim().toLowerCase();
+      var themeName = validThemes[requestedTheme] ? requestedTheme : "light";
+      document.documentElement.setAttribute("data-theme", themeName);
+
+      var demo = params.has("demo");
+
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      var avatar = document.getElementById("avatar");
+      var avatarFallback = document.getElementById("avatar-fallback");
+      var gifterNameEl = document.getElementById("gifter-name");
+      var badgesEl = document.getElementById("badges");
+      var amountEl = document.getElementById("amount-el");
+      var tierEl = document.getElementById("tier-el");
+      var messageEl = document.getElementById("message");
+      var messageRow = document.getElementById("message-row");
+      var mediaTag = document.getElementById("media-tag");
+      var stampEl = document.getElementById("stamp");
+
+      var picture = "{{gifterPicture}}".trim();
+      var gifterName = "{{gifterName}}".trim();
+      var badgesRaw = "{{gifterBadges}}".trim();
+      var isVerified = "{{isGifterVerified}}" === "true";
+      var mediaDuration = "{{mediaDuration}}".trim();
+      var showTimestamp = "{{showTimestamp}}" === "true";
+      var rawAmount = Number("{{amount}}") || 0;
+
+      function clean(value) {
+        var text = String(value == null ? "" : value).trim();
+        if (text.indexOf("{{") !== -1 || text.indexOf("{") === 0) {
+          return "";
+        }
+        return text;
+      }
+
+      if (demo) {
+        gifterName = "Budi Santoso";
+        rawAmount = 150000;
+        amountEl.textContent = "Rp 150.000";
+        messageEl.textContent = "Semangat terus! Karyanya keren.";
+        badgesRaw = "Tako Verified Creator, VTuber, VIP";
+        mediaDuration = "8";
+        picture = "";
+        isVerified = true;
+        showTimestamp = true;
+        stampEl.textContent = "20:41";
+      } else {
+        gifterName = clean(gifterName);
+        picture = clean(picture);
+        badgesRaw = clean(badgesRaw);
+      }
+
+      if (!gifterName) {
+        gifterName = "SUPPORTER";
+      }
+      gifterNameEl.textContent = gifterName;
+      avatarFallback.textContent = gifterName.charAt(0).toUpperCase();
+
+      if (rawAmount >= 100000) {
+        tierEl.textContent = "HEADLINE CUT";
+      } else if (rawAmount >= 50000) {
+        tierEl.textContent = "FEATURE CUT";
+      } else {
+        tierEl.textContent = "SUPPORT CUT";
+      }
+
+      function showAvatarFallback() {
+        avatar.style.display = "none";
+        avatarFallback.style.display = "flex";
+      }
+
+      if (picture) {
+        avatar.src = picture;
+        avatar.style.display = "block";
+        avatarFallback.style.display = "none";
+        avatar.onerror = showAvatarFallback;
+      } else {
+        showAvatarFallback();
+      }
+
+      document.documentElement.setAttribute("data-verified", isVerified ? "true" : "false");
+
+      function isUrlPrefix(val) {
+        return (
+          val.indexOf("https://") === 0 ||
+          val.indexOf("http://") === 0 ||
+          val.indexOf("/") === 0
+        );
+      }
+
+      function appendBadgeTag(container, label) {
+        var tag = document.createElement("span");
+        tag.className = "badge-tag";
+        tag.textContent = label;
+        container.appendChild(tag);
+      }
+
+      if (badgesRaw) {
+        var parts = badgesRaw.split(",");
+        for (var i = 0; i < parts.length; i++) {
+          var token = parts[i].trim();
+          if (!token) continue;
+
+          if (isUrlPrefix(token)) {
+            var directImg = document.createElement("img");
+            directImg.className = "badge-icon";
+            directImg.width = 16;
+            directImg.height = 16;
+            directImg.src = token;
+            directImg.alt = "";
+            directImg.onerror = function () {
+              this.style.display = "none";
+            };
+            badgesEl.appendChild(directImg);
+          } else if (BADGE_ICON_URLS[token]) {
+            (function (badgeName, badgeUrl) {
+              var mappedImg = document.createElement("img");
+              mappedImg.className = "badge-icon";
+              mappedImg.width = 16;
+              mappedImg.height = 16;
+              mappedImg.src = badgeUrl;
+              mappedImg.alt = badgeName;
+              mappedImg.title = badgeName;
+              mappedImg.onerror = function () {
+                this.style.display = "none";
+                appendBadgeTag(badgesEl, badgeName);
+              };
+              badgesEl.appendChild(mappedImg);
+            })(token, BADGE_ICON_URLS[token]);
+          } else {
+            appendBadgeTag(badgesEl, token);
+          }
+        }
+      }
+      if (!badgesEl.children.length) {
+        badgesEl.classList.add("is-empty");
+      }
+
+      var messageText = clean(messageEl.textContent);
+      if (messageText) {
+        messageEl.textContent = messageText;
+      } else {
+        messageRow.style.display = "none";
+      }
+
+      var durationSeconds = parseFloat(mediaDuration);
+      if (!isNaN(durationSeconds) && durationSeconds > 0) {
+        mediaTag.textContent = "MEDIA " + durationSeconds + "S";
+      } else {
+        mediaTag.style.display = "none";
+      }
+
+      var stampText = clean(stampEl.textContent);
+      if (showTimestamp && stampText) {
+        stampEl.textContent = stampText;
+      } else {
+        stampEl.style.display = "none";
+      }
+    })();
+  </script>
+</body>
+</html>

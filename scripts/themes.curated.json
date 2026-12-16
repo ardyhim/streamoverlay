@@ -19,7 +19,8 @@
         { "file": "starting.html", "label": "Starting", "desc": "Brutalism & zine collage — countdown, ransom type, transparent YouTube chat." }
       ],
       "extras": [
-        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi brutalism — tier, badge, media, dan timestamp." }
+        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi brutalism — tier, badge, media, dan timestamp." },
+        { "kind": "source", "label": "Song Share", "file": "tako/songshare.html", "desc": "Now playing, progress, dan antrian lagu bergaya zine collage." }
       ]
     },
     {
@@ -33,7 +34,8 @@
       ],
       "extras": [
         { "kind": "css", "label": "Live Chat", "file": "livechat.css", "desc": "Stylesheet YouTube live chat rain-on-glass untuk browser source OBS." },
-        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi rain on glass — tier, badge, dan media." }
+        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi rain on glass — tier, badge, dan media." },
+        { "kind": "source", "label": "Song Share", "file": "tako/songshare.html", "desc": "Now playing rain on glass — progress, requester, dan antrian lagu." }
       ]
     },
     {
@@ -61,6 +63,20 @@
       ]
     },
     {
+      "id": "Lyrical",
+      "scenes": [
+        { "file": "starting.html", "label": "Starting", "desc": "Opening lyrical motion edit — countdown dan YouTube chat." },
+        { "file": "ending.html", "label": "Ending", "desc": "Outro lyrical dengan kredit dan timer offline." },
+        { "file": "justchatting.html", "label": "Just Chatting", "desc": "Full facecam just chatting landscape." },
+        { "file": "just-chatting-9x16.html", "label": "Just Chatting 9:16", "desc": "Full facecam just chatting vertikal 9:16." }
+      ],
+      "extras": [
+        { "kind": "css", "label": "Live Chat", "file": "livechat.css", "desc": "Stylesheet YouTube live chat untuk browser source OBS." },
+        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi lyrical motion edit — tier, badge, media, dan timestamp." },
+        { "kind": "source", "label": "Song Share", "file": "tako/songshare.html", "desc": "Now playing editorial lyrical — progress, requester, dan antrian lagu." }
+      ]
+    },
+    {
       "id": "MangaPrint",
       "scenes": [
         { "file": "starting.html", "label": "Starting", "desc": "Manga print hitam-putih — countdown, panel jadwal, dan YouTube chat." },
@@ -80,6 +96,10 @@
         { "file": "index.html", "label": "Just Chatting", "desc": "Orologio 1981 — just chatting overlay." },
         { "file": "starting.html", "label": "Starting Live", "desc": "Starting live / pre-show screen." },
         { "file": "waiting.html", "label": "Waiting", "desc": "Waiting screen sebelum mulai." }
+      ],
+      "extras": [
+        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi Memphis Orologio 1981 — tier, badge, media, dan timestamp." },
+        { "kind": "source", "label": "Song Share", "file": "tako/songshare.html", "desc": "Now playing Memphis geometris — progress, requester, dan antrian lagu." }
       ]
     },
     {
@@ -89,6 +109,10 @@
       "scenes": [
         { "file": "starting.html", "label": "Starting", "desc": "Total eclipse — opening serif gelap dengan cakram bulan, sosial, media, dan YouTube chat." },
         { "file": "ending.html", "label": "Ending", "desc": "Crescent epilogue — sign-off gelap dengan cakram sabit dan timer offline opsional." }
+      ],
+      "extras": [
+        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi total eclipse — tier, badge, media, dan timestamp." },
+        { "kind": "source", "label": "Song Share", "file": "tako/songshare.html", "desc": "Now playing lunar eclipse — progress, requester, dan antrian lagu." }
       ]
     },
     {
@@ -140,7 +164,9 @@
         { "file": "ending.html", "label": "Ending", "desc": "Sign-off stencil collage dengan timer offline opsional." }
       ],
       "extras": [
-        { "kind": "css", "label": "Live Chat", "file": "livechat.css", "desc": "Stylesheet YouTube live chat untuk browser source OBS." }
+        { "kind": "css", "label": "Live Chat", "file": "livechat.css", "desc": "Stylesheet YouTube live chat untuk browser source OBS." },
+        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi stencil collage — tier, badge, media, dan timestamp." },
+        { "kind": "source", "label": "Song Share", "file": "tako/songshare.html", "desc": "Now playing stencil collage — progress, requester, dan antrian lagu." }
       ]
     },
     {

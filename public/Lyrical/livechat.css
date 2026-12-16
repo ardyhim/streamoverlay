@@ -1,0 +1,254 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+  /* Default: Dark / Cinema Carbon (Acid Volt) */
+  --chat-ink: #f5f5f2;
+  --chat-muted: rgba(245, 245, 242, 0.66);
+  --chat-rule: rgba(245, 245, 242, 0.14);
+  --chat-surface: rgba(6, 6, 8, 0.28);
+
+  /* Warna Role */
+  --role-regular: rgba(245, 245, 242, 0.72);
+  --role-member: #00e087;
+  --role-mod: #4d79ff;
+  --role-owner: #d4ff00;
+
+  --chat-font: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+}
+
+/* =========================================================
+   1. KANVAS TRANSPARAN & BERSIHKAN UI BAWAAN YOUTUBE
+   ========================================================= */
+html,
+body,
+yt-live-chat-renderer,
+yt-live-chat-item-list-renderer,
+#contents,
+#items,
+#item-scroller {
+  background: transparent !important;
+  background-color: transparent !important;
+  font-family: var(--chat-font) !important;
+}
+
+body {
+  overflow: hidden !important;
+}
+
+yt-live-chat-header-renderer,
+yt-live-chat-message-input-renderer,
+#ticker,
+yt-live-chat-ticker-renderer,
+yt-live-chat-viewer-engagement-message-renderer,
+#reaction-control-panel,
+#separator {
+  display: none !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+/* =========================================================
+   2. RESET AUTHOR CHIP & TIPOGRAFI DASAR PESAN
+   ========================================================= */
+yt-live-chat-author-chip #author-name {
+  background: transparent !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--chat-font) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+yt-live-chat-text-message-renderer #timestamp,
+yt-live-chat-membership-item-renderer #timestamp {
+  display: none !important;
+}
+
+yt-live-chat-text-message-renderer #author-photo,
+yt-live-chat-membership-item-renderer #author-photo {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 0 !important;
+  margin-right: 10px !important;
+}
+
+yt-live-chat-text-message-renderer #message {
+  font-family: var(--chat-font) !important;
+  font-weight: 500 !important;
+  font-size: 15px !important;
+  line-height: 1.42 !important;
+  color: var(--chat-ink) !important;
+}
+
+yt-live-chat-text-message-renderer #message .emoji {
+  width: 20px !important;
+  height: 20px !important;
+  vertical-align: middle !important;
+}
+
+/* =========================================================
+   3. REGULAR CHAT & HIGHLIGHTED
+   ========================================================= */
+yt-live-chat-text-message-renderer {
+  padding: 10px 14px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border-left: 2px solid transparent !important;
+  border-bottom: 1px solid var(--chat-rule) !important;
+  border-radius: 0 !important;
+  animation: chatIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+yt-live-chat-text-message-renderer[is-highlighted] {
+  background: var(--chat-surface) !important;
+  border-left: 3px solid var(--chat-ink) !important;
+}
+
+yt-live-chat-text-message-renderer #author-name {
+  color: var(--role-regular) !important;
+}
+
+/* =========================================================
+   4. MEMBERSHIP ROLE (+ FALLBACK :has(is-member))
+   ========================================================= */
+yt-live-chat-text-message-renderer[author-type="member"],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) {
+  background: rgba(0, 224, 135, 0.06) !important;
+  border-left: 3px solid var(--role-member) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member])[is-highlighted] {
+  background: rgba(0, 224, 135, 0.14) !important;
+  border-left: 4px solid var(--role-member) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #author-name,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #author-name {
+  color: var(--role-member) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #message,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #message {
+  color: var(--chat-ink) !important;
+}
+
+/* =========================================================
+   5. MODERATOR ROLE
+   ========================================================= */
+yt-live-chat-text-message-renderer[author-type="moderator"] {
+  background: rgba(77, 121, 255, 0.08) !important;
+  border-left: 3px solid var(--role-mod) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] {
+  background: rgba(77, 121, 255, 0.16) !important;
+  border-left: 4px solid var(--role-mod) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-name {
+  color: var(--role-mod) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #message {
+  color: var(--chat-ink) !important;
+}
+
+/* =========================================================
+   6. OWNER / STREAMER ROLE
+   ========================================================= */
+yt-live-chat-text-message-renderer[author-type="owner"] {
+  background: rgba(212, 255, 0, 0.1) !important;
+  border-left: 3px solid var(--role-owner) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] {
+  background: rgba(212, 255, 0, 0.18) !important;
+  border-left: 4px solid var(--role-owner) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #author-name {
+  color: var(--role-owner) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #message {
+  color: var(--chat-ink) !important;
+  font-weight: 700 !important;
+}
+
+/* =========================================================
+   7. NOTIFIKASI MEMBER BARU / MILESTONE & SUPER CHAT
+   ========================================================= */
+yt-live-chat-membership-item-renderer {
+  margin: 4px 0 !important;
+  padding: 12px 14px !important;
+  background: rgba(0, 224, 135, 0.12) !important;
+  border-left: 4px solid var(--role-member) !important;
+  border-bottom: 1px solid var(--chat-rule) !important;
+  border-radius: 0 !important;
+  animation: chatIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+yt-live-chat-membership-item-renderer #card,
+yt-live-chat-membership-item-renderer #header,
+yt-live-chat-membership-item-renderer #content {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+yt-live-chat-membership-item-renderer #author-name {
+  color: var(--role-member) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+yt-live-chat-membership-item-renderer #header-subtext {
+  color: var(--chat-muted) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+yt-live-chat-membership-item-renderer #message {
+  color: var(--chat-ink) !important;
+  font-size: 15px !important;
+  margin-top: 6px !important;
+}
+
+yt-live-chat-paid-message-renderer,
+yt-live-chat-paid-sticker-renderer {
+  margin: 4px 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-left: 4px solid var(--role-owner) !important;
+  animation: chatIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+yt-live-chat-paid-message-renderer #card,
+yt-live-chat-paid-message-renderer #header,
+yt-live-chat-paid-message-renderer #content {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+@keyframes chatIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

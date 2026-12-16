@@ -50,6 +50,12 @@
           "label": "Alert",
           "file": "tako/alert.html",
           "desc": "Alert donasi brutalism — tier, badge, media, dan timestamp."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing, progress, dan antrian lagu bergaya zine collage."
         }
       ]
     },
@@ -96,6 +102,12 @@
           "label": "Alert",
           "file": "tako/alert.html",
           "desc": "Alert donasi rain on glass — tier, badge, dan media."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing rain on glass — progress, requester, dan antrian lagu."
         }
       ]
     },
@@ -171,6 +183,51 @@
       ]
     },
     {
+      "id": "Lyrical",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Opening lyrical motion edit — countdown dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Outro lyrical dengan kredit dan timer offline."
+        },
+        {
+          "file": "justchatting.html",
+          "label": "Just Chatting",
+          "desc": "Full facecam just chatting landscape."
+        },
+        {
+          "file": "just-chatting-9x16.html",
+          "label": "Just Chatting 9:16",
+          "desc": "Full facecam just chatting vertikal 9:16."
+        }
+      ],
+      "extras": [
+        {
+          "kind": "css",
+          "label": "Live Chat",
+          "file": "livechat.css",
+          "desc": "Stylesheet YouTube live chat untuk browser source OBS."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi lyrical motion edit — tier, badge, media, dan timestamp."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing editorial lyrical — progress, requester, dan antrian lagu."
+        }
+      ]
+    },
+    {
       "id": "MangaPrint",
       "scenes": [
         {
@@ -233,6 +290,20 @@
         "bacterio",
         "terrazzo",
         "casablanca"
+      ],
+      "extras": [
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi Memphis Orologio 1981 — tier, badge, media, dan timestamp."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing Memphis geometris — progress, requester, dan antrian lagu."
+        }
       ]
     },
     {
@@ -254,6 +325,20 @@
       ],
       "darkThemes": [
         "dark"
+      ],
+      "extras": [
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi total eclipse — tier, badge, media, dan timestamp."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing lunar eclipse — progress, requester, dan antrian lagu."
+        }
       ]
     },
     {
@@ -389,6 +474,18 @@
           "label": "Live Chat",
           "file": "livechat.css",
           "desc": "Stylesheet YouTube live chat untuk browser source OBS."
+        },
+        {
+          "kind": "source",
+          "label": "Alert",
+          "file": "tako/alert.html",
+          "desc": "Alert donasi stencil collage — tier, badge, media, dan timestamp."
+        },
+        {
+          "kind": "source",
+          "label": "Song Share",
+          "file": "tako/songshare.html",
+          "desc": "Now playing stencil collage — progress, requester, dan antrian lagu."
         }
       ]
     },
@@ -555,6 +652,70 @@
       "minus"
     ],
     "jadenbahtera/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Lyrical/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Lyrical/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Lyrical/justchatting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Lyrical/just-chatting-9x16.html": [
       "streamer",
       "ig",
       "tt",

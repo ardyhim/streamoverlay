@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="bacterio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memphis — Tako Alert</title>
+  <style>
+    :root {
+      --cream: #FBF7EE;
+      --turq: #00B5A3;
+      --coral: #FF5E7E;
+      --lemon: #FFE033;
+      --cobalt: #2B4EFF;
+      --ink: #141414;
+      --mint: #B5F2E6;
+      --white: #FFFDF8;
+      --display: "Arial Black", "Futura", "Century Gothic", Impact, system-ui, sans-serif;
+      --sans: "Century Gothic", "Futura", "Segoe UI", system-ui, sans-serif;
+      --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0.25rem;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body[data-theme="bacterio"] {
+      --card-bg: var(--cream);
+      --accent-a: var(--coral);
+      --accent-b: var(--turq);
+      --accent-c: var(--lemon);
+      --accent-d: var(--cobalt);
+    }
+
+    body[data-theme="terrazzo"] {
+      --card-bg: var(--mint);
+      --accent-a: var(--cobalt);
+      --accent-b: var(--coral);
+      --accent-c: var(--lemon);
+      --accent-d: var(--turq);
+    }
+
+    body[data-theme="casablanca"] {
+      --card-bg: var(--white);
+      --accent-a: var(--cobalt);
+      --accent-b: var(--coral);
+      --accent-c: var(--lemon);
+      --accent-d: var(--turq);
+    }
+
+    img[src=""],
+    img[src*="{"] {
+      display: none !important;
+    }
+
+    .memphis-wrap {
+      position: relative;
+      width: 100%;
+      padding: 0.68rem 0.78rem 0.9rem 0.76rem;
+    }
+
+    .shape {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .shape-circle {
+      left: 0.16rem;
+      top: 0.12rem;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 50%;
+      background: var(--accent-a);
+      border: 0.14rem solid var(--ink);
+    }
+
+    .shape-square {
+      right: 0.2rem;
+      bottom: 0.28rem;
+      width: 1.75rem;
+      height: 1.75rem;
+      background: var(--accent-b);
+      border: 0.14rem solid var(--ink);
+      transform: rotate(14deg);
+    }
+
+    .shape-triangle {
+      right: 2.2rem;
+      top: 0.02rem;
+      width: 0;
+      height: 0;
+      border-left: 0.72rem solid transparent;
+      border-right: 0.72rem solid transparent;
+      border-bottom: 1.18rem solid var(--accent-c);
+      filter: drop-shadow(0.08rem 0.09rem 0 var(--ink));
+      transform: rotate(12deg);
+    }
+
+    .memphis-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--card-bg);
+      border: 0.2rem solid var(--ink);
+      box-shadow: 0.42rem 0.42rem 0 var(--ink);
+      animation: cardPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    body[data-theme="bacterio"] .memphis-card {
+      background-image:
+        linear-gradient(90deg, rgba(20, 20, 20, 0.055) 1px, transparent 1px),
+        linear-gradient(rgba(20, 20, 20, 0.05) 1px, transparent 1px);
+      background-size: 1.1rem 1.1rem;
+    }
+
+    body[data-theme="terrazzo"] .memphis-card {
+      background-image:
+        radial-gradient(circle at 0.22rem 0.22rem, var(--accent-d) 0.075rem, transparent 0.09rem),
+        radial-gradient(circle at 0.68rem 0.6rem, var(--accent-a) 0.06rem, transparent 0.075rem),
+        radial-gradient(circle at 0.48rem 0.88rem, var(--accent-c) 0.055rem, transparent 0.07rem);
+      background-size: 1.25rem 1.25rem, 1.45rem 1.45rem, 1.65rem 1.65rem;
+    }
+
+    body[data-theme="casablanca"] .memphis-card {
+      background-image: repeating-linear-gradient(
+        135deg,
+        rgba(20, 20, 20, 0.065) 0 0.1rem,
+        transparent 0.1rem 0.95rem
+      );
+    }
+
+    @keyframes cardPop {
+      0% {
+        opacity: 0;
+        transform: translateY(0.65rem) rotate(-1.4deg) scale(0.97);
+      }
+      68% {
+        opacity: 1;
+        transform: translateY(-0.05rem) rotate(0.35deg) scale(1.004);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      height: 2.05rem;
+      padding: 0 0.64rem;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-square {
+      width: 0.46rem;
+      height: 0.46rem;
+      flex-shrink: 0;
+      background: var(--accent-c);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .tier-tag {
+      display: inline-block;
+      background: var(--accent-a);
+      color: var(--ink);
+      border: 0.09rem solid var(--cream);
+      padding: 0.04rem 0.32rem;
+      font-family: var(--display);
+      font-size: 0.5rem;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+    }
+
+    .stamp {
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.05em;
+      color: var(--accent-c);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-body {
+      padding: 0.72rem 0.72rem 0.62rem;
+    }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.68rem;
+    }
+
+    .avatar-box {
+      position: relative;
+      width: 3.45rem;
+      height: 3.45rem;
+      flex-shrink: 0;
+      background: var(--accent-b);
+      border: 0.16rem solid var(--ink);
+      box-shadow: 0.18rem 0.18rem 0 var(--ink);
+      overflow: hidden;
+      transform: rotate(-1.6deg);
+    }
+
+    .avatar {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .avatar-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1.65rem;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .identity-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kicker {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.32rem;
+      height: 1.72rem;
+      min-width: 0;
+    }
+
+    .gifter-name {
+      min-width: 0;
+      font-family: var(--display);
+      font-size: 1.38rem;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-mark {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 1.08rem;
+      height: 1.08rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--accent-d);
+      border: 0.09rem solid var(--ink);
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 0.64rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .verified-mark[data-verified="true"] {
+      display: inline-flex;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.26rem;
+      margin-top: 0.22rem;
+    }
+
+    .badges.is-empty {
+      display: none;
+    }
+
+    .badge-icon {
+      width: 1.02rem;
+      height: 1.02rem;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      background: var(--white);
+      border: 0.09rem solid var(--ink);
+      padding: 0.03rem 0.28rem;
+      font-family: var(--mono);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.3;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badges .badge-tag:nth-child(3n + 1) {
+      background: var(--accent-c);
+    }
+
+    .badges .badge-tag:nth-child(3n + 2) {
+      background: var(--accent-b);
+    }
+
+    .badges .badge-tag:nth-child(3n) {
+      background: var(--accent-a);
+    }
+
+    .amount-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.18rem;
+    }
+
+    .amount-kicker {
+      font-family: var(--mono);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .amount {
+      display: inline-block;
+      background: var(--accent-c);
+      border: 0.14rem solid var(--ink);
+      box-shadow: 0.16rem 0.16rem 0 var(--ink);
+      padding: 0.16rem 0.44rem 0.18rem;
+      font-family: var(--display);
+      font-size: 1.24rem;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: rotate(-2deg);
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      gap: 0.46rem;
+      margin-top: 0.74rem;
+      padding: 0.56rem 0.6rem 0.54rem;
+      background: var(--white);
+      border: 0.14rem solid var(--ink);
+      box-shadow: 0.16rem 0.16rem 0 var(--ink);
+    }
+
+    .message-tag {
+      flex-shrink: 0;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0.06rem 0.28rem;
+      font-family: var(--mono);
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.35;
+    }
+
+    .message {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.38;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 0.55rem;
+      height: 1.72rem;
+      margin-top: 0.58rem;
+      padding-top: 0.38rem;
+      border-top: 0.12rem solid var(--ink);
+      font-family: var(--mono);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .media-tag {
+      display: none;
+      flex-shrink: 0;
+      background: var(--accent-b);
+      border: 0.09rem solid var(--ink);
+      padding: 0.04rem 0.3rem;
+      line-height: 1.3;
+    }
+
+    .foot-note {
+      margin-left: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body data-theme="bacterio">
+  <div class="memphis-wrap">
+    <span class="shape shape-circle" aria-hidden="true"></span>
+    <span class="shape shape-square" aria-hidden="true"></span>
+    <span class="shape shape-triangle" aria-hidden="true"></span>
+
+    <article class="memphis-card" id="alert-card">
+      <header class="card-top">
+        <div class="top-left">
+          <span class="top-square" aria-hidden="true"></span>
+          <span>SUPPORT ALERT // OROLOGIO 1981</span>
+        </div>
+        <div class="top-right">
+          <span class="tier-tag" id="tier-tag">SUPPORT</span>
+          <span class="stamp" id="stamp">{{timestamp}}</span>
+        </div>
+      </header>
+
+      <div class="card-body">
+        <div class="identity-row">
+          <div class="avatar-box">
+            <span class="avatar-fallback" id="avatar-fallback">?</span>
+            <img
+              class="avatar"
+              id="avatar"
+              src="{{gifterPicture}}"
+              width="52"
+              height="52"
+              alt=""
+            />
+          </div>
+
+          <div class="identity-col">
+            <span class="kicker">NEW SUPPORT RECEIVED</span>
+            <div class="name-line">
+              <span class="gifter-name" id="gifter-name">{{gifterName}}</span>
+              <span class="verified-mark" id="verified-mark" data-verified="{{isGifterVerified}}" aria-label="Verified">&#10003;</span>
+            </div>
+            <div class="badges" id="badges"></div>
+          </div>
+
+          <div class="amount-wrap">
+            <span class="amount-kicker">AMOUNT</span>
+            <span class="amount" id="amount">{{formattedAmount}}</span>
+          </div>
+        </div>
+
+        <div class="message-row" id="message-row">
+          <span class="message-tag">MSG</span>
+          <p class="message" id="message">{{message}}</p>
+        </div>
+
+        <footer class="card-foot">
+          <span class="media-tag" id="media-tag"></span>
+          <span class="foot-note">GRAZIE // MEMPHIS MILANO</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var validThemes = {
+        bacterio: true,
+        terrazzo: true,
+        casablanca: true
+      };
+      var requestedTheme = (params.get("theme") || "").trim().toLowerCase();
+      var themeName = validThemes[requestedTheme] ? requestedTheme : "bacterio";
+      document.documentElement.setAttribute("data-theme", themeName);
+      document.body.setAttribute("data-theme", themeName);
+
+      var demo = params.has("demo");
+
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      function clean(value) {
+        var text = String(value == null ? "" : value).trim();
+        if (text.indexOf("{{") !== -1 || text.charAt(0) === "{") {
+          return "";
+        }
+        return text;
+      }
+
+      var avatar = document.getElementById("avatar");
+      var avatarFallback = document.getElementById("avatar-fallback");
+      var gifterNameEl = document.getElementById("gifter-name");
+      var verifiedEl = document.getElementById("verified-mark");
+      var badgesEl = document.getElementById("badges");
+      var amountEl = document.getElementById("amount");
+      var tierEl = document.getElementById("tier-tag");
+      var messageEl = document.getElementById("message");
+      var messageRow = document.getElementById("message-row");
+      var mediaTag = document.getElementById("media-tag");
+      var stampEl = document.getElementById("stamp");
+
+      var picture = clean("{{gifterPicture}}");
+      var gifterName = clean(gifterNameEl.textContent);
+      var badgesRaw = clean("{{gifterBadges}}");
+      var isVerified = "{{isGifterVerified}}" === "true";
+      var mediaDuration = clean("{{mediaDuration}}");
+      var showTimestamp = "{{showTimestamp}}" === "true";
+      var rawAmount = Number("{{amount}}") || 0;
+      var formattedAmount = clean(amountEl.textContent);
+      var messageText = clean(messageEl.textContent);
+      var timestampText = clean(stampEl.textContent);
+
+      if (demo) {
+        gifterName = "Budi Santoso";
+        rawAmount = 150000;
+        formattedAmount = "Rp 150.000";
+        messageText = "Semangat terus! Karyanya keren banget.";
+        badgesRaw = "Tako Verified Creator, VTuber, VIP";
+        mediaDuration = "8";
+        picture = "";
+        isVerified = true;
+        showTimestamp = true;
+        timestampText = "21.04";
+      }
+
+      if (!gifterName) {
+        gifterName = "SUPPORTER";
+      }
+      gifterNameEl.textContent = gifterName;
+      avatarFallback.textContent = gifterName.charAt(0).toUpperCase();
+
+      if (!formattedAmount) {
+        formattedAmount = "-";
+      }
+      amountEl.textContent = formattedAmount;
+
+      verifiedEl.setAttribute("data-verified", isVerified ? "true" : "false");
+
+      if (rawAmount >= 100000) {
+        tierEl.textContent = "HEADLINE";
+      } else if (rawAmount >= 50000) {
+        tierEl.textContent = "FEATURE";
+      } else {
+        tierEl.textContent = "SUPPORT";
+      }
+
+      if (picture) {
+        avatar.src = picture;
+        avatar.onerror = function () {
+          avatar.style.display = "none";
+        };
+      } else {
+        avatar.style.display = "none";
+      }
+
+      function isUrlPrefix(val) {
+        return (
+          val.indexOf("https://") === 0 ||
+          val.indexOf("http://") === 0 ||
+          val.indexOf("/") === 0
+        );
+      }
+
+      function appendBadgeTag(label) {
+        var tag = document.createElement("span");
+        tag.className = "badge-tag";
+        tag.textContent = label;
+        badgesEl.appendChild(tag);
+      }
+
+      if (badgesRaw) {
+        var parts = badgesRaw.split(",");
+        for (var i = 0; i < parts.length; i++) {
+          var token = parts[i].trim();
+          if (!token) continue;
+
+          if (isUrlPrefix(token)) {
+            var directImg = document.createElement("img");
+            directImg.className = "badge-icon";
+            directImg.width = 17;
+            directImg.height = 17;
+            directImg.src = token;
+            directImg.alt = "";
+            directImg.onerror = function () {
+              this.style.display = "none";
+            };
+            badgesEl.appendChild(directImg);
+          } else if (BADGE_ICON_URLS[token]) {
+            (function (badgeName, badgeUrl) {
+              var mappedImg = document.createElement("img");
+              mappedImg.className = "badge-icon";
+              mappedImg.width = 17;
+              mappedImg.height = 17;
+              mappedImg.src = badgeUrl;
+              mappedImg.alt = badgeName;
+              mappedImg.title = badgeName;
+              mappedImg.onerror = function () {
+                this.style.display = "none";
+                appendBadgeTag(badgeName);
+              };
+              badgesEl.appendChild(mappedImg);
+            })(token, BADGE_ICON_URLS[token]);
+          } else {
+            appendBadgeTag(token);
+          }
+        }
+      }
+      if (!badgesEl.children.length) {
+        badgesEl.classList.add("is-empty");
+      }
+
+      if (messageText) {
+        messageEl.textContent = messageText;
+      } else {
+        messageRow.style.display = "none";
+      }
+
+      var durationSeconds = parseFloat(mediaDuration);
+      if (!isNaN(durationSeconds) && durationSeconds > 0) {
+        mediaTag.textContent = "MEDIA " + durationSeconds + "S";
+        mediaTag.style.display = "inline-block";
+      } else {
+        mediaTag.style.display = "none";
+      }
+
+      if (showTimestamp && timestampText) {
+        stampEl.textContent = timestampText;
+      } else {
+        stampEl.style.display = "none";
+      }
+    })();
+  </script>
+</body>
+</html>
