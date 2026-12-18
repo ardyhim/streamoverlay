@@ -47,12 +47,17 @@ export interface GalleryItem {
 export interface ParamSupportManifest {
   themes: ThemeEntry[]
   paramSupport: Record<string, string[] | undefined>
+  themeOptions?: Record<string, string[] | undefined>
 }
 
 export const THEMES: ThemeEntry[] = (manifest as ParamSupportManifest).themes
 
 /** Parameter baku yang dibaca tiap scene, hasil scan saat build. */
 export const PARAM_SUPPORT: Record<string, string[] | undefined> = (manifest as ParamSupportManifest).paramSupport
+
+/** Opsi nilai parameter `theme` yang dikenali tiap overlay, hasil scan saat build. */
+export const THEME_OPTIONS: Record<string, string[] | undefined> =
+  (manifest as ParamSupportManifest).themeOptions ?? {}
 
 export const GITHUB_BLOB = 'https://github.com/ardyhim/streamoverlay/blob/main/public/'
 
@@ -122,7 +127,16 @@ export function findTheme(id: string | null | undefined): ThemeEntry {
   return THEMES.find((theme) => theme.id === id) ?? THEMES[0]
 }
 
-export function themeList(theme: ThemeEntry): readonly string[] {
+/** Opsi tema hasil deteksi isi overlay; fallback ke kurasi/light-dark bila kosong. */
+export function overlayThemeOptions(themeId: string, file: string | null | undefined): readonly string[] | undefined {
+  if (!file) return undefined
+  const options = THEME_OPTIONS[themeId + '/' + file]
+  return options?.length ? options : undefined
+}
+
+export function themeList(theme: ThemeEntry, file?: string | null): readonly string[] {
+  const detected = overlayThemeOptions(theme.id, file)
+  if (detected) return detected
   return theme.themes?.length ? theme.themes : FALLBACK_THEMES
 }
 

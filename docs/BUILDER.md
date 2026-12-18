@@ -47,10 +47,18 @@ Sumber kebenaran dibagi dua:
 - **`scripts/themes.curated.json`** menentukan label, deskripsi, urutan tampil, dan penanda
   seperti `preview: false` untuk stylesheet yang bukan halaman live chat.
 
-`scripts/build-manifest.mjs` memindai `public/*/`, menghitung parameter yang benar-benar
-dibaca tiap scene lewat `src/lib/param-support.ts`, lalu menulis
-`src/generated/themes.json`. Tema atau file baru otomatis terdeteksi; tema tanpa entri
-kurasi tetap muncul dengan label hasil derivasi dan peringatan di output build.
+`scripts/build-manifest.mjs` memindai `public/*/` (folder yang di-ignore `.gitignore`, mis.
+`public/test/`, dilewati), menghitung parameter yang benar-benar dibaca tiap scene dan
+opsi nilai `theme` tiap overlay lewat `src/lib/param-support.ts`, lalu menulis
+`src/generated/themes.json`. Opsi tema dideteksi dari peta/daftar tema di `<script>`
+(`THEMES`, `THEME_CONFIGS`, `validThemes`, ...), selector CSS `data-theme`/`data-palette`,
+atribut default di `<html>`/`<body>`, dan perbandingan literal di sekitar pembacaan
+parameter `theme`. Nilai default selalu berada di urutan pertama; alias tidak ditawarkan;
+opsi khusus `all` (auto-cycle) ditambahkan di akhir hanya bila overlay menangani
+`theme=all`. Builder memakai opsi hasil deteksi per file aktif, lalu fallback ke `themes`
+di kurasi atau `light`/`dark` bila overlay tidak punya varian terdeteksi. Tema atau file
+baru otomatis terdeteksi; tema tanpa entri kurasi tetap muncul dengan label hasil derivasi
+dan peringatan di output build.
 
 UI builder mengimpor `THEMES` dari `src/lib/themes.ts`, yang membaca
 `src/generated/themes.json`, jadi tidak ada lagi daftar tema hardcoded di `index.html`.
@@ -68,7 +76,7 @@ Scene baru di tema yang **sudah dikurasi** tetap harus ditambahkan ke
 | Modul | Isi |
 | --- | --- |
 | `src/lib/params.ts` | daftar parameter baku, alias, normalisasi, query, mode chat |
-| `src/lib/param-support.ts` | deteksi parameter yang dibaca dari `<script>` overlay |
+| `src/lib/param-support.ts` | deteksi parameter dan opsi nilai `theme` yang dibaca dari overlay statis |
 | `src/lib/themes.ts` | akses registry, item galeri, pilihan chat/Tako |
 | `src/lib/url.ts` | URL scene, cache bust, base export |
 | `src/lib/tako.ts` | pengisian placeholder Tako dengan data dummy |

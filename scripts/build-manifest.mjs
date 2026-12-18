@@ -15,11 +15,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { detectParamSupport } from '../src/lib/param-support.ts'
+import { detectParamSupport, detectThemeOptions } from '../src/lib/param-support.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC_DIR = path.join(root, 'public')
 const CURATED_FILE = path.join(root, 'scripts', 'themes.curated.json')
+const GITIGNORE_FILE = path.join(root, '.gitignore')
 const OUT_FILE = path.join(root, 'src', 'generated', 'themes.json')
 
 const KNOWN_TAKO = {
@@ -54,6 +55,16 @@ const listDir = (p) => {
   } catch {
     return []
   }
+}
+
+function ignoredPublicDirs() {
+  const ignored = new Set()
+  if (!fs.existsSync(GITIGNORE_FILE)) return ignored
+  for (const line of fs.readFileSync(GITIGNORE_FILE, 'utf8').split(/\r?\n/)) {
+    const match = /^\s*public\/([^/\s#]+)\/?\s*$/.exec(line)
+    if (match?.[1]) ignored.add(match[1])
+  }
+  return ignored
 }
 
 function titleCase(name) {
@@ -107,20 +118,32 @@ function deriveExtras(dir) {
 }
 
 /** Tandai scene yang benar-benar dibaca overlay, untuk peringatan parameter baku. */
-function addParamSupport(themes) {
+function collectSupport(themes) {
   const paramSupport = {}
+  const themeOptions = {}
+  const scan = (key, file, withParams) => {
+    if (!isFile(file)) return
+    try {
+      const html = fs.readFileSync(file, 'utf8')
+      if (withParams) paramSupport[key] = detectParamSupport(html)
+      themeOptions[key] = detectThemeOptions(html)
+    } catch (err) {
+      warnings.push(`gagal membaca public/${key}: ${err.message}`)
+    }
+  }
+
   for (const theme of themes) {
     for (const scene of theme.scenes) {
       const file = path.join(PUBLIC_DIR, theme.id, scene.file)
-      if (!isFile(file)) continue
-      try {
-        paramSupport[`${theme.id}/${scene.file}`] = detectParamSupport(fs.readFileSync(file, 'utf8'))
-      } catch (err) {
-        warnings.push(`gagal membaca public/${theme.id}/${scene.file}: ${err.message}`)
-      }
+      scan(`${theme.id}/${scene.file}`, file, true)
+    }
+    for (const extra of theme.extras ?? []) {
+      if (extra.kind !== 'source' || !/\.html?$/i.test(extra.file)) continue
+      const file = path.join(PUBLIC_DIR, theme.id, extra.file)
+      scan(`${theme.id}/${extra.file}`, file, false)
     }
   }
-  return paramSupport
+  return { paramSupport, themeOptions }
 }
 
 function mergeTheme(curated, dir) {
@@ -195,8 +218,9 @@ function main() {
     : { themes: [] }
   const curatedById = new Map(curated.themes.map((theme) => [theme.id, theme]))
 
+  const ignoredDirs = ignoredPublicDirs()
   const dirs = listDir(PUBLIC_DIR)
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !ignoredDirs.has(entry.name))
     .map((entry) => path.join(PUBLIC_DIR, entry.name))
     .sort((a, b) => path.basename(a).localeCompare(path.basename(b)))
 
@@ -215,9 +239,11 @@ function main() {
       .map((dir) => mergeTheme(null, dir))
   ]
 
+  const support = collectSupport(ordered)
   const manifest = {
     themes: ordered,
-    paramSupport: addParamSupport(ordered)
+    paramSupport: support.paramSupport,
+    themeOptions: support.themeOptions
   }
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true })

@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closing Scene — End Credits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+     PAIRED CLOSING SCENE — Split End-Card + Seamless Movie End Credits
+     Shortcuts (hidden from canvas): [T] cycle | [1-3] palette | [R] replay
+     ===================================================================== */
+  :root {
+    --font-display: 'Anton', 'Bahnschrift', 'Impact', 'Arial Narrow', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Cascadia Mono', 'Consolas', monospace;
+
+    /* Palette 1: Vermilion Noir (matches Opening Scene, dark polarity) */
+    --field: #E43E26;
+    --field-ink: #090807;
+    --field-muted: rgba(9, 8, 7, 0.72);
+    --field-rule: rgba(9, 8, 7, 0.28);
+
+    --monolith: #0E0D0B;
+    --mono-ink: #F3ECDC;
+    --mono-role: rgba(243, 236, 220, 0.56);
+    --mono-accent: #E43E26;
+    --mono-rule: rgba(243, 236, 220, 0.16);
+
+    --chat-bg: #11100E;
+    --chat-ink: #F3ECDC;
+    --chat-rule: rgba(243, 236, 220, 0.18);
+
+    --ease-cut: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --credits-dur: 34s;
+  }
+
+  /* Palette 2: Archival Paper & Vermilion Credits (light polarity) */
+  :root[data-palette="paper"] {
+    --field: #F0E8D6;
+    --field-ink: #11100E;
+    --field-muted: rgba(17, 16, 14, 0.68);
+    --field-rule: rgba(17, 16, 14, 0.24);
+
+    --monolith: #C92A18;
+    --mono-ink: #F0E8D6;
+    --mono-role: rgba(240, 232, 214, 0.74);
+    --mono-accent: #11100E;
+    --mono-rule: rgba(240, 232, 214, 0.26);
+
+    --chat-bg: #EFE7D4;
+    --chat-ink: #11100E;
+    --chat-rule: rgba(17, 16, 14, 0.2);
+  }
+
+  /* Palette 3: Obsidian & Brushed Brass (cinema gala, dark polarity) */
+  :root[data-palette="gold"] {
+    --field: #D4A942;
+    --field-ink: #11100E;
+    --field-muted: rgba(17, 16, 14, 0.72);
+    --field-rule: rgba(17, 16, 14, 0.28);
+
+    --monolith: #11100E;
+    --mono-ink: #F3ECDC;
+    --mono-role: rgba(243, 236, 220, 0.54);
+    --mono-accent: #D4A942;
+    --mono-rule: rgba(243, 236, 220, 0.16);
+
+    --chat-bg: #151412;
+    --chat-ink: #F3ECDC;
+    --chat-rule: rgba(243, 236, 220, 0.18);
+  }
+
+  /* Chat background override */
+  :root[data-chat-bg="light"] {
+    --chat-bg: #F0E8D6;
+    --chat-ink: #11100E;
+    --chat-rule: rgba(17, 16, 14, 0.2);
+  }
+  :root[data-chat-bg="dark"] {
+    --chat-bg: #0E0D0B;
+    --chat-ink: #F3ECDC;
+    --chat-rule: rgba(243, 236, 220, 0.18);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* =====================================================================
+     MAIN VERTICAL SPLIT STAGE (38% End-Card / 62% Rolling Credits)
+     ===================================================================== */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+    background: var(--monolith);
+    overflow: hidden;
+    transition: background-color 0.5s var(--ease-out);
+  }
+
+  :root[data-bg="transparent"] .stage {
+    background: transparent;
+  }
+  :root[data-bg="transparent"] .end-card {
+    background: rgba(9, 8, 7, 0.52);
+    --field-ink: #F3ECDC;
+    --field-muted: rgba(243, 236, 220, 0.78);
+    --field-rule: rgba(243, 236, 220, 0.26);
+  }
+  :root[data-bg="transparent"] .credits-pane {
+    background: transparent;
+    --mono-ink: #F3ECDC;
+    --mono-role: rgba(243, 236, 220, 0.72);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  }
+  :root[data-bg="transparent"] .grain,
+  :root[data-bg="transparent"] .sprockets-right {
+    opacity: 0;
+  }
+
+  /* Thin reel-end progress line across very top edge */
+  .end-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+  .end-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--field);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: background-color 0.45s var(--ease-out);
+  }
+  .stage.is-live .end-progress-fill.is-ambient {
+    animation: progressCrawl var(--credits-dur) linear infinite;
+  }
+
+  /* =====================================================================
+     LEFT COLUMN: FIXED CINEMA END CARD + OPTIONAL 2.39:1 HIGHLIGHT WINDOW
+     ===================================================================== */
+  .end-card {
+    flex: 0 0 38%;
+    min-width: 0;
+    position: relative;
+    background: var(--field);
+    color: var(--field-ink);
+    padding: 4.8% 3.4vw 4.4%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 10;
+    border-right: 4px solid var(--field-ink);
+    transition: background-color 0.5s var(--ease-out), color 0.35s ease, border-color 0.45s ease;
+    transform: translateX(-100%);
+  }
+  .stage.is-live .end-card {
+    animation: cardSlideIn 0.85s var(--ease-cut) 0.12s forwards;
+  }
+
+  /* Top row: closing shutter emblem + streamer tag */
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding-bottom: 1.2vw;
+    border-bottom: 1px solid var(--field-rule);
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.78vw, 15px);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  .stage.is-live .card-top {
+    animation: fadeUp 0.65s var(--ease-out) 0.62s forwards;
+  }
+
+  /* Distinct horizontal closing slate stripes (NOT opening's round iris) */
+  .slate-bars {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 28px;
+    flex: 0 0 auto;
+  }
+  .slate-bars i {
+    display: block;
+    height: 3px;
+    background: currentColor;
+  }
+  .slate-bars i:nth-child(2) { width: 72%; }
+  .slate-bars i:nth-child(3) { width: 44%; }
+
+  /* Center monumental END title + optional 2.39:1 highlight reel window */
+  .card-center {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vw;
+    margin: auto 0;
+    padding: 1.6vw 0;
+  }
+
+  .fin-stamp-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9vw;
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  .stage.is-live .fin-stamp-row {
+    animation: fadeRight 0.6s var(--ease-out) 0.72s forwards;
+  }
+  .fin-seal {
+    display: inline-block;
+    border: 2px solid var(--field-ink);
+    padding: 0.22em 0.62em;
+    font-family: var(--font-mono);
+    font-size: clamp(9px, 0.7vw, 13px);
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .fin-rule {
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--field-rule);
+  }
+
+  .end-title-mask {
+    overflow: hidden;
+  }
+  .end-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(58px, 7.6vw, 152px);
+    line-height: 0.88;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+    color: var(--field-ink);
+    transform: translateY(108%);
+    word-break: break-word;
+  }
+  .end-title.is-compact {
+    font-size: clamp(42px, 5.2vw, 102px);
+    line-height: 0.92;
+  }
+  .stage.is-live .end-title {
+    animation: titlePress 0.82s var(--ease-out) 0.56s forwards;
+  }
+
+  .end-note {
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.78vw, 15px);
+    line-height: 1.55;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--field-muted);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .stage.is-live .end-note {
+    animation: fadeUp 0.65s var(--ease-out) 0.82s forwards;
+  }
+
+  /* Optional 2.39:1 Highlight / Blooper Media Window (?media=...) */
+  .media-window {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2.39 / 1;
+    background: #090807;
+    overflow: hidden;
+    border: 2px solid var(--field-ink);
+    display: none;
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .media-window.has-media {
+    display: block;
+    animation: mediaReveal 0.8s var(--ease-out) 0.88s forwards;
+  }
+  .media-window img,
+  .media-window video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: grayscale(100%) contrast(1.25) brightness(0.84);
+  }
+  .media-window iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 135%;
+    transform: translate(-50%, -50%) scale(1.04);
+    border: 0;
+    filter: grayscale(100%) contrast(1.25) brightness(0.84);
+    pointer-events: none;
+  }
+  .media-halftone {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.44) 1px, transparent 1px);
+    background-size: 4px 4px;
+    opacity: 0.62;
+  }
+  .media-caption {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    z-index: 3;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: #F3ECDC;
+    background: rgba(9, 8, 7, 0.72);
+    padding: 2px 6px;
+  }
+
+  /* Bottom row: social roster + optional sign-off countdown */
+  .card-bottom {
+    border-top: 1px solid var(--field-rule);
+    padding-top: 1.2vw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9vw;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .stage.is-live .card-bottom {
+    animation: fadeUp 0.65s var(--ease-out) 0.94s forwards;
+  }
+
+  .social-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55vw 1.6vw;
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.76vw, 15px);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+  .social-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .social-key {
+    opacity: 0.58;
+  }
+
+  /* Sign-off countdown (?minus=N; hidden when 0/omitted) */
+  .off-countdown {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 0.75vw;
+    border-top: 1px dashed var(--field-rule);
+    font-variant-numeric: tabular-nums;
+  }
+  .off-countdown[hidden] {
+    display: none !important;
+  }
+  .off-cd-label {
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.72vw, 14px);
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .off-cd-val {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3vw, 58px);
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+  }
+
+  /* =====================================================================
+     RIGHT AREA: SEAMLESS ROLLING MOVIE END CREDITS (62% width)
+     ===================================================================== */
+  .credits-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+    background: var(--monolith);
+    color: var(--mono-ink);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.5s var(--ease-out), color 0.35s ease;
+  }
+
+  /* Faint 35mm sprocket margin moved to extreme RIGHT edge (inverted from opening) */
+  .sprockets-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 1.05vw;
+    width: clamp(10px, 0.9vw, 16px);
+    z-index: 6;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--mono-rule) 0px,
+      var(--mono-rule) 22px,
+      transparent 22px,
+      transparent 44px
+    );
+    animation: sprocketDriftUp 16s linear infinite;
+  }
+
+  /* Subtle top reel bar inside credits pane */
+  .credits-header {
+    position: relative;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4.8% 5vw 1.1vw;
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.72vw, 14px);
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--mono-role);
+    flex: 0 0 auto;
+    opacity: 0;
+  }
+  .stage.is-live .credits-header {
+    animation: fadeOnly 0.7s ease 0.75s forwards;
+  }
+  .reel-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--mono-accent);
+    margin-right: 0.65em;
+    vertical-align: middle;
+  }
+
+  /* Masked vertical scrolling viewport */
+  .credits-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    overflow: hidden;
+    padding: 0 5vw;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 13%,
+      #000 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 13%,
+      #000 84%,
+      transparent 100%
+    );
+    opacity: 0;
+  }
+  .stage.is-live .credits-viewport {
+    animation: fadeOnly 0.9s ease 0.65s forwards;
+  }
+
+  .credits-track {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
+  .stage.is-live .credits-track {
+    animation: creditsRoll var(--credits-dur) linear infinite;
+  }
+
+  .credits-set {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12vh 0 12vh;
+    gap: 5.2vh;
+  }
+
+  .c-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.5vw, 48px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mono-accent);
+    margin-bottom: -1.4vh;
+  }
+
+  .c-grid {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 2.1vh;
+  }
+
+  .c-row {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    align-items: baseline;
+    gap: 2.2vw;
+    width: 100%;
+  }
+  .c-role {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.8vw, 15px);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mono-role);
+  }
+  .c-name {
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.15vw, 40px);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mono-ink);
+    line-height: 1.05;
+  }
+
+  .c-center-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9vh;
+  }
+  .c-center-label {
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.74vw, 14px);
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--mono-role);
+  }
+  .c-center-big {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 3.8vw, 72px);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 0.96;
+    color: var(--mono-ink);
+  }
+
+  .c-divider {
+    width: 72px;
+    height: 2px;
+    background: var(--mono-accent);
+  }
+
+  .c-colophon {
+    font-family: var(--font-mono);
+    font-size: clamp(9px, 0.68vw, 13px);
+    line-height: 1.8;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mono-role);
+  }
+
+  /* Compact right footer inside credits pane */
+  .credits-footer {
+    position: relative;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1vw 5vw 4.4%;
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.72vw, 14px);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mono-role);
+    flex: 0 0 auto;
+    opacity: 0;
+  }
+  .stage.is-live .credits-footer {
+    animation: fadeOnly 0.7s ease 0.95s forwards;
+  }
+  .credits-clock {
+    font-variant-numeric: tabular-nums;
+    color: var(--mono-ink);
+    font-weight: 600;
+  }
+
+  /* =====================================================================
+     OPTIONAL CHAT COLUMN (?chat=box or ?chatId=...)
+     Docks cleanly beside rolled credits when active
+     ===================================================================== */
+  .chat-col {
+    flex: 0 0 clamp(270px, 23vw, 440px);
+    display: none;
+    flex-direction: column;
+    background: var(--chat-bg);
+    color: var(--chat-ink);
+    border-left: 2px solid var(--mono-rule);
+    position: relative;
+    overflow: hidden;
+    z-index: 15;
+  }
+  .stage.has-chat .chat-col {
+    display: flex;
+    animation: chatEnter 0.75s var(--ease-out) 0.48s both;
+  }
+  .stage.has-chat .end-card {
+    flex-basis: 34%;
+  }
+  .stage.has-chat .sprockets-right {
+    display: none;
+  }
+  .stage.has-chat .credits-header,
+  .stage.has-chat .credits-viewport,
+  .stage.has-chat .credits-footer {
+    padding-left: 2.6vw;
+    padding-right: 2.6vw;
+  }
+  .stage.has-chat .c-row {
+    grid-template-columns: 1fr;
+    gap: 0.25em;
+  }
+  .stage.has-chat .c-role,
+  .stage.has-chat .c-name {
+    text-align: center;
+  }
+  :root[data-chat-cutout="1"] .chat-col {
+    background: transparent;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4.8% 1.4em 1em;
+    border-bottom: 1px solid var(--chat-rule);
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.7vw, 13px);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .chat-body {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .chat-placeholder {
+    position: absolute;
+    inset: 0;
+    padding: 1.4em;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.5em;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    opacity: 0.36;
+  }
+  .chat-iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+  :root[data-chat-crop="1"] .chat-iframe {
+    top: -64px;
+    height: calc(100% + 122px);
+  }
+  :root[data-iframe-tone="dark"] .chat-iframe {
+    filter: contrast(1.04) brightness(0.96);
+  }
+
+  /* =====================================================================
+     SPLIT HORIZONTAL CLOSING CURTAIN (Opposite of Opening's Lift)
+     ===================================================================== */
+  .curtain-top,
+  .curtain-bot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: #090807;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .curtain-top {
+    top: 0;
+    transform-origin: top center;
+  }
+  .curtain-bot {
+    bottom: 0;
+    transform-origin: bottom center;
+  }
+  .stage.is-live .curtain-top {
+    animation: splitOpenTop 0.78s var(--ease-cut) 0.04s forwards;
+  }
+  .stage.is-live .curtain-bot {
+    animation: splitOpenBot 0.78s var(--ease-cut) 0.04s forwards;
+  }
+
+  /* Fine archival grain */
+  .grain {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+    z-index: 25;
+    pointer-events: none;
+    opacity: 0.075;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  /* =====================================================================
+     KEYFRAME CHOREOGRAPHY
+     ===================================================================== */
+  @keyframes splitOpenTop {
+    to { transform: scaleY(0); }
+  }
+  @keyframes splitOpenBot {
+    to { transform: scaleY(0); }
+  }
+  @keyframes cardSlideIn {
+    to { transform: translateX(0); }
+  }
+  @keyframes titlePress {
+    to { transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeRight {
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeOnly {
+    to { opacity: 1; }
+  }
+  @keyframes mediaReveal {
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes creditsRoll {
+    from { transform: translateY(0%); }
+    to   { transform: translateY(-50%); }
+  }
+  @keyframes sprocketDriftUp {
+    to { background-position-y: -44px; }
+  }
+  @keyframes progressCrawl {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  @keyframes chatEnter {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+</style>
+</head>
+<body>
+
+<main class="stage is-live" id="stage">
+  <!-- Top reel-end progress hairline -->
+  <div class="end-progress" aria-hidden="true">
+    <div class="end-progress-fill is-ambient" id="progressFill"></div>
+  </div>
+
+  <!-- LEFT 38%: Fixed Closing End-Card & Optional 2.39:1 Highlight Window -->
+  <section class="end-card" id="endCard">
+    <div class="card-top">
+      <span class="slate-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="cardStreamer">STUDIO ONE</span>
+    </div>
+
+    <div class="card-center">
+      <div class="fin-stamp-row">
+        <span class="fin-seal">FIN</span>
+        <span class="fin-rule"></span>
+      </div>
+
+      <div class="end-title-mask">
+        <h1 class="end-title" id="endTitle">THE END</h1>
+      </div>
+
+      <p class="end-note" id="endNote">
+        Thank you for watching.<br>Until the next transmission.
+      </p>
+
+      <!-- Optional 2.39:1 cinema highlight/blooper reel (?media=...) -->
+      <div class="media-window" id="mediaWindow" aria-hidden="true">
+        <div class="media-halftone"></div>
+        <span class="media-caption">REEL RECAP</span>
+      </div>
+    </div>
+
+    <footer class="card-bottom">
+      <div class="social-list" id="socialList"></div>
+
+      <div class="off-countdown" id="offCountdown" hidden>
+        <span class="off-cd-label">SIGN OFF</span>
+        <span class="off-cd-val" id="offCdVal">00:00</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- RIGHT 62%: Seamless Looping Movie End Credits -->
+  <section class="credits-pane" aria-label="End Credits">
+    <div class="sprockets-right" aria-hidden="true"></div>
+
+    <div class="credits-header">
+      <span><i class="reel-dot"></i>END CREDITS</span>
+      <span id="reelDate">FINAL REEL</span>
+    </div>
+
+    <div class="credits-viewport">
+      <div class="credits-track" id="creditsTrack">
+        <!-- Populated dynamically with two identical sets for seamless infinite scroll -->
+      </div>
+    </div>
+
+    <div class="credits-footer">
+      <span id="footerTag">ALL RIGHTS RESERVED</span>
+      <span class="credits-clock" id="clockEl">00:00:00</span>
+    </div>
+  </section>
+
+  <!-- Optional Live Chat Column (?chat=box or ?chatId=...) -->
+  <aside class="chat-col" id="chatCol" aria-label="Live Chat">
+    <div class="chat-head">
+      <span>FAREWELL</span>
+      <span id="chatModeLabel">OPEN</span>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="chat-placeholder" id="chatPlaceholder">
+        <span>[ CHAT CUTOUT ]</span>
+        <span>Add ?chatId=VIDEO_ID for YouTube Live Chat</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Film grain -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Horizontal split closing curtains -->
+  <div class="curtain-top" aria-hidden="true"></div>
+  <div class="curtain-bot" aria-hidden="true"></div>
+</main>
+
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const root = document.documentElement;
+  const stage = document.getElementById('stage');
+
+  // ---------- 3 Matched Palettes (same universe as Opening Scene) ----------
+  const PALETTES = [
+    { name: 'vermilion', theme: 'dark'  },
+    { name: 'paper',     theme: 'light' },
+    { name: 'gold',      theme: 'dark'  }
+  ];
+
+  const rawTheme = (params.get('theme') || '').trim().toLowerCase();
+  let paletteIndex = 0;
+  if (rawTheme === 'light' || rawTheme === 'paper' || rawTheme === 'cream') {
+    paletteIndex = 1;
+  } else if (rawTheme === 'gold' || rawTheme === 'brass' || rawTheme === 'cinema') {
+    paletteIndex = 2;
+  } else if (rawTheme === 'dark' || rawTheme === 'vermilion' || rawTheme === 'red') {
+    paletteIndex = 0;
+  }
+
+  const rawChatBg = (params.get('chatBg') || '').trim().toLowerCase();
+  const chatCrop = params.get('chatCrop') === '1';
+  const mediaAudio = params.get('mediaAudio') === '1';
+  const bgParam = (params.get('bg') || '').trim().toLowerCase();
+  const chatId = (params.get('chatId') || '').trim();
+
+  if (bgParam === 'transparent') root.setAttribute('data-bg', 'transparent');
+  if (chatCrop) root.setAttribute('data-chat-crop', '1');
+  if (mediaAudio) root.setAttribute('data-media-audio', '1');
+
+  let chatIframeEl = null;
+
+  function effectiveChatTone(baseTheme) {
+    if (rawChatBg === 'light') return 'light';
+    if (rawChatBg === 'dark') return 'dark';
+    return baseTheme;
+  }
+
+  function buildChatUrl(id, tone) {
+    const host = window.location.hostname || 'localhost';
+    let url = 'https://www.youtube.com/live_chat?is_popout=1&v='
+      + encodeURIComponent(id)
+      + '&embed_domain=' + encodeURIComponent(host);
+    if (tone === 'dark') url += '&dark_theme=1';
+    return url;
+  }
+
+  function applyPalette(idx) {
+    paletteIndex = ((idx % PALETTES.length) + PALETTES.length) % PALETTES.length;
+    const p = PALETTES[paletteIndex];
+    root.setAttribute('data-theme', p.theme);
+    root.setAttribute('data-palette', p.name);
+
+    const tone = effectiveChatTone(p.theme);
+    if (rawChatBg === 'transparent') {
+      root.setAttribute('data-chat-cutout', '1');
+      root.setAttribute('data-chat-bg', p.theme);
+    } else {
+      root.removeAttribute('data-chat-cutout');
+      root.setAttribute('data-chat-bg', tone);
+    }
+
+    root.setAttribute('data-iframe-tone', tone);
+    if (chatIframeEl && chatId) {
+      const next = buildChatUrl(chatId, tone);
+      if (chatIframeEl.src !== next) chatIframeEl.src = next;
+    }
+  }
+
+  function esc(str) {
+    return str.replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // ---------- Identity & Copy ----------
+  const streamer = (params.get('streamer') || 'STUDIO ONE').trim();
+  const title = (params.get('title') || 'THE END').trim();
+  const year = new Date().getFullYear();
+
+  document.getElementById('cardStreamer').textContent = streamer;
+  document.getElementById('reelDate').textContent = `REEL END // ${year}`;
+  document.getElementById('footerTag').textContent = `© ${year} ${streamer}`;
+
+  const endTitleEl = document.getElementById('endTitle');
+  endTitleEl.textContent = title;
+  if (title.length > 10) endTitleEl.classList.add('is-compact');
+
+  // ---------- Social Roster ----------
+  const fmtHandle = (v) => v ? (v.startsWith('@') ? v : '@' + v) : '';
+  const socials = [
+    { k: 'IG', v: fmtHandle((params.get('ig') || '').trim()) },
+    { k: 'TT', v: fmtHandle((params.get('tt') || '').trim()) },
+    { k: 'YT', v: fmtHandle((params.get('yt') || '').trim()) }
+  ].filter(s => s.v);
+
+  const socialList = document.getElementById('socialList');
+  if (socials.length) {
+    socialList.innerHTML = socials
+      .map(s => `<span class="social-item"><span class="social-key">${s.k}</span><span>${esc(s.v)}</span></span>`)
+      .join('');
+  } else {
+    socialList.innerHTML = `<span class="social-item"><span class="social-key">BY</span><span>${esc(streamer)}</span></span>`;
+  }
+
+  // ---------- Build Seamless Looping Movie Credits ----------
+  const socialRows = socials.length
+    ? socials.map(s => {
+        const label = s.k === 'IG' ? 'Instagram' : s.k === 'TT' ? 'TikTok' : 'YouTube';
+        return `<div class="c-row"><span class="c-role">${label}</span><span class="c-name">${esc(s.v)}</span></div>`;
+      }).join('')
+    : `<div class="c-row"><span class="c-role">Broadcast</span><span class="c-name">${esc(streamer)}</span></div>`;
+
+  const creditSetMarkup = `
+    <div class="credits-set">
+      <div class="c-center-block">
+        <span class="c-center-label">A Live Production By</span>
+        <span class="c-center-big">${esc(streamer)}</span>
+      </div>
+
+      <div class="c-divider"></div>
+
+      <div class="c-grid">
+        <div class="c-row"><span class="c-role">Directed &amp; Hosted By</span><span class="c-name">${esc(streamer)}</span></div>
+        <div class="c-row"><span class="c-role">Broadcast Direction</span><span class="c-name">${esc(streamer)}</span></div>
+        <div class="c-row"><span class="c-role">Executive Producer</span><span class="c-name">The Audience</span></div>
+        <div class="c-row"><span class="c-role">Live Chat &amp; Energy</span><span class="c-name">Every Viewer</span></div>
+        <div class="c-row"><span class="c-role">Special Thanks</span><span class="c-name">Moderators &amp; Crew</span></div>
+      </div>
+
+      <div class="c-section-title">Stay Connected</div>
+      <div class="c-grid">
+        ${socialRows}
+      </div>
+
+      <div class="c-divider"></div>
+
+      <div class="c-center-block">
+        <span class="c-center-label">Thank You For Staying</span>
+        <span class="c-center-big">See You Next Reel</span>
+      </div>
+
+      <div class="c-colophon">
+        TRANSMISSION CONCLUDED<br>
+        ${esc(streamer)} &bull; ${year}<br>
+        FILMED &amp; BROADCAST LIVE
+      </div>
+    </div>
+  `;
+
+  // Duplicate identical set so translateY(-50%) loops with zero seam
+  document.getElementById('creditsTrack').innerHTML = creditSetMarkup + creditSetMarkup;
+
+  // ---------- Live Wall Clock ----------
+  const clockEl = document.getElementById('clockEl');
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function tickClock() {
+    const d = new Date();
+    clockEl.textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // ---------- Optional Sign-Off Countdown (?minus=N) ----------
+  const minusRaw = parseFloat(params.get('minus') || '0');
+  const offCd = document.getElementById('offCountdown');
+  const offCdVal = document.getElementById('offCdVal');
+  const progressFill = document.getElementById('progressFill');
+
+  if (!Number.isNaN(minusRaw) && minusRaw > 0) {
+    const totalSec = Math.max(1, Math.round(minusRaw * 60));
+    let remaining = totalSec;
+
+    offCd.hidden = false;
+    progressFill.classList.remove('is-ambient');
+
+    function renderCd() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      offCdVal.textContent = `${pad2(m)}:${pad2(s)}`;
+      const progress = 1 - (remaining / totalSec);
+      progressFill.style.transform = `scaleX(${Math.max(0, Math.min(1, progress)).toFixed(4)})`;
+    }
+
+    renderCd();
+    const iv = setInterval(() => {
+      if (remaining <= 0) {
+        offCdVal.textContent = '00:00';
+        progressFill.style.transform = 'scaleX(1)';
+        clearInterval(iv);
+        return;
+      }
+      remaining -= 1;
+      renderCd();
+    }, 1000);
+  }
+
+  // ---------- Chat Resolution ----------
+  const chatParam = (params.get('chat') || '').trim().toLowerCase();
+  const chatBody = document.getElementById('chatBody');
+  const chatPlaceholder = document.getElementById('chatPlaceholder');
+  const chatModeLabel = document.getElementById('chatModeLabel');
+
+  let chatMode = 'off';
+  if (chatParam === 'off' || chatParam === 'none' || chatParam === 'hide') {
+    chatMode = 'off';
+  } else if (chatParam === 'box') {
+    chatMode = 'box';
+  } else if (!chatParam && chatId) {
+    chatMode = 'iframe';
+  }
+
+  applyPalette(paletteIndex);
+
+  // ---------- Auto-Cycle Theme (?theme=all) ----------
+  const CYCLE_MS = 12000; // durasi tiap tema (ms), misal 12 detik
+  let themeCycleTimer = null;
+
+  function startThemeCycle() {
+    if (rawTheme !== 'all') return;
+    clearInterval(themeCycleTimer);
+    themeCycleTimer = setInterval(() => {
+      applyPalette(paletteIndex + 1);
+    }, CYCLE_MS);
+  }
+  startThemeCycle();
+
+  if (chatMode === 'iframe' && chatId) {
+    stage.classList.add('has-chat');
+    chatPlaceholder.style.display = 'none';
+    chatModeLabel.textContent = 'YT LIVE';
+    chatIframeEl = document.createElement('iframe');
+    chatIframeEl.className = 'chat-iframe';
+    chatIframeEl.setAttribute('allow', 'autoplay');
+    chatIframeEl.src = buildChatUrl(chatId, root.getAttribute('data-iframe-tone'));
+    chatBody.appendChild(chatIframeEl);
+  } else if (chatMode === 'box') {
+    stage.classList.add('has-chat');
+    chatModeLabel.textContent = rawChatBg === 'transparent' ? 'CUTOUT' : 'CHAT BOX';
+  }
+
+  // ---------- Dynamic Media Inside 2.39:1 Highlight Window (?media=...) ----------
+  const mediaUrl = (params.get('media') || params.get('img') || '').trim();
+  const mediaWindow = document.getElementById('mediaWindow');
+
+  function getYouTubeId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes('youtu.be')) return u.pathname.replace('/', '').split('/')[0] || null;
+      if (u.hostname.includes('youtube.com')) {
+        if (u.pathname.startsWith('/watch')) return u.searchParams.get('v');
+        if (u.pathname.startsWith('/shorts/')) return u.pathname.split('/')[2] || null;
+        if (u.pathname.startsWith('/embed/')) return u.pathname.split('/')[2] || null;
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+
+  function clearMedia() {
+    mediaWindow.classList.remove('has-media');
+    mediaWindow.querySelectorAll('img, video, iframe').forEach(el => el.remove());
+  }
+
+  if (mediaUrl) {
+    const ytId = getYouTubeId(mediaUrl);
+    const cleanPath = mediaUrl.split('?')[0].split('#')[0].toLowerCase();
+    const isVideo = /\.(mp4|webm|mov)$/.test(cleanPath);
+
+    if (ytId) {
+      const iframe = document.createElement('iframe');
+      const muteVal = mediaAudio ? '0' : '1';
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=${muteVal}&loop=1&playlist=${encodeURIComponent(ytId)}&controls=0&modestbranding=1&rel=0`;
+      iframe.setAttribute('allow', 'autoplay; encrypted-media');
+      iframe.setAttribute('tabindex', '-1');
+      iframe.onerror = clearMedia;
+      mediaWindow.insertBefore(iframe, mediaWindow.firstChild);
+      mediaWindow.classList.add('has-media');
+    } else if (isVideo) {
+      const video = document.createElement('video');
+      video.src = mediaUrl;
+      video.autoplay = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.muted = !mediaAudio;
+      video.onerror = clearMedia;
+      mediaWindow.insertBefore(video, mediaWindow.firstChild);
+      video.play().then(() => {
+        mediaWindow.classList.add('has-media');
+      }).catch(() => {
+        video.muted = true;
+        video.play().then(() => mediaWindow.classList.add('has-media')).catch(clearMedia);
+      });
+    } else {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.onload = () => mediaWindow.classList.add('has-media');
+      img.onerror = clearMedia;
+      img.src = mediaUrl;
+      mediaWindow.insertBefore(img, mediaWindow.firstChild);
+    }
+  }
+
+  // ---------- Keyboard Shortcuts ----------
+  function replay() {
+    stage.classList.remove('is-live');
+    void stage.offsetWidth;
+    stage.classList.add('is-live');
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const k = e.key.toLowerCase();
+    if (k === 't') {
+      applyPalette(paletteIndex + 1);
+      startThemeCycle();
+    } else if (k === '1' || k === '2' || k === '3') {
+      applyPalette(parseInt(k, 10) - 1);
+      startThemeCycle();
+    } else if (k === 'r') {
+      replay();
+    }
+  });
+})();
+</script>
+</body>
+</html>

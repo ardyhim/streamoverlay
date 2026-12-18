@@ -42,7 +42,7 @@ import { exportBaseUrl, resolveUrl, sceneUrl } from './url.ts'
 import { builderNotes } from './builder-notes.ts'
 import { chatPreviewHtml } from './chat-preview.ts'
 import { fillTako, takoValuesFromRaw, withBase, type TakoRaw } from './tako.ts'
-import { detectParamSupport } from './param-support.ts'
+import { detectParamSupport, detectThemeOptions } from './param-support.ts'
 import {
   activeScene as pickActiveScene,
   boxFor,
@@ -333,6 +333,8 @@ class BuilderState {
     error: false,
     loading: false
   })
+  /** Fallback opsi tema dari HTML yang di-fetch saat file belum ada di manifest. */
+  fetchedThemeOptions = $state<Record<string, string[]>>({})
 
   // ---------------------------------------------------------------- canvas
   orientation = $state<CanvasOrientation>('landscape')
@@ -383,7 +385,10 @@ class BuilderState {
   }
 
   get paletteOptions(): readonly string[] {
-    return themeList(findTheme(this.themeId))
+    const path = this.themeId + '/' + this.file
+    const fetched = this.fetchedThemeOptions[path]
+    if (fetched?.length) return fetched
+    return themeList(findTheme(this.themeId), this.file)
   }
 
   get folderOptions(): ThemeEntry[] {
@@ -663,7 +668,7 @@ class BuilderState {
   }
 
   private normalizePalette(theme: ThemeEntry): void {
-    const list = themeList(theme)
+    const list = themeList(theme, this.file)
     const current = (this.values.theme || '').toLowerCase()
     if (!current || list.indexOf(current) <= 0) this.values.theme = ''
   }
@@ -710,6 +715,7 @@ class BuilderState {
       this.applyThemeAndFileToSource(source, theme, file)
       this.themeId = source.theme
       this.file = source.file
+      if (source.kind === 'scene') this.normalizePalette(theme)
       this.save()
       return
     }
@@ -819,7 +825,7 @@ class BuilderState {
       media: values.media,
       mediaAudio: values.mediaAudio,
       minus: values.minus,
-      themeIsDark: themeIsDark(findTheme(this.themeId), values.theme || themeList(findTheme(this.themeId))[0]),
+      themeIsDark: themeIsDark(findTheme(this.themeId), values.theme || themeList(findTheme(this.themeId), this.file)[0]),
       isEndingScene: this.isEndingScene
     }).join(' ')
   }
@@ -925,7 +931,11 @@ class BuilderState {
       })
       .then((html) => {
         const supported = detectParamSupport(html)
+        const options = detectThemeOptions(html)
         supportCache.set(path, supported)
+        if (options.length) {
+          this.fetchedThemeOptions = { ...this.fetchedThemeOptions, [path]: options }
+        }
         if (supportLoadingPath === path) supportLoadingPath = ''
         if (this.support.path === path) {
           this.support = { path, supported, error: false, loading: false }

@@ -158,6 +158,20 @@
       ]
     },
     {
+      "id": "Seluloid",
+      "scenes": [
+        { "file": "starting.html", "label": "Starting", "desc": "Cut-paper Saul Bass — opening sequence dengan countdown film leader, palet multi-tema, dan auto-cycle." },
+        { "file": "ending.html", "label": "Ending", "desc": "Cut-paper Saul Bass — closing credits dengan palet multi-tema dan auto-cycle." }
+      ]
+    },
+    {
+      "id": "Telemetry",
+      "scenes": [
+        { "file": "starting.html", "label": "Starting", "desc": "Multi-theme kinetic runway — countdown, telemetry, dan YouTube chat." },
+        { "file": "ending.html", "label": "Ending", "desc": "Closing telemetry — sign-off multi-plane dengan timer offline opsional." }
+      ]
+    },
+    {
       "id": "Wheatpaste",
       "scenes": [
         { "file": "starting.html", "label": "Starting", "desc": "Mixed media stencil collage — countdown, media audio opsional, dan YouTube chat." },

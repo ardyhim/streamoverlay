@@ -6,6 +6,7 @@ import {
   GITHUB_BLOB,
   PARAM_SUPPORT,
   THEMES,
+  THEME_OPTIONS,
   canvasPickerOptions,
   canvasSourceLabel,
   defaultSceneFile,
@@ -13,6 +14,7 @@ import {
   firstChatTheme,
   firstTakoTheme,
   itemsOf,
+  overlayThemeOptions,
   themeChatStyles,
   themeHasChat,
   themeHasTako,
@@ -23,9 +25,13 @@ import {
 import { PARAMS } from './params.ts'
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url))
+const gitignore = fs.readFileSync(new URL('../../.gitignore', import.meta.url), 'utf8')
+const ignoredPublicDirs = new Set(
+  [...gitignore.matchAll(/^\s*public\/([^/\s#]+)\/?\s*$/gm)].map((match) => match[1] ?? '')
+)
 const publicDirs = fs
   .readdirSync(PUBLIC_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
+  .filter((entry) => entry.isDirectory() && !ignoredPublicDirs.has(entry.name))
   .map((entry) => entry.name)
   .sort()
 const themeIds = THEMES.map((theme) => theme.id).sort()
@@ -62,6 +68,22 @@ describe('registry tema', () => {
         for (const key of keys ?? []) {
           expect(PARAMS as readonly string[]).toContain(key)
         }
+      }
+    }
+  })
+
+  it('punya themeOptions per overlay, hanya berisi nilai aman', () => {
+    for (const theme of THEMES) {
+      for (const scene of theme.scenes) {
+        const options = THEME_OPTIONS[theme.id + '/' + scene.file]
+        expect(options, theme.id + '/' + scene.file).toBeDefined()
+        for (const value of options ?? []) {
+          expect(value).toMatch(/^[a-z0-9][a-z0-9_-]*$/)
+        }
+      }
+      for (const extra of theme.extras ?? []) {
+        if (extra.kind !== 'source' || !/\.html?$/i.test(extra.file)) continue
+        expect(THEME_OPTIONS[theme.id + '/' + extra.file], theme.id + '/' + extra.file).toBeDefined()
       }
     }
   })
@@ -131,6 +153,43 @@ describe('label dan palet', () => {
   it('themeList memakai palet tema atau fallback light/dark', () => {
     expect(themeList(findTheme('Droplets'))).toEqual(['light', 'dark', 'dusk', 'moss', 'noir', 'dawn'])
     expect(themeList(findTheme('Postmodern'))).toEqual(['light', 'dark'])
+  })
+
+  it('themeList per file memakai opsi hasil deteksi overlay', () => {
+    const moon = findTheme('Moon')
+    expect(themeList(moon, 'starting.html')).toEqual([
+      'dark',
+      'light',
+      'blood',
+      'cobalt',
+      'emerald',
+      'gold'
+    ])
+    // Kurasi lama hanya mencatat dark; builder tetap menawarkan semua palet overlay.
+    expect(themeList(moon)).toEqual(['dark'])
+
+    expect(themeList(findTheme('Lyrical'), 'starting.html')).toEqual([
+      'light',
+      'dark',
+      'crimson',
+      'cobalt',
+      'paper',
+      'chrome',
+      'sakura'
+    ])
+    expect(themeList(findTheme('Wheatpaste'), 'starting.html')).toEqual(['light', 'dark'])
+    expect(overlayThemeOptions('Moon', 'tako/alert.html')).toEqual([
+      'dark',
+      'light',
+      'blood',
+      'cobalt',
+      'emerald',
+      'gold'
+    ])
+  })
+
+  it('themeList jatuh ke fallback kurasi saat overlay tidak mendeteksi tema', () => {
+    expect(themeList(findTheme('Bitmap'), 'starting.html')).toEqual(['light', 'dark'])
   })
 
   it('themeIsDark mengikuti darkThemes bila didefinisikan', () => {
