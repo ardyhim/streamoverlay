@@ -1,0 +1,182 @@
+<html>
+<head>
+<style>
+  body { margin: 0; background: none; font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif; color: #F3ECDC; }
+  img[src=""], img[src*="{"] { display: none !important; }
+  .reel {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #0E0D0B;
+    border: 2px solid #F3ECDC;
+    border-left: 0;
+    padding: 0.85rem 1rem 0.85rem 1.45rem;
+    box-shadow: 0.25rem 0.25rem 0 #E43E26;
+  }
+  .strip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0.65rem;
+    background: #E43E26;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  .hole { width: 0.28rem; height: 0.4rem; background: #0E0D0B; display: block; }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 2px solid #E43E26;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
+  }
+  .title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag {
+    font-family: "Consolas", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    color: #D4A942;
+    flex-shrink: 0;
+  }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid rgba(243, 236, 220, 0.14);
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-num {
+    width: 1.65rem;
+    font-family: "Consolas", monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #B5AEA0;
+    flex-shrink: 0;
+  }
+  .rank-row.top-1 .rank-num { color: #E43E26; }
+  .rank-row.top-2 .rank-num { color: #D4A942; }
+  .rank-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.02em;
+  }
+  .rank-badges { display: flex; align-items: center; gap: 0.2rem; flex-shrink: 0; }
+  .rank-badge-icon { height: 0.95rem; width: auto; display: block; }
+  .rank-badge-tag {
+    font-family: "Consolas", monospace;
+    font-size: 0.62rem;
+    border: 1px solid #B5AEA0;
+    color: #B5AEA0;
+    padding: 0.02rem 0.28rem;
+    text-transform: uppercase;
+  }
+  .rank-amount {
+    font-family: "Consolas", monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #D4A942;
+    flex-shrink: 0;
+  }
+  .empty {
+    font-family: "Consolas", monospace;
+    font-size: 0.82rem;
+    color: #B5AEA0;
+    padding: 0.45rem 0;
+  }
+</style>
+</head>
+<body>
+  <div class="reel">
+    <div class="strip"><span class="hole"></span><span class="hole"></span><span class="hole"></span></div>
+    <div class="head">
+      <div class="title" id="lb-title">{{title}}</div>
+      <div class="tag">CREDITS</div>
+    </div>
+    <div id="lb-list"></div>
+  </div>
+  <script>
+    const rankings = {{rankings}};
+    const list = document.getElementById("lb-list");
+    const BADGE_ICON_URLS = {
+      "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+      "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+      "Rich Rich Club": "https://tako.id/images/badges/king.png",
+      "Charity": "https://tako.id/images/badges/charity.png",
+      "VTuber": "https://tako.id/images/badges/vtuber.png",
+      "Tako Team": "https://tako.id/images/badges/admin.png"
+    };
+
+    if (!Array.isArray(rankings) || rankings.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "BELUM ADA DATA";
+      list.appendChild(empty);
+    } else {
+      rankings.forEach(function (r, i) {
+        const row = document.createElement("div");
+        row.className = "rank-row" + (i === 0 ? " top-1" : i === 1 ? " top-2" : "");
+
+        const num = document.createElement("span");
+        num.className = "rank-num";
+        num.textContent = String(i + 1).padStart(2, "0");
+
+        const name = document.createElement("span");
+        name.className = "rank-name";
+        name.textContent = r.name || "-";
+
+        const badges = document.createElement("div");
+        badges.className = "rank-badges";
+        String(r.badges || "").split(",").forEach(function (raw) {
+          const clean = raw.trim();
+          if (!clean) return;
+          const isUrl = clean.indexOf("https://") === 0 || clean.indexOf("http://") === 0 || clean.indexOf("/") === 0;
+          const iconUrl = isUrl ? clean : BADGE_ICON_URLS[clean];
+          if (iconUrl) {
+            const icon = document.createElement("img");
+            icon.className = "rank-badge-icon";
+            icon.src = iconUrl;
+            icon.alt = isUrl ? "badge" : clean;
+            icon.onerror = function () { icon.style.display = "none"; };
+            badges.appendChild(icon);
+          } else {
+            const tag = document.createElement("span");
+            tag.className = "rank-badge-tag";
+            tag.textContent = clean;
+            badges.appendChild(tag);
+          }
+        });
+
+        const amount = document.createElement("span");
+        amount.className = "rank-amount";
+        amount.textContent = r.formattedAmount || "";
+
+        row.appendChild(num);
+        row.appendChild(name);
+        row.appendChild(badges);
+        row.appendChild(amount);
+        list.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>

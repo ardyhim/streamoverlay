@@ -63,6 +63,15 @@ dan peringatan di output build.
 UI builder mengimpor `THEMES` dari `src/lib/themes.ts`, yang membaca
 `src/generated/themes.json`, jadi tidak ada lagi daftar tema hardcoded di `index.html`.
 
+Overlay Tako yang dikenali builder: `tako/alert.html`, `tako/songshare.html`,
+`tako/milestone.html`, `tako/timer.html`, dan `tako/leaderboard.html`. Galeri dan mode
+Tako menampilkan preview berisi data dummy — placeholder `{{...}}` di markup di-escape
+HTML, di `<script>` di-escape JS, sedangkan token JSON (`queue`, `steps`, `rankings`)
+dan angka (`timerEndAt`, `timerAddedMs`, `percentage`, `overallPercentage`,
+`stepIndex`, `stepCount`) ditempel
+mentah. Timer dummy memakai `Date.now()` agar hitung mundur tetap berjalan saat preview.
+Tombol Copy tetap menyalin template asli dengan placeholder utuh.
+
 `npm run dev` menjalankan manifest sekali saat server start, lalu mengulanginya setiap ada
 file HTML/CSS ditambah, dihapus, atau diubah di `public/`. `npm run build` selalu
 menjalankannya sebelum Vite build.
@@ -79,7 +88,7 @@ Scene baru di tema yang **sudah dikurasi** tetap harus ditambahkan ke
 | `src/lib/param-support.ts` | deteksi parameter dan opsi nilai `theme` yang dibaca dari overlay statis |
 | `src/lib/themes.ts` | akses registry, item galeri, pilihan chat/Tako |
 | `src/lib/url.ts` | URL scene, cache bust, base export |
-| `src/lib/tako.ts` | pengisian placeholder Tako dengan data dummy |
+| `src/lib/tako.ts` | pengisian placeholder Tako dengan data dummy (alert, song share, milestone, timer, leaderboard) |
 | `src/lib/chat-preview.ts` | markup live chat tiruan untuk preview CSS |
 | `src/lib/builder-notes.ts` | catatan kombinasi parameter di params builder |
 | `src/lib/builder-state.svelte.ts` | state reaktif Svelte 5: mode, parameter, preview, scene/source, localStorage, export |

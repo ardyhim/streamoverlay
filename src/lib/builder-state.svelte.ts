@@ -11,7 +11,10 @@ import {
   THEMES,
   PARAM_SUPPORT as MANIFEST_PARAM_SUPPORT,
   TAKO_ALERT,
+  TAKO_LEADERBOARD,
+  TAKO_MILESTONE,
   TAKO_SONG,
+  TAKO_TIMER,
   canvasPickerOptions,
   canvasSourceLabel,
   findTheme,
@@ -20,6 +23,7 @@ import {
   itemsOf,
   kindLabel,
   kindShort,
+  takoOverlayLabel,
   themeChatStyles,
   themeHasChat,
   themeHasTako,
@@ -41,7 +45,13 @@ import {
 import { exportBaseUrl, resolveUrl, sceneUrl } from './url.ts'
 import { builderNotes } from './builder-notes.ts'
 import { chatPreviewHtml } from './chat-preview.ts'
-import { fillTako, takoValuesFromRaw, withBase, type TakoRaw } from './tako.ts'
+import {
+  fillTako,
+  takoPlaceholderUrl,
+  takoValuesFromRaw,
+  withBase,
+  type TakoRaw
+} from './tako.ts'
 import { detectParamSupport, detectThemeOptions } from './param-support.ts'
 import {
   activeScene as pickActiveScene,
@@ -102,7 +112,20 @@ const DEFAULT_TAKO: Required<TakoRaw> = {
   songArtist: 'M83',
   songRequester: 'Budi Santoso',
   songDuration: '244',
-  songProgress: '34'
+  songProgress: '34',
+  title: '',
+  stepTitle: 'Lighting Setup',
+  stepIndex: '2',
+  stepCount: '4',
+  overallPercentage: '34',
+  timerMinutes: '45'
+}
+
+const TAKO_PREVIEW_DETAILS: Record<string, string> = {
+  [TAKO_SONG]: 'lagu, requester, progress, dan antrian',
+  [TAKO_MILESTONE]: 'progres donasi, langkah, dan persentase',
+  [TAKO_TIMER]: 'hitung mundur, status, dan tambahan waktu',
+  [TAKO_LEADERBOARD]: 'ranking donatur, badge, dan nominal'
 }
 
 const DEFAULT_CHAT_ID = 'KJ9ElIKCFxc'
@@ -166,16 +189,6 @@ function youtubeChatUrl(source: Pick<CanvasSource, 'values' | 'file'>, fallbackC
     ? 'https://www.youtube.com/live_chat?is_popout=1&v=' + encodeURIComponent(id)
     : 'https://www.youtube.com/live_chat?is_popout=1&v=VIDEO_ID'
   return /dark/i.test(source.file) ? base + '&dark_theme=1' : base
-}
-
-function takoPlaceholderUrl(file: string): string {
-  const name = String(file ?? '').toLowerCase()
-  const overlay = name.includes('songshare')
-    ? 'songshare'
-    : name.includes('alert')
-      ? 'alert-mediashare'
-      : ''
-  return 'https://tako.id/overlay' + (overlay ? '/' + overlay : '') + '?overlay_key=ISI_OVERLAY_KEY'
 }
 
 function sanitizeSource(
@@ -469,17 +482,11 @@ class BuilderState {
           'Jalankan builder lewat server lokal (bukan file://) agar fetch bisa membaca file.'
         )
       }
-      if (this.file === TAKO_SONG) {
-        return (
-          'Preview Song Share ' + this.themeId + ' (800×800) dengan data dummy — lagu, requester, ' +
-          'progress, dan antrian diisi otomatis. Tombol Copy menyalin template asli ' +
-          '(placeholder utuh) untuk ditempel ke dashboard Tako.'
-        )
-      }
+      const detail = TAKO_PREVIEW_DETAILS[this.file] ?? 'placeholder {{...}}'
       return (
-        'Preview Alert ' + this.themeId + ' (800×800) dengan data dummy — placeholder {{...}} ' +
-        'diganti otomatis. Tombol Copy menyalin template asli (placeholder utuh) ' +
-        'untuk ditempel ke dashboard Tako.'
+        'Preview ' + takoOverlayLabel(this.file) + ' ' + this.themeId +
+        ' (800×800) dengan data dummy — ' + detail + ' diisi otomatis. Tombol Copy ' +
+        'menyalin template asli (placeholder utuh) untuk ditempel ke dashboard Tako.'
       )
     }
     if (this.mode === 'chat') {
@@ -862,7 +869,10 @@ class BuilderState {
 
   renderTakoHtml(template: string, themeId: string): void {
     this.takoHtml = template
-      ? withBase(fillTako(template, takoValuesFromRaw(this.tako)), absoluteUrl(themeId + '/tako/'))
+      ? withBase(
+          fillTako(template, takoValuesFromRaw(this.tako, this.file)),
+          absoluteUrl(themeId + '/tako/')
+        )
       : ''
   }
 
@@ -1007,7 +1017,7 @@ class BuilderState {
         const template = await getTakoTemplate(theme + '/' + file)
         const raw = source ? source.values : this.tako
         const filled = withBase(
-          fillTako(template, takoValuesFromRaw(raw)),
+          fillTako(template, takoValuesFromRaw(raw, file)),
           absoluteUrl(theme + '/tako/')
         )
         return this.blobUrl(filled)

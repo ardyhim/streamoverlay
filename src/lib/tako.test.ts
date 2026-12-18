@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   TAKO_DUMMY,
@@ -46,6 +47,13 @@ describe('fillTako', () => {
     const html = '<script>const queue = JSON.parse(\'{{queue}}\');</script>'
     const filled = fillTako(html, { queue: '["a"]' })
     expect(filled).toBe('<script>const queue = JSON.parse(\'["a"]\');</script>')
+  })
+
+  it('menempel token JSON dan angka mentah di dalam script', () => {
+    const html = '<script>const steps = {{steps}}; const endAt = {{timerEndAt}};</script>'
+    expect(fillTako(html, { steps: '[{"title":"A"}]', timerEndAt: '1700000000000' })).toBe(
+      '<script>const steps = [{"title":"A"}]; const endAt = 1700000000000;</script>'
+    )
   })
 
   it('mengganti placeholder yang tidak dikenal dengan string kosong', () => {
@@ -130,6 +138,73 @@ describe('takoValuesFromRaw', () => {
   it('mengirim queue sebagai JSON string', () => {
     const values = takoValuesFromRaw({})
     expect(JSON.parse(values.queue)).toEqual(TAKO_DUMMY.queue)
+  })
+
+  it('mengisi data dummy milestone termasuk steps JSON', () => {
+    const values = takoValuesFromRaw({}, 'tako/milestone.html')
+    expect(values.title).toBe('Target Bulanan')
+    expect(values.stepTitle).toBe(TAKO_DUMMY.stepTitle)
+    expect(values.stepIndex).toBe('2')
+    expect(values.stepCount).toBe('4')
+    expect(values.overallPercentage).toBe('34')
+    expect(values.percentage).toBe('34')
+    expect(JSON.parse(values.steps)).toEqual(TAKO_DUMMY.steps)
+    expect(values.formattedCurrentAmount).toBe(TAKO_DUMMY.formattedCurrentAmount)
+    expect(values.formattedTargetAmount).toBe(TAKO_DUMMY.formattedTargetAmount)
+  })
+
+  it('mengatur milestone dari form dan menjaga batas langkah', () => {
+    const values = takoValuesFromRaw(
+      {
+        title: 'Target Q4',
+        stepTitle: 'Kamera Baru',
+        stepIndex: '3',
+        stepCount: '5',
+        overallPercentage: '120'
+      },
+      'tako/milestone.html'
+    )
+    expect(values.title).toBe('Target Q4')
+    expect(values.stepIndex).toBe('3')
+    expect(values.stepCount).toBe('5')
+    expect(values.overallPercentage).toBe('100')
+    const steps = JSON.parse(values.steps) as Array<{ title: string; percentage: number; isActive: boolean }>
+    expect(steps).toHaveLength(5)
+    expect(steps[0]?.percentage).toBe(100)
+    expect(steps[2]).toEqual({ title: 'Kamera Baru', percentage: 100, isActive: true })
+    expect(steps[4]?.percentage).toBe(0)
+  })
+
+  it('mengisi timer dengan timestamp hitung mundur berjalan', () => {
+    const before = Date.now()
+    const values = takoValuesFromRaw({ timerMinutes: '10' }, 'tako/timer.html')
+    const endAt = Number(values.timerEndAt)
+    expect(values.title).toBe('Timer Stream')
+    expect(values.isEnabled).toBe('true')
+    expect(values.timerAdded).toBe(TAKO_DUMMY.timerAdded)
+    expect(values.timerAddedMs).toBe(TAKO_DUMMY.timerAddedMs)
+    expect(endAt).toBeGreaterThanOrEqual(before + 10 * 60 * 1000)
+    expect(endAt).toBeLessThanOrEqual(Date.now() + 10 * 60 * 1000)
+  })
+
+  it('mengisi leaderboard dengan rankings JSON', () => {
+    const values = takoValuesFromRaw({}, 'tako/leaderboard.html')
+    expect(values.title).toBe('Top Supporters')
+    expect(JSON.parse(values.rankings)).toEqual(TAKO_DUMMY.rankings)
+  })
+
+  it('mengisi semua placeholder pada template milestone, timer, dan leaderboard', () => {
+    const files = [
+      'Postmodern/tako/milestone.html',
+      'Seluloid/tako/milestone.html',
+      'Seluloid/tako/timer.html',
+      'Seluloid/tako/leaderboard.html'
+    ]
+    for (const file of files) {
+      const template = fs.readFileSync(new URL('../../public/' + file, import.meta.url), 'utf8')
+      const filled = fillTako(template, takoValuesFromRaw({}, file))
+      expect(filled, file).not.toMatch(/\{\{\s*[A-Za-z0-9_]+\s*\}\}/)
+    }
   })
 })
 

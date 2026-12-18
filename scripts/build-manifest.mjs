@@ -26,7 +26,9 @@ const OUT_FILE = path.join(root, 'src', 'generated', 'themes.json')
 const KNOWN_TAKO = {
   'alert.html': { label: 'Alert', desc: 'Alert donasi.' },
   'songshare.html': { label: 'Song Share', desc: 'Now playing, progress, dan antrian lagu.' },
-  'milestone.html': { label: 'Milestone', desc: 'Progres donasi per langkah.' }
+  'milestone.html': { label: 'Milestone', desc: 'Progres donasi per langkah.' },
+  'timer.html': { label: 'Timer', desc: 'Timer stream dengan hitung mundur dan tambahan waktu.' },
+  'leaderboard.html': { label: 'Leaderboard', desc: 'Papan peringkat donatur dengan badge dan nominal.' }
 }
 
 const KNOWN_SCENE_LABELS = {

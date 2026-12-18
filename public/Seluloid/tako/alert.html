@@ -1,0 +1,229 @@
+<html>
+<head>
+<style>
+  body { margin: 0; background: none; font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif; color: #F3ECDC; }
+  img[src=""], img[src*="{"] { display: none !important; }
+  .reel {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #0E0D0B;
+    border: 2px solid #F3ECDC;
+    border-left: 0;
+    padding: 0.85rem 1rem 0.85rem 1.45rem;
+    box-shadow: 0.25rem 0.25rem 0 #E43E26;
+  }
+  .strip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0.65rem;
+    background: #E43E26;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  .hole { width: 0.28rem; height: 0.4rem; background: #0E0D0B; display: block; }
+  .top-row { display: flex; align-items: center; gap: 0.7rem; }
+  .avatar-box {
+    position: relative;
+    width: 2.8rem;
+    height: 2.8rem;
+    flex-shrink: 0;
+    border: 2px solid #E43E26;
+    background: #1A1815;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #E43E26;
+    overflow: hidden;
+  }
+  .avatar-img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.8rem;
+    height: 2.8rem;
+    object-fit: cover;
+    display: block;
+  }
+  .meta { flex: 1; min-width: 0; }
+  .name-row { display: flex; align-items: center; gap: 0.35rem; flex-wrap: nowrap; }
+  .gifter-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .verified {
+    color: #D4A942;
+    font-family: "Consolas", monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-top: 0.2rem; }
+  .badge-icon { height: 1rem; width: auto; display: block; }
+  .badge-tag {
+    font-family: "Consolas", monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid #D4A942;
+    color: #D4A942;
+    padding: 0.04rem 0.32rem;
+  }
+  .amount {
+    flex-shrink: 0;
+    background: #D4A942;
+    color: #0E0D0B;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    letter-spacing: 0.03em;
+  }
+  .rule { border-top: 1px solid rgba(243, 236, 220, 0.22); margin: 0.65rem 0 0.55rem; }
+  .message {
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #F3ECDC;
+    word-break: break-word;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #B5AEA0;
+  }
+  .media-tag {
+    border: 1px solid #E43E26;
+    color: #E43E26;
+    padding: 0.05rem 0.35rem;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="reel">
+    <div class="strip"><span class="hole"></span><span class="hole"></span><span class="hole"></span></div>
+    <div class="top-row">
+      <div class="avatar-box">
+        <span id="avatar-fallback">01</span>
+        <img class="avatar-img" id="avatar" src="{{gifterPicture}}" alt="">
+      </div>
+      <div class="meta">
+        <div class="name-row">
+          <span class="gifter-name" id="gifter-name">{{gifterName}}</span>
+          <span class="verified" id="verified-mark" style="display:none;">[V]</span>
+        </div>
+        <div class="badges" id="badges"></div>
+      </div>
+      <div class="amount">{{formattedAmount}}</div>
+    </div>
+    <div class="rule" id="msg-rule"></div>
+    <div class="message" id="message">{{message}}</div>
+    <div class="foot" id="foot-row">
+      <span class="media-tag" id="media-tag" style="display:none;"></span>
+      <span id="stamp">{{timestamp}}</span>
+    </div>
+  </div>
+  <script>
+    const picture = "{{gifterPicture}}".trim();
+    const badgesRaw = "{{gifterBadges}}".trim();
+    const isVerified = "{{isGifterVerified}}" === "true";
+    const mediaDuration = "{{mediaDuration}}".trim();
+    const showTimestamp = "{{showTimestamp}}" === "true";
+
+    const BADGE_ICON_URLS = {
+      "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+      "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+      "Rich Rich Club": "https://tako.id/images/badges/king.png",
+      "Charity": "https://tako.id/images/badges/charity.png",
+      "VTuber": "https://tako.id/images/badges/vtuber.png",
+      "Tako Team": "https://tako.id/images/badges/admin.png"
+    };
+
+    const avatar = document.getElementById("avatar");
+    const fallback = document.getElementById("avatar-fallback");
+    const verifiedMark = document.getElementById("verified-mark");
+    const badgesEl = document.getElementById("badges");
+    const messageEl = document.getElementById("message");
+    const msgRule = document.getElementById("msg-rule");
+    const mediaTag = document.getElementById("media-tag");
+    const stampEl = document.getElementById("stamp");
+    const footRow = document.getElementById("foot-row");
+
+    if (picture && picture.indexOf("{") === -1) {
+      fallback.style.display = "none";
+      avatar.onerror = function () {
+        avatar.style.display = "none";
+        fallback.style.display = "flex";
+      };
+    }
+
+    if (isVerified) {
+      verifiedMark.style.display = "inline";
+    }
+
+    if (badgesRaw && badgesRaw.indexOf("{") === -1) {
+      badgesRaw.split(",").forEach(function (item) {
+        const clean = item.trim();
+        if (!clean) return;
+        const isUrl = clean.indexOf("https://") === 0 || clean.indexOf("http://") === 0 || clean.indexOf("/") === 0;
+        const iconUrl = isUrl ? clean : BADGE_ICON_URLS[clean];
+        if (iconUrl) {
+          const icon = document.createElement("img");
+          icon.className = "badge-icon";
+          icon.src = iconUrl;
+          icon.alt = isUrl ? "badge" : clean;
+          icon.onerror = function () { icon.style.display = "none"; };
+          badgesEl.appendChild(icon);
+        } else {
+          const tag = document.createElement("span");
+          tag.className = "badge-tag";
+          tag.textContent = clean;
+          badgesEl.appendChild(tag);
+        }
+      });
+    }
+
+    const msgText = messageEl.textContent.trim();
+    if (!msgText || msgText.indexOf("{") !== -1) {
+      messageEl.style.display = "none";
+      msgRule.style.display = "none";
+    }
+
+    let hasMediaTag = false;
+    if (mediaDuration && mediaDuration.indexOf("{") === -1 && Number(mediaDuration) > 0) {
+      mediaTag.textContent = "CLIP " + mediaDuration + "S";
+      mediaTag.style.display = "inline-block";
+      hasMediaTag = true;
+    }
+
+    const stampText = stampEl.textContent.trim();
+    const hasStamp = showTimestamp && stampText && stampText.indexOf("{") === -1;
+    if (!hasStamp) {
+      stampEl.style.display = "none";
+    }
+    if (!hasMediaTag && !hasStamp) {
+      footRow.style.display = "none";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<html>
+<head>
+<style>
+  body { margin: 0; background: none; font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif; color: #F3ECDC; }
+  .reel {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #0E0D0B;
+    border: 2px solid #F3ECDC;
+    border-left: 0;
+    padding: 0.8rem 1rem 0.8rem 1.45rem;
+    box-shadow: 0.25rem 0.25rem 0 #E43E26;
+  }
+  .strip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0.65rem;
+    background: #E43E26;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  .hole { width: 0.28rem; height: 0.4rem; background: #0E0D0B; display: block; }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(243, 236, 220, 0.22);
+    padding-bottom: 0.35rem;
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status {
+    font-family: "Consolas", monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.08rem 0.38rem;
+    background: #E43E26;
+    color: #F3ECDC;
+    flex-shrink: 0;
+  }
+  .status.off { background: #3A362F; color: #B5AEA0; }
+  .body-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.45rem;
+  }
+  .countdown {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 2.3rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: #F3ECDC;
+    font-variant-numeric: tabular-nums;
+  }
+  .added {
+    font-family: "Consolas", monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #D4A942;
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+    flex-shrink: 0;
+  }
+  .added.minus { color: #E43E26; }
+  .added.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="reel">
+    <div class="strip"><span class="hole"></span><span class="hole"></span><span class="hole"></span></div>
+    <div class="head">
+      <span class="title">{{title}}</span>
+      <span class="status" id="status-el">ROLLING</span>
+    </div>
+    <div class="body-row">
+      <div class="countdown" id="countdown">--:--</div>
+      <div class="added" id="added">{{timerAdded}}</div>
+    </div>
+  </div>
+  <script>
+    const endAt = {{timerEndAt}};
+    const addedMs = {{timerAddedMs}};
+    const isEnabled = "{{isEnabled}}" === "true";
+    const countdown = document.getElementById("countdown");
+    const statusEl = document.getElementById("status-el");
+    const addedEl = document.getElementById("added");
+
+    statusEl.textContent = isEnabled ? "ROLLING" : "HOLD";
+    if (!isEnabled) {
+      statusEl.classList.add("off");
+    }
+
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    const tick = function () {
+      const totalSeconds = endAt === 0 ? 0 : Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      countdown.textContent = h > 0 ? pad(h) + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+    };
+
+    tick();
+    setInterval(tick, 250);
+
+    if (addedMs !== 0) {
+      if (addedMs < 0) {
+        addedEl.classList.add("minus");
+      }
+      addedEl.classList.add("show");
+      setTimeout(function () { addedEl.classList.remove("show"); }, 1800);
+    }
+  </script>
+</body>
+</html>

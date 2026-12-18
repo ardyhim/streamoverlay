@@ -63,12 +63,22 @@ export const GITHUB_BLOB = 'https://github.com/ardyhim/streamoverlay/blob/main/p
 
 export const TAKO_ALERT = 'tako/alert.html'
 export const TAKO_SONG = 'tako/songshare.html'
+export const TAKO_MILESTONE = 'tako/milestone.html'
+export const TAKO_TIMER = 'tako/timer.html'
+export const TAKO_LEADERBOARD = 'tako/leaderboard.html'
 export const TAKO_OVERLAYS = [
   { file: TAKO_ALERT, label: 'Alert' },
-  { file: TAKO_SONG, label: 'Song Share' }
+  { file: TAKO_SONG, label: 'Song Share' },
+  { file: TAKO_MILESTONE, label: 'Milestone' },
+  { file: TAKO_TIMER, label: 'Timer' },
+  { file: TAKO_LEADERBOARD, label: 'Leaderboard' }
 ] as const
 
 export const FALLBACK_THEMES = ['light', 'dark'] as const
+
+export function takoOverlayLabel(file: string): string {
+  return TAKO_OVERLAYS.find((overlay) => overlay.file === file)?.label ?? 'Tako'
+}
 
 export function themeTakoOverlays(theme: ThemeEntry) {
   return TAKO_OVERLAYS.filter((overlay) =>

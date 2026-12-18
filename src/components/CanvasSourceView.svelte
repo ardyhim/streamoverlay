@@ -102,7 +102,7 @@
     if (!html) return
     const timer = setTimeout(() => {
       srcdoc = withBase(
-        fillTako(html, takoValuesFromRaw(values)),
+        fillTako(html, takoValuesFromRaw(values, source.file)),
         absoluteUrl(theme + '/tako/')
       )
     }, 300)

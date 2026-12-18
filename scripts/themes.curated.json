@@ -162,6 +162,14 @@
       "scenes": [
         { "file": "starting.html", "label": "Starting", "desc": "Cut-paper Saul Bass — opening sequence dengan countdown film leader, palet multi-tema, dan auto-cycle." },
         { "file": "ending.html", "label": "Ending", "desc": "Cut-paper Saul Bass — closing credits dengan palet multi-tema dan auto-cycle." }
+      ],
+      "extras": [
+        { "kind": "css", "label": "Live Chat", "file": "livechat.css", "desc": "Stylesheet YouTube live chat Seluloid untuk browser source OBS." },
+        { "kind": "source", "label": "Alert", "file": "tako/alert.html", "desc": "Alert donasi Seluloid — tier, badge, media, dan timestamp." },
+        { "kind": "source", "label": "Song Share", "file": "tako/songshare.html", "desc": "Now playing Seluloid — progress, requester, dan antrian lagu." },
+        { "kind": "source", "label": "Milestone", "file": "tako/milestone.html", "desc": "Milestone Seluloid — progres donasi per langkah." },
+        { "kind": "source", "label": "Timer", "file": "tako/timer.html", "desc": "Timer stream Seluloid — hitung mundur dan tambahan waktu." },
+        { "kind": "source", "label": "Leaderboard", "file": "tako/leaderboard.html", "desc": "Leaderboard donatur Seluloid — ranking, badge, dan nominal." }
       ]
     },
     {
