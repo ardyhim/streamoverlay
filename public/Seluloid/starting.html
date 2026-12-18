@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opening Sequence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+     ART DIRECTION: Saul Bass Cut-Paper × 35mm Film Leader × Dual-Tone Cut
+     Shortcuts (hidden from canvas): [T] cycle | [1-3] palette | [R] replay
+     ===================================================================== */
+  :root {
+    --font-display: 'Anton', 'Bahnschrift', 'Impact', 'Arial Narrow', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Cascadia Mono', 'Consolas', monospace;
+
+    /* Diagonal seam geometry (shared identically by monolith + dual-tone title) */
+    --cut-top: 66%;
+    --cut-bot: 49%;
+
+    /* Palette 1: Vermilion Noir (default, dark polarity) */
+    --field: #E03A24;
+    --monolith: #0E0D0B;
+    --title-field: #0E0D0B;
+    --title-mono: #F3ECDC;
+    --meta-field: rgba(14, 13, 11, 0.78);
+    --meta-mono: rgba(243, 236, 220, 0.72);
+    --iris-a: #F3ECDC;
+    --iris-b: #E03A24;
+    --iris-c: #0E0D0B;
+    --iris-shadow: rgba(0, 0, 0, 0.45);
+    --strip-a: #F3ECDC;
+    --strip-b: #0E0D0B;
+    --sprocket: rgba(14, 13, 11, 0.22);
+    --chat-bg: #11100E;
+    --chat-ink: #F3ECDC;
+    --chat-rule: rgba(243, 236, 220, 0.18);
+
+    --ease-cut: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Palette 2: Archival Paper & Vermilion Slab (light polarity) */
+  :root[data-palette="paper"] {
+    --field: #F0E8D6;
+    --monolith: #C92A18;
+    --title-field: #11100E;
+    --title-mono: #F0E8D6;
+    --meta-field: rgba(17, 16, 14, 0.7);
+    --meta-mono: rgba(240, 232, 214, 0.86);
+    --iris-a: #11100E;
+    --iris-b: #F0E8D6;
+    --iris-c: #C92A18;
+    --iris-shadow: rgba(17, 16, 14, 0.28);
+    --strip-a: #11100E;
+    --strip-b: #F0E8D6;
+    --sprocket: rgba(17, 16, 14, 0.16);
+    --chat-bg: #EFE7D4;
+    --chat-ink: #11100E;
+    --chat-rule: rgba(17, 16, 14, 0.2);
+  }
+
+  /* Palette 3: Obsidian & Brushed Brass (cinema gala, dark polarity) */
+  :root[data-palette="gold"] {
+    --field: #11100E;
+    --monolith: #D4A942;
+    --title-field: #F3ECDC;
+    --title-mono: #11100E;
+    --meta-field: rgba(243, 236, 220, 0.66);
+    --meta-mono: rgba(17, 16, 14, 0.8);
+    --iris-a: #11100E;
+    --iris-b: #F3ECDC;
+    --iris-c: #D4A942;
+    --iris-shadow: rgba(17, 16, 14, 0.28);
+    --strip-a: #F3ECDC;
+    --strip-b: #11100E;
+    --sprocket: rgba(243, 236, 220, 0.15);
+    --chat-bg: #151412;
+    --chat-ink: #F3ECDC;
+    --chat-rule: rgba(243, 236, 220, 0.18);
+  }
+
+  /* Chat background override */
+  :root[data-chat-bg="light"] {
+    --chat-bg: #F0E8D6;
+    --chat-ink: #11100E;
+    --chat-rule: rgba(17, 16, 14, 0.2);
+  }
+  :root[data-chat-bg="dark"] {
+    --chat-bg: #0E0D0B;
+    --chat-ink: #F3ECDC;
+    --chat-rule: rgba(243, 236, 220, 0.18);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* =====================================================================
+     FULL-VIEWPORT STAGE
+     ===================================================================== */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--field);
+    transition: background-color 0.5s var(--ease-out);
+  }
+
+  /* Transparent OBS overlay mode */
+  :root[data-bg="transparent"] .stage {
+    background: transparent;
+  }
+  :root[data-bg="transparent"] .monolith,
+  :root[data-bg="transparent"] .sprockets,
+  :root[data-bg="transparent"] .grain,
+  :root[data-bg="transparent"] .paper-strip {
+    opacity: 0;
+  }
+  :root[data-bg="transparent"] .title-layer--mono {
+    opacity: 0;
+  }
+  :root[data-bg="transparent"] .title-layer--field {
+    clip-path: none !important;
+    color: #F3ECDC;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  }
+  :root[data-bg="transparent"] .meta-layer--mono {
+    opacity: 0;
+  }
+  :root[data-bg="transparent"] .meta-layer--field {
+    clip-path: none !important;
+    color: #F3ECDC;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Subtle 35mm film gate breathing weave */
+  .gate {
+    position: absolute;
+    inset: -2px;
+    z-index: 1;
+    animation: gateWeave 6s steps(12, end) infinite;
+  }
+
+  /* =====================================================================
+     DIAGONAL MONOLITH (holds media reel + paper-cut optical iris)
+     ===================================================================== */
+  .monolith {
+    position: absolute;
+    inset: 0;
+    background: var(--monolith);
+    clip-path: polygon(var(--cut-top) 0%, 100% 0%, 100% 100%, var(--cut-bot) 100%);
+    transform-origin: right center;
+    overflow: hidden;
+    transition: background-color 0.5s var(--ease-out), opacity 0.4s ease;
+    z-index: 2;
+  }
+  .stage.is-live .monolith {
+    animation: monolithEnter 0.95s var(--ease-cut) 0.1s both;
+  }
+
+  /* Dynamic media lives INSIDE the diagonal monolith cut */
+  .media-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    pointer-events: none;
+  }
+  .media-layer.has-media {
+    opacity: 0.46;
+  }
+  .media-layer img,
+  .media-layer video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: grayscale(100%) contrast(1.32) brightness(0.76);
+  }
+  .media-layer iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: 56.25vw;
+    min-height: 100vh;
+    min-width: 177.78vh;
+    transform: translate(-50%, -50%) scale(1.06);
+    border: 0;
+    filter: grayscale(100%) contrast(1.32) brightness(0.76);
+    pointer-events: none;
+  }
+  .media-halftone {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.52) 1.15px, transparent 1.15px);
+    background-size: 4px 4px;
+    transition: opacity 0.7s ease;
+  }
+  .media-layer.has-media + .media-halftone {
+    opacity: 0.75;
+  }
+
+  /* Tactile Saul Bass cut-paper strips inside/beside seam */
+  .paper-strip {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    transition: background-color 0.5s var(--ease-out);
+  }
+  .strip-accent-1 {
+    top: 0;
+    left: calc(var(--cut-top) - 0.55%);
+    width: 0.75%;
+    min-width: 6px;
+    height: 36%;
+    background: var(--strip-a);
+    transform-origin: top center;
+    clip-path: polygon(0 0, 100% 0, 100% 94%, 0 100%);
+    transform: translateX(-10%) skewX(-10.5deg) scaleY(0);
+  }
+  .strip-accent-2 {
+    bottom: 0;
+    left: calc(var(--cut-bot) - 1.35%);
+    width: 0.45%;
+    min-width: 4px;
+    height: 18%;
+    background: var(--strip-b);
+    transform-origin: bottom center;
+    transform: skewX(-10.5deg) scaleY(0);
+  }
+  .stage.is-live .strip-accent-1 {
+    animation: stripDrop 0.8s var(--ease-out) 0.82s forwards;
+  }
+  .stage.is-live .strip-accent-2 {
+    animation: stripRise 0.75s var(--ease-out) 0.96s forwards;
+  }
+
+  /* Faint 35mm film sprocket strip on extreme left margin */
+  .sprockets {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1.05vw;
+    width: clamp(10px, 1vw, 18px);
+    z-index: 6;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--sprocket) 0px,
+      var(--sprocket) 22px,
+      transparent 22px,
+      transparent 44px
+    );
+    opacity: 0.85;
+    animation: sprocketDrift 14s linear infinite;
+  }
+
+  /* Subtle organic archival film scratch */
+  .film-scratch {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 28%;
+    width: 1px;
+    background: rgba(243, 236, 220, 0.28);
+    z-index: 9;
+    pointer-events: none;
+    opacity: 0;
+    animation: scratchFlicker 11s steps(1, end) infinite;
+  }
+
+  /* Archival paper & film grain overlay */
+  .grain {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+    z-index: 25;
+    pointer-events: none;
+    opacity: 0.085;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  /* Huge cropped ghost numeral bleeding off top-left of field */
+  .ghost-num {
+    position: absolute;
+    top: -12%;
+    left: 2.5%;
+    font-family: var(--font-display);
+    font-size: clamp(220px, 34vw, 680px);
+    line-height: 0.78;
+    color: var(--title-field);
+    opacity: 0.06;
+    z-index: 1;
+    pointer-events: none;
+    letter-spacing: -0.04em;
+    transform: translateY(-8%);
+  }
+  .stage.is-live .ghost-num {
+    animation: ghostSettle 1.3s var(--ease-out) 0.2s forwards;
+  }
+
+  /* =====================================================================
+     OPTICAL SHUTTER / PAPER-CUT IRIS (Upper-Right Monolith Sculpture)
+     Transforms into a 16mm Film Leader Countdown Dial when ?minus=N
+     ===================================================================== */
+  .iris-wrap {
+    position: absolute;
+    top: 9%;
+    right: 5.2%;
+    width: clamp(190px, 27vw, 520px);
+    aspect-ratio: 1 / 1;
+    z-index: 7;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.76) rotate(-28deg);
+  }
+  .stage.is-live .iris-wrap {
+    animation: irisEnter 1.15s var(--ease-out) 0.45s forwards;
+  }
+  .stage.has-chat .iris-wrap {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  .iris-wrap svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(12px 16px 0 var(--iris-shadow));
+  }
+  .iris-ring-outer {
+    transform-origin: 200px 200px;
+    animation: spinCW 42s linear infinite;
+  }
+  .iris-ring-mid {
+    transform-origin: 200px 200px;
+    animation: spinCCW 28s linear infinite;
+  }
+  .iris-core-slit {
+    transform-origin: 200px 200px;
+    animation: slitPulse 7s ease-in-out infinite;
+  }
+
+  /* Film leader countdown numerals centered inside iris */
+  .iris-countdown {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .iris-countdown[hidden] {
+    display: none !important;
+  }
+  .iris-cd-value {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 96px);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    color: var(--iris-a);
+  }
+  .iris-cd-label {
+    font-family: var(--font-mono);
+    font-size: clamp(8px, 0.72vw, 13px);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--iris-a);
+    opacity: 0.75;
+    margin-top: 0.35em;
+  }
+
+  /* =====================================================================
+     DUAL-TONE PIXEL-LOCKED TYPOGRAPHY (Flips Color Across Diagonal Cut)
+     ===================================================================== */
+  .title-layer,
+  .meta-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Exact polygon masks matching .monolith */
+  .title-layer--field,
+  .meta-layer--field {
+    z-index: 10;
+    color: var(--title-field);
+    clip-path: polygon(0% 0%, var(--cut-top) 0%, var(--cut-bot) 100%, 0% 100%);
+  }
+  .title-layer--mono,
+  .meta-layer--mono {
+    z-index: 11;
+    color: var(--title-mono);
+    clip-path: polygon(var(--cut-top) 0%, 100% 0%, 100% 100%, var(--cut-bot) 100%);
+  }
+  .meta-layer--field { color: var(--meta-field); }
+  .meta-layer--mono  { color: var(--meta-mono); }
+
+  /* Hide inverted layer when chat occupies monolith */
+  .stage.has-chat .title-layer--mono,
+  .stage.has-chat .meta-layer--mono {
+    clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+  }
+
+  /* Poster-scale stacked title anchor */
+  .title-anchor {
+    position: absolute;
+    left: 5.5%;
+    right: 4%;
+    bottom: 12.5%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .stage.has-chat .title-anchor {
+    right: 32%;
+  }
+
+  .t-line-mask {
+    display: block;
+    overflow: hidden;
+    padding: 0.04em 0;
+    margin: -0.04em 0;
+  }
+  .t-word {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(72px, 16vw, 310px);
+    line-height: 0.85;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translateY(108%);
+  }
+  .t-word.line-2 {
+    margin-left: 19vw;
+  }
+  .stage.has-chat .t-word {
+    font-size: clamp(56px, 10.6vw, 195px);
+  }
+  .stage.has-chat .t-word.line-2 {
+    margin-left: 4vw;
+  }
+  .title-anchor.is-single .t-word {
+    font-size: clamp(82px, 18.5vw, 360px);
+  }
+  .title-anchor.is-long .t-word {
+    font-size: clamp(54px, 10.8vw, 208px);
+    line-height: 0.9;
+  }
+  .title-anchor.is-long .t-word.line-2 {
+    margin-left: 8vw;
+  }
+
+  .stage.is-live .t-word.line-1 {
+    animation: wordRise 0.88s var(--ease-out) 0.42s forwards;
+  }
+  .stage.is-live .t-word.line-2 {
+    animation: wordRise 0.92s var(--ease-out) 0.56s forwards;
+  }
+
+  /* Minimal editorial top & bottom film-credit metadata */
+  .meta-top {
+    position: absolute;
+    top: 5.4%;
+    left: 5.5%;
+    right: 5.2%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.88vw, 17px);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  .meta-top-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.1em;
+  }
+  .live-bar {
+    display: inline-block;
+    width: 24px;
+    height: 3px;
+    background: currentColor;
+  }
+  .meta-bottom {
+    position: absolute;
+    bottom: 5.2%;
+    left: 5.5%;
+    right: 5.2%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.8vw, 15px);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .meta-credits {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.8vw;
+  }
+  .meta-credit-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+  }
+  .meta-credit-key {
+    font-weight: 600;
+    opacity: 0.6;
+  }
+  .meta-clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .stage.is-live .meta-top {
+    animation: fadeSlide 0.7s var(--ease-out) 0.78s forwards;
+  }
+  .stage.is-live .meta-bottom {
+    animation: fadeSlide 0.7s var(--ease-out) 0.92s forwards;
+  }
+
+  /* Film-gate cold-open shutter curtain */
+  .curtain {
+    position: absolute;
+    inset: 0;
+    background: #0A0908;
+    z-index: 40;
+    pointer-events: none;
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+  .stage.is-live .curtain {
+    animation: curtainLift 0.72s var(--ease-cut) 0.04s forwards;
+  }
+
+  /* =====================================================================
+     OPTIONAL CHAT COLUMN (?chat=box or ?chatId=...)
+     Docks cleanly inside the right edge without card chrome
+     ===================================================================== */
+  .chat-col {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: clamp(290px, 26vw, 490px);
+    background: var(--chat-bg);
+    color: var(--chat-ink);
+    border-left: 3px solid var(--field);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage.has-chat .chat-col {
+    display: flex;
+    animation: chatSlide 0.75s var(--ease-out) 0.45s both;
+  }
+  :root[data-chat-cutout="1"] .chat-col {
+    background: transparent;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4em 1.4em 1em;
+    border-bottom: 1px solid var(--chat-rule);
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 0.72vw, 13px);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .chat-body {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .chat-placeholder {
+    position: absolute;
+    inset: 0;
+    padding: 1.4em;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.5em;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    opacity: 0.36;
+  }
+  .chat-iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+  :root[data-chat-crop="1"] .chat-iframe {
+    top: -64px;
+    height: calc(100% + 122px);
+  }
+  :root[data-iframe-tone="dark"] .chat-iframe {
+    filter: contrast(1.04) brightness(0.96);
+  }
+
+  /* =====================================================================
+     KEYFRAME CHOREOGRAPHY
+     ===================================================================== */
+  @keyframes curtainLift {
+    to { transform: scaleY(0); }
+  }
+  @keyframes monolithEnter {
+    from { transform: translateX(32%); }
+    to   { transform: translateX(0%); }
+  }
+  @keyframes wordRise {
+    to { transform: translateY(0%); }
+  }
+  @keyframes fadeSlide {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ghostSettle {
+    to { transform: translateY(0%); }
+  }
+  @keyframes stripDrop {
+    to { transform: skewX(-10.5deg) scaleY(1); }
+  }
+  @keyframes stripRise {
+    to { transform: skewX(-10.5deg) scaleY(1); }
+  }
+  @keyframes irisEnter {
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes spinCW {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes spinCCW {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes slitPulse {
+    0%, 100% { transform: scaleY(1) rotate(0deg); }
+    50%      { transform: scaleY(0.84) rotate(8deg); }
+  }
+  @keyframes sprocketDrift {
+    to { background-position-y: 44px; }
+  }
+  @keyframes gateWeave {
+    0%, 100% { transform: translate(0, 0); }
+    25%      { transform: translate(0.4px, -0.3px); }
+    50%      { transform: translate(-0.3px, 0.4px); }
+    75%      { transform: translate(0.3px, 0.2px); }
+  }
+  @keyframes scratchFlicker {
+    0%, 18%, 21%, 63%, 65%, 100% { opacity: 0; }
+    19% { opacity: 0.26; transform: translateX(0); }
+    20% { opacity: 0.14; transform: translateX(12px); }
+    64% { opacity: 0.22; transform: translateX(-8px); }
+  }
+  @keyframes chatSlide {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+</style>
+</head>
+<body>
+
+<main class="stage is-live" id="stage">
+  <div class="gate">
+    <!-- Oversized ghosted opening reel numeral -->
+    <div class="ghost-num" aria-hidden="true">01</div>
+
+    <!-- Faint 35mm film margin sprockets -->
+    <div class="sprockets" aria-hidden="true"></div>
+
+    <!-- Diagonal monolith (holds optional media + optical shutter sculpture) -->
+    <div class="monolith">
+      <div class="media-layer" id="mediaLayer" aria-hidden="true"></div>
+      <div class="media-halftone" aria-hidden="true"></div>
+    </div>
+
+    <!-- Tactile cut-paper seam accents -->
+    <div class="paper-strip strip-accent-1" aria-hidden="true"></div>
+    <div class="paper-strip strip-accent-2" aria-hidden="true"></div>
+
+    <!-- Sculptural Saul Bass Optical Shutter / Film Leader Countdown -->
+    <div class="iris-wrap" id="irisWrap" aria-hidden="true">
+      <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer counter-rotating paper-cut shutter wedges -->
+        <g class="iris-ring-outer">
+          <path d="M200 18 A182 182 0 0 1 368 130 L328 148 A138 138 0 0 0 200 62 Z" fill="var(--iris-a)"/>
+          <path d="M362 284 A182 182 0 0 1 180 381 L186 337 A138 138 0 0 0 322 263 Z" fill="var(--iris-a)"/>
+          <path d="M40 288 A182 182 0 0 1 92 54 L122 86 A138 138 0 0 0 79 266 Z" fill="var(--iris-b)"/>
+        </g>
+
+        <!-- Mid geometric stepped ring -->
+        <g class="iris-ring-mid">
+          <circle cx="200" cy="200" r="122" stroke="var(--iris-a)" stroke-width="2" stroke-dasharray="14 26"/>
+          <path d="M200 84 A116 116 0 0 1 312 170 L282 178 A86 86 0 0 0 200 114 Z" fill="var(--iris-b)"/>
+          <path d="M200 316 A116 116 0 0 1 88 230 L118 222 A86 86 0 0 0 200 286 Z" fill="var(--iris-a)"/>
+        </g>
+
+        <!-- Live countdown sweep arc (only visible when ?minus=N) -->
+        <circle id="cdArc" cx="200" cy="200" r="98"
+                stroke="var(--iris-b)" stroke-width="7" fill="none"
+                stroke-dasharray="615.75" stroke-dashoffset="0"
+                transform="rotate(-90 200 200)"
+                style="opacity:0; transition: stroke-dashoffset 0.9s linear, opacity 0.4s ease;"/>
+
+        <!-- Inner lens disc -->
+        <circle cx="200" cy="200" r="82" fill="var(--iris-c)" stroke="var(--iris-a)" stroke-width="3"/>
+
+        <!-- Default decorative optical eye/aperture (hidden when countdown active) -->
+        <g id="irisEye" class="iris-core-slit">
+          <path d="M138 200 Q200 144 262 200 Q200 256 138 200 Z" fill="var(--iris-a)"/>
+          <circle cx="200" cy="200" r="24" fill="var(--iris-b)"/>
+          <circle cx="200" cy="200" r="9" fill="var(--iris-c)"/>
+        </g>
+      </svg>
+
+      <!-- Live 16mm Film Leader Countdown inside iris (?minus=N) -->
+      <div class="iris-countdown" id="irisCountdown" hidden>
+        <span class="iris-cd-value" id="cdValue">00:00</span>
+        <span class="iris-cd-label">ROLLING</span>
+      </div>
+    </div>
+
+    <!-- DUAL-TONE PIXEL-LOCKED METADATA (base on field) -->
+    <div class="meta-layer meta-layer--field" id="metaField"></div>
+    <!-- DUAL-TONE PIXEL-LOCKED METADATA (inverted on monolith) -->
+    <div class="meta-layer meta-layer--mono" id="metaMono" aria-hidden="true"></div>
+
+    <!-- DUAL-TONE PIXEL-LOCKED TITLE (base on field) -->
+    <div class="title-layer title-layer--field" id="titleField"></div>
+    <!-- DUAL-TONE PIXEL-LOCKED TITLE (inverted on monolith) -->
+    <div class="title-layer title-layer--mono" id="titleMono" aria-hidden="true"></div>
+
+    <!-- Subtle analog film scratch -->
+    <div class="film-scratch" aria-hidden="true"></div>
+  </div>
+
+  <!-- Optional broadcast chat column (?chat=box or ?chatId=...) -->
+  <aside class="chat-col" id="chatCol" aria-label="Live Chat">
+    <div class="chat-head">
+      <span>LIVE CHAT</span>
+      <span id="chatModeLabel">OPEN</span>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="chat-placeholder" id="chatPlaceholder">
+        <span>[ CHAT CUTOUT ]</span>
+        <span>Add ?chatId=VIDEO_ID for YouTube Live Chat</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Film grain -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Cold-open curtain -->
+  <div class="curtain" aria-hidden="true"></div>
+</main>
+
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const root = document.documentElement;
+  const stage = document.getElementById('stage');
+
+  // ---------- 3 Art-Directed Palettes ----------
+  const PALETTES = [
+    { name: 'vermilion', theme: 'dark'  },
+    { name: 'paper',     theme: 'light' },
+    { name: 'gold',      theme: 'dark'  }
+  ];
+
+  const rawTheme = (params.get('theme') || '').trim().toLowerCase();
+  let paletteIndex = 0;
+  if (rawTheme === 'light' || rawTheme === 'paper' || rawTheme === 'cream') {
+    paletteIndex = 1;
+  } else if (rawTheme === 'gold' || rawTheme === 'brass' || rawTheme === 'cinema') {
+    paletteIndex = 2;
+  } else if (rawTheme === 'dark' || rawTheme === 'vermilion' || rawTheme === 'red') {
+    paletteIndex = 0;
+  }
+
+  const rawChatBg = (params.get('chatBg') || '').trim().toLowerCase();
+  const chatCrop = params.get('chatCrop') === '1';
+  const mediaAudio = params.get('mediaAudio') === '1';
+  const bgParam = (params.get('bg') || '').trim().toLowerCase();
+  const chatId = (params.get('chatId') || '').trim();
+
+  if (bgParam === 'transparent') root.setAttribute('data-bg', 'transparent');
+  if (chatCrop) root.setAttribute('data-chat-crop', '1');
+  if (mediaAudio) root.setAttribute('data-media-audio', '1');
+
+  let chatIframeEl = null;
+
+  function effectiveChatTone(baseTheme) {
+    if (rawChatBg === 'light') return 'light';
+    if (rawChatBg === 'dark') return 'dark';
+    return baseTheme;
+  }
+
+  function buildChatUrl(id, tone) {
+    const host = window.location.hostname || 'localhost';
+    let url = 'https://www.youtube.com/live_chat?is_popout=1&v='
+      + encodeURIComponent(id)
+      + '&embed_domain=' + encodeURIComponent(host);
+    if (tone === 'dark') url += '&dark_theme=1';
+    return url;
+  }
+
+  function applyPalette(idx) {
+    paletteIndex = ((idx % PALETTES.length) + PALETTES.length) % PALETTES.length;
+    const p = PALETTES[paletteIndex];
+    root.setAttribute('data-theme', p.theme);
+    root.setAttribute('data-palette', p.name);
+
+    const tone = effectiveChatTone(p.theme);
+    if (rawChatBg === 'transparent') {
+      root.setAttribute('data-chat-cutout', '1');
+      root.setAttribute('data-chat-bg', p.theme);
+    } else {
+      root.removeAttribute('data-chat-cutout');
+      root.setAttribute('data-chat-bg', tone);
+    }
+
+    root.setAttribute('data-iframe-tone', tone);
+    if (chatIframeEl && chatId) {
+      const next = buildChatUrl(chatId, tone);
+      if (chatIframeEl.src !== next) chatIframeEl.src = next;
+    }
+  }
+
+  // ---------- Escape Helper ----------
+  function esc(str) {
+    return str.replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // ---------- Build Dual-Tone Pixel-Locked Title ----------
+  const streamer = (params.get('streamer') || 'STUDIO ONE').trim();
+  const title = (params.get('title') || 'STARTING SOON').trim();
+  const words = title.split(/\s+/).filter(Boolean);
+
+  let line1 = '';
+  let line2 = '';
+  let sizeClass = '';
+
+  if (words.length === 1) {
+    line1 = words[0];
+    sizeClass = 'is-single';
+  } else if (words.length === 2) {
+    line1 = words[0];
+    line2 = words[1];
+    if ((line1.length > 9 || line2.length > 9)) sizeClass = 'is-long';
+  } else {
+    const mid = Math.ceil(words.length / 2);
+    line1 = words.slice(0, mid).join(' ');
+    line2 = words.slice(mid).join(' ');
+    sizeClass = 'is-long';
+  }
+
+  const titleMarkup = `
+    <div class="title-anchor ${sizeClass}">
+      <span class="t-line-mask"><span class="t-word line-1">${esc(line1)}</span></span>
+      ${line2 ? `<span class="t-line-mask"><span class="t-word line-2">${esc(line2)}</span></span>` : ''}
+    </div>
+  `;
+  document.getElementById('titleField').innerHTML = titleMarkup;
+  document.getElementById('titleMono').innerHTML = titleMarkup;
+
+  // ---------- Build Dual-Tone Editorial Top & Bottom Credits ----------
+  const fmtHandle = (v) => v ? (v.startsWith('@') ? v : '@' + v) : '';
+  const socials = [
+    { k: 'IG', v: fmtHandle((params.get('ig') || '').trim()) },
+    { k: 'TT', v: fmtHandle((params.get('tt') || '').trim()) },
+    { k: 'YT', v: fmtHandle((params.get('yt') || '').trim()) }
+  ].filter(s => s.v);
+
+  const creditsMarkup = socials.length
+    ? socials.map(s => `<span class="meta-credit-item"><span class="meta-credit-key">${s.k}</span><span>${esc(s.v)}</span></span>`).join('')
+    : `<span class="meta-credit-item"><span class="meta-credit-key">A FILM BY</span><span>${esc(streamer)}</span></span>`;
+
+  const metaMarkup = `
+    <div class="meta-top">
+      <span class="meta-top-left"><span class="live-bar"></span><span>${esc(streamer)}</span></span>
+      <span>PRESENTATION</span>
+    </div>
+    <div class="meta-bottom">
+      <div class="meta-credits">${creditsMarkup}</div>
+      <span class="meta-clock" data-clock>00:00:00</span>
+    </div>
+  `;
+  document.getElementById('metaField').innerHTML = metaMarkup;
+  document.getElementById('metaMono').innerHTML = metaMarkup;
+
+  // Live synced clock on both dual-tone layers
+  const clockEls = document.querySelectorAll('[data-clock]');
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function updateClock() {
+    const d = new Date();
+    const txt = `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    clockEls.forEach(el => { el.textContent = txt; });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ---------- 16mm Film Leader Countdown Inside Optical Iris (?minus=N) ----------
+  const minusRaw = parseFloat(params.get('minus') || '0');
+  if (!Number.isNaN(minusRaw) && minusRaw > 0) {
+    const totalSec = Math.max(1, Math.round(minusRaw * 60));
+    let remaining = totalSec;
+
+    const irisEye = document.getElementById('irisEye');
+    const irisCd = document.getElementById('irisCountdown');
+    const cdVal = document.getElementById('cdValue');
+    const cdArc = document.getElementById('cdArc');
+    const circumference = 2 * Math.PI * 98;
+
+    irisEye.style.opacity = '0';
+    irisCd.hidden = false;
+    cdArc.style.opacity = '1';
+    cdArc.setAttribute('stroke-dasharray', circumference.toFixed(2));
+
+    function renderCd() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      cdVal.textContent = `${pad2(m)}:${pad2(s)}`;
+      const progress = 1 - (remaining / totalSec);
+      cdArc.style.strokeDashoffset = (circumference * progress).toFixed(2);
+    }
+
+    renderCd();
+    const iv = setInterval(() => {
+      if (remaining <= 0) {
+        cdVal.textContent = '00:00';
+        cdArc.style.strokeDashoffset = circumference.toFixed(2);
+        clearInterval(iv);
+        return;
+      }
+      remaining -= 1;
+      renderCd();
+    }, 1000);
+  }
+
+  // ---------- Chat Resolution ----------
+  const chatParam = (params.get('chat') || '').trim().toLowerCase();
+  const chatBody = document.getElementById('chatBody');
+  const chatPlaceholder = document.getElementById('chatPlaceholder');
+  const chatModeLabel = document.getElementById('chatModeLabel');
+
+  let chatMode = 'off';
+  if (chatParam === 'off' || chatParam === 'none' || chatParam === 'hide') {
+    chatMode = 'off';
+  } else if (chatParam === 'box') {
+    chatMode = 'box';
+  } else if (!chatParam && chatId) {
+    chatMode = 'iframe';
+  }
+
+  applyPalette(paletteIndex);
+  // ---------- Auto-Cycle Theme (?theme=all) ----------
+  const CYCLE_MS = 12000; // durasi tiap tema (ms), misal 12 detik
+  let themeCycleTimer = null;
+
+  function startThemeCycle() {
+    if (rawTheme !== 'all') return;
+    clearInterval(themeCycleTimer);
+    themeCycleTimer = setInterval(() => {
+      applyPalette(paletteIndex + 1);
+    }, CYCLE_MS);
+  }
+  startThemeCycle();
+
+  if (chatMode === 'iframe' && chatId) {
+    stage.classList.add('has-chat');
+    chatPlaceholder.style.display = 'none';
+    chatModeLabel.textContent = 'YT LIVE';
+    chatIframeEl = document.createElement('iframe');
+    chatIframeEl.className = 'chat-iframe';
+    chatIframeEl.setAttribute('allow', 'autoplay');
+    chatIframeEl.src = buildChatUrl(chatId, root.getAttribute('data-iframe-tone'));
+    chatBody.appendChild(chatIframeEl);
+  } else if (chatMode === 'box') {
+    stage.classList.add('has-chat');
+    chatModeLabel.textContent = rawChatBg === 'transparent' ? 'CUTOUT' : 'CHAT BOX';
+  }
+
+  // ---------- Dynamic Media Inside Monolith (?media=...) ----------
+  const mediaUrl = (params.get('media') || params.get('img') || '').trim();
+  const mediaLayer = document.getElementById('mediaLayer');
+
+  function getYouTubeId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes('youtu.be')) return u.pathname.replace('/', '').split('/')[0] || null;
+      if (u.hostname.includes('youtube.com')) {
+        if (u.pathname.startsWith('/watch')) return u.searchParams.get('v');
+        if (u.pathname.startsWith('/shorts/')) return u.pathname.split('/')[2] || null;
+        if (u.pathname.startsWith('/embed/')) return u.pathname.split('/')[2] || null;
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+
+  function clearMedia() {
+    mediaLayer.classList.remove('has-media');
+    mediaLayer.innerHTML = '';
+  }
+
+  if (mediaUrl) {
+    const ytId = getYouTubeId(mediaUrl);
+    const cleanPath = mediaUrl.split('?')[0].split('#')[0].toLowerCase();
+    const isVideo = /\.(mp4|webm|mov)$/.test(cleanPath);
+
+    if (ytId) {
+      const iframe = document.createElement('iframe');
+      const muteVal = mediaAudio ? '0' : '1';
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=${muteVal}&loop=1&playlist=${encodeURIComponent(ytId)}&controls=0&modestbranding=1&rel=0`;
+      iframe.setAttribute('allow', 'autoplay; encrypted-media');
+      iframe.setAttribute('tabindex', '-1');
+      iframe.onerror = clearMedia;
+      mediaLayer.appendChild(iframe);
+      mediaLayer.classList.add('has-media');
+    } else if (isVideo) {
+      const video = document.createElement('video');
+      video.src = mediaUrl;
+      video.autoplay = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.muted = !mediaAudio;
+      video.onerror = clearMedia;
+      mediaLayer.appendChild(video);
+      video.play().then(() => {
+        mediaLayer.classList.add('has-media');
+      }).catch(() => {
+        video.muted = true;
+        video.play().then(() => mediaLayer.classList.add('has-media')).catch(clearMedia);
+      });
+    } else {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.onload = () => mediaLayer.classList.add('has-media');
+      img.onerror = clearMedia;
+      img.src = mediaUrl;
+      mediaLayer.appendChild(img);
+    }
+  }
+
+  // ---------- Keyboard Shortcuts ----------
+  function replay() {
+    stage.classList.remove('is-live');
+    void stage.offsetWidth;
+    stage.classList.add('is-live');
+  }
+
+window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const k = e.key.toLowerCase();
+    if (k === 't') {
+      applyPalette(paletteIndex + 1);
+      startThemeCycle();
+    } else if (k === '1' || k === '2' || k === '3') {
+      applyPalette(parseInt(k, 10) - 1);
+      startThemeCycle();
+    } else if (k === 'r') {
+      replay();
+    }
+  });
+})();
+</script>
+</body>
+</html>

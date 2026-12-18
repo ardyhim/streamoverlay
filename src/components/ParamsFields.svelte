@@ -106,7 +106,11 @@
   >
     {#each builder.paletteOptions as palette, index (palette)}
       <option value={index === 0 ? '' : palette}>
-        {index === 0 ? palette + ' (default)' : palette}
+        {index === 0
+          ? palette + ' (default)'
+          : palette === 'all'
+            ? 'all (auto-cycle)'
+            : palette}
       </option>
     {/each}
   </select>

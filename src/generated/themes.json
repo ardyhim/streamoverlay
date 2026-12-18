@@ -455,6 +455,36 @@
       ]
     },
     {
+      "id": "Seluloid",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Cut-paper Saul Bass — opening sequence dengan countdown film leader, palet multi-tema, dan auto-cycle."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Cut-paper Saul Bass — closing credits dengan palet multi-tema dan auto-cycle."
+        }
+      ]
+    },
+    {
+      "id": "Telemetry",
+      "scenes": [
+        {
+          "file": "starting.html",
+          "label": "Starting",
+          "desc": "Multi-theme kinetic runway — countdown, telemetry, dan YouTube chat."
+        },
+        {
+          "file": "ending.html",
+          "label": "Ending",
+          "desc": "Closing telemetry — sign-off multi-plane dengan timer offline opsional."
+        }
+      ]
+    },
+    {
       "id": "Wheatpaste",
       "scenes": [
         {
@@ -894,6 +924,70 @@
       "title",
       "theme"
     ],
+    "Seluloid/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Seluloid/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Telemetry/starting.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
+    "Telemetry/ending.html": [
+      "streamer",
+      "ig",
+      "tt",
+      "yt",
+      "title",
+      "theme",
+      "bg",
+      "chat",
+      "chatId",
+      "chatBg",
+      "chatCrop",
+      "media",
+      "mediaAudio",
+      "minus"
+    ],
     "Wheatpaste/starting.html": [
       "streamer",
       "ig",
@@ -958,5 +1052,275 @@
       "mediaAudio",
       "minus"
     ]
+  },
+  "themeOptions": {
+    "Bitmap/starting.html": [],
+    "Bitmap/ending.html": [],
+    "Bitmap/tako/alert.html": [],
+    "Bitmap/tako/songshare.html": [],
+    "Brutalism/starting.html": [],
+    "Brutalism/tako/alert.html": [],
+    "Brutalism/tako/songshare.html": [],
+    "Droplets/starting.html": [
+      "light",
+      "dark",
+      "dusk",
+      "moss",
+      "noir",
+      "dawn"
+    ],
+    "Droplets/ending.html": [
+      "light",
+      "dark",
+      "dusk",
+      "moss",
+      "noir",
+      "dawn"
+    ],
+    "Droplets/justchatting.html": [
+      "light",
+      "dark",
+      "dusk",
+      "moss",
+      "noir",
+      "dawn"
+    ],
+    "Droplets/tako/alert.html": [
+      "light",
+      "dark",
+      "dusk",
+      "moss",
+      "noir",
+      "dawn"
+    ],
+    "Droplets/tako/songshare.html": [
+      "light",
+      "dark",
+      "dusk",
+      "moss",
+      "noir",
+      "dawn"
+    ],
+    "Halftone/starting.html": [
+      "light",
+      "dark"
+    ],
+    "Halftone/ending.html": [
+      "light",
+      "dark"
+    ],
+    "Halftone/tako/alert.html": [],
+    "Halftone/tako/songshare.html": [],
+    "jadenbahtera/starting.html": [
+      "light",
+      "dark"
+    ],
+    "jadenbahtera/ending.html": [
+      "light",
+      "dark"
+    ],
+    "jadenbahtera/tako/alert.html": [],
+    "jadenbahtera/tako/songshare.html": [],
+    "Lyrical/starting.html": [
+      "light",
+      "dark",
+      "crimson",
+      "cobalt",
+      "paper",
+      "chrome",
+      "sakura"
+    ],
+    "Lyrical/ending.html": [
+      "light",
+      "dark",
+      "crimson",
+      "cobalt",
+      "paper",
+      "chrome",
+      "sakura"
+    ],
+    "Lyrical/justchatting.html": [
+      "light",
+      "dark",
+      "crimson",
+      "cobalt",
+      "paper",
+      "chrome",
+      "sakura"
+    ],
+    "Lyrical/just-chatting-9x16.html": [
+      "light",
+      "dark",
+      "crimson",
+      "cobalt",
+      "paper",
+      "chrome",
+      "sakura"
+    ],
+    "Lyrical/tako/alert.html": [
+      "light",
+      "dark",
+      "crimson",
+      "cobalt",
+      "paper",
+      "chrome",
+      "sakura"
+    ],
+    "Lyrical/tako/songshare.html": [],
+    "MangaPrint/starting.html": [
+      "light",
+      "dark"
+    ],
+    "MangaPrint/ending.html": [
+      "light",
+      "dark"
+    ],
+    "MangaPrint/justchatting.html": [
+      "light",
+      "dark"
+    ],
+    "MangaPrint/tako/alert.html": [],
+    "MangaPrint/tako/songshare.html": [],
+    "Memphis/index.html": [
+      "bacterio",
+      "terrazzo",
+      "casablanca"
+    ],
+    "Memphis/starting.html": [
+      "bacterio",
+      "terrazzo",
+      "casablanca"
+    ],
+    "Memphis/waiting.html": [
+      "bacterio",
+      "terrazzo",
+      "casablanca"
+    ],
+    "Memphis/tako/alert.html": [
+      "bacterio",
+      "terrazzo",
+      "casablanca"
+    ],
+    "Memphis/tako/songshare.html": [
+      "bacterio",
+      "terrazzo",
+      "casablanca"
+    ],
+    "Moon/starting.html": [
+      "dark",
+      "light",
+      "blood",
+      "cobalt",
+      "emerald",
+      "gold"
+    ],
+    "Moon/ending.html": [
+      "dark",
+      "light",
+      "blood",
+      "cobalt",
+      "emerald",
+      "gold"
+    ],
+    "Moon/tako/alert.html": [
+      "dark",
+      "light",
+      "blood",
+      "cobalt",
+      "emerald",
+      "gold"
+    ],
+    "Moon/tako/songshare.html": [
+      "dark",
+      "light",
+      "blood",
+      "cobalt",
+      "emerald",
+      "gold"
+    ],
+    "Postmodern/starting.html": [
+      "light",
+      "dark"
+    ],
+    "Postmodern/ending.html": [
+      "light",
+      "dark"
+    ],
+    "Postmodern/tako/alert.html": [],
+    "Postmodern/tako/milestone.html": [],
+    "Postmodern/tako/songshare.html": [],
+    "RetroCR/starting.html": [],
+    "RetroCR/ending.html": [],
+    "RetroCR/tako/alert.html": [],
+    "RetroCR/tako/songshare.html": [],
+    "StreetArt/starting.html": [],
+    "StreetArt/ending.html": [],
+    "Sumi-eZen/starting.html": [],
+    "Sumi-eZen/ending.html": [],
+    "Sumi-eZen/justchatiing.html": [
+      "light",
+      "dark",
+      "washi"
+    ],
+    "Seluloid/starting.html": [
+      "vermilion",
+      "paper",
+      "gold",
+      "all"
+    ],
+    "Seluloid/ending.html": [
+      "vermilion",
+      "paper",
+      "gold",
+      "all"
+    ],
+    "Telemetry/starting.html": [
+      "light",
+      "dark",
+      "volt",
+      "vermilion",
+      "amber",
+      "emerald",
+      "crimson",
+      "mono",
+      "noir"
+    ],
+    "Telemetry/ending.html": [
+      "light",
+      "dark",
+      "volt",
+      "vermilion",
+      "amber",
+      "emerald",
+      "crimson",
+      "mono",
+      "noir"
+    ],
+    "Wheatpaste/starting.html": [
+      "light",
+      "dark"
+    ],
+    "Wheatpaste/ending.html": [
+      "light",
+      "dark"
+    ],
+    "Wheatpaste/tako/alert.html": [
+      "light",
+      "dark"
+    ],
+    "Wheatpaste/tako/songshare.html": [
+      "light",
+      "dark"
+    ],
+    "Xray/starting.html": [
+      "light",
+      "dark"
+    ],
+    "Xray/ending.html": [
+      "light",
+      "dark"
+    ],
+    "Xray/tako/alert.html": [],
+    "Xray/tako/songshare.html": []
   }
 }
