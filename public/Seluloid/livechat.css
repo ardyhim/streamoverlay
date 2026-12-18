@@ -1,0 +1,334 @@
+/* =====================================================================
+   SELULOID — YouTube Live Chat Custom CSS (OBS Browser Source)
+   Paired with opening-scene.html & closing-scene.html
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap');
+
+:root {
+  --sel-font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --sel-font-mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Dark Seluloid Tokens (untuk tema vermilion / gold / bg transparan) */
+  --sel-ink: #F3ECDC;            /* Bone Cream */
+  --sel-ink-dim: #B9B1A1;        /* Muted Parchment */
+  --sel-rule: rgba(243, 236, 220, 0.14);
+
+  /* Role Accents */
+  --sel-vermilion: #E43E26;      /* Owner */
+  --sel-vermilion-text: #FF624A;
+  --sel-brass: #D4A942;          /* Member */
+  --sel-slate: #74B0CF;          /* Moderator */
+}
+
+/* ---------- 1. TRANSPARAN KANVAS & RESET LAYOUT ---------- */
+html,
+body,
+yt-live-chat-renderer,
+yt-live-chat-item-list-renderer,
+#chat,
+#contents,
+#items,
+#item-list,
+#item-scroller {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+body {
+  overflow: hidden !important;
+  font-family: var(--sel-font-body) !important;
+}
+
+/* Sembunyikan scrollbar */
+*::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+/* ---------- 2. BERSIHKAN UI YOUTUBE ---------- */
+yt-live-chat-header-renderer,
+yt-live-chat-message-input-renderer,
+#ticker,
+#input-panel,
+#separator,
+#reaction-control-panel-overlay,
+#reaction-control-panel-view-model,
+yt-reaction-control-panel-renderer,
+yt-live-chat-viewer-engagement-message-renderer,
+yt-live-chat-banner-manager,
+yt-live-chat-restricted-participation-renderer,
+#action-panel,
+#timestamp,
+#menu {
+  display: none !important;
+}
+
+/* ---------- 3. ANIMASI MASUK (SNAP SINEMA) ---------- */
+@keyframes seluloidCutIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ---------- 4. RESET AUTHOR CHIP BAWAAN ---------- */
+yt-live-chat-author-chip #author-name,
+yt-live-chat-author-chip #author-name.owner,
+yt-live-chat-author-chip #author-name.moderator,
+yt-live-chat-author-chip #author-name.member {
+  background: transparent !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Hilangkan avatar agar tampil seperti naskah transkrip murni (opsional: hapus blok ini jika ingin avatar tampil) */
+yt-live-chat-text-message-renderer #author-photo {
+  width: 24px !important;
+  height: 24px !important;
+  margin-right: 10px !important;
+  border-radius: 0 !important;
+  filter: grayscale(100%) contrast(1.15) !important;
+  border: 1px solid var(--sel-rule) !important;
+}
+
+yt-live-chat-text-message-renderer #author-photo img {
+  border-radius: 0 !important;
+}
+
+/* ---------- 5. REGULAR VIEWER (DEFAULT) ---------- */
+yt-live-chat-text-message-renderer {
+  position: relative !important;
+  background: rgba(14, 13, 11, 0.56) !important;
+  border-left: 2px solid var(--sel-rule) !important;
+  border-bottom: 1px solid var(--sel-rule) !important;
+  border-radius: 0 !important;
+  padding: 8px 12px 8px 12px !important;
+  margin: 0 !important;
+  animation: seluloidCutIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+yt-live-chat-text-message-renderer #content {
+  line-height: 1.42 !important;
+}
+
+yt-live-chat-text-message-renderer #author-name {
+  font-family: var(--sel-font-mono) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--sel-ink-dim) !important;
+  margin-right: 6px !important;
+}
+
+yt-live-chat-text-message-renderer #message {
+  font-family: var(--sel-font-body) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: var(--sel-ink) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Regular Highlighted */
+yt-live-chat-text-message-renderer[is-highlighted] {
+  background: rgba(243, 236, 220, 0.14) !important;
+  border-left: 3px solid var(--sel-ink) !important;
+}
+yt-live-chat-text-message-renderer[is-highlighted] #author-name {
+  color: var(--sel-ink) !important;
+}
+yt-live-chat-text-message-renderer[is-highlighted] #message {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 6. MEMBERSHIP (BRUSHED BRASS) ---------- */
+yt-live-chat-text-message-renderer[author-type="member"],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) {
+  background: rgba(212, 169, 66, 0.12) !important;
+  border-left: 3px solid var(--sel-brass) !important;
+  border-bottom: 1px solid rgba(212, 169, 66, 0.28) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #author-name,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #author-name {
+  color: var(--sel-brass) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #message,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #message {
+  color: var(--sel-ink) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"] #author-photo,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member]) #author-photo {
+  border-color: var(--sel-brass) !important;
+  filter: sepia(25%) contrast(1.1) !important;
+}
+
+/* Member Highlighted */
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted],
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member])[is-highlighted] {
+  background: rgba(212, 169, 66, 0.24) !important;
+  border-left: 4px solid var(--sel-brass) !important;
+}
+yt-live-chat-text-message-renderer[author-type="member"][is-highlighted] #message,
+yt-live-chat-text-message-renderer:has(yt-live-chat-author-chip[is-member])[is-highlighted] #message {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 7. MODERATOR (BROADCAST SLATE) ---------- */
+yt-live-chat-text-message-renderer[author-type="moderator"] {
+  background: rgba(116, 176, 207, 0.12) !important;
+  border-left: 3px solid var(--sel-slate) !important;
+  border-bottom: 1px solid rgba(116, 176, 207, 0.28) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-name {
+  color: var(--sel-slate) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #message {
+  color: #EEF4F8 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-photo {
+  border-color: var(--sel-slate) !important;
+}
+
+/* Moderator Highlighted */
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] {
+  background: rgba(116, 176, 207, 0.24) !important;
+  border-left: 4px solid var(--sel-slate) !important;
+}
+yt-live-chat-text-message-renderer[author-type="moderator"][is-highlighted] #message {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 8. OWNER / STREAMER (CINEMA VERMILION) ---------- */
+yt-live-chat-text-message-renderer[author-type="owner"] {
+  background: rgba(228, 62, 38, 0.18) !important;
+  border-left: 4px solid var(--sel-vermilion) !important;
+  border-bottom: 1px solid rgba(228, 62, 38, 0.42) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #author-name {
+  color: var(--sel-vermilion-text) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #message {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #author-photo {
+  border-color: var(--sel-vermilion) !important;
+  filter: none !important;
+}
+
+/* Owner Highlighted */
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] {
+  background: rgba(228, 62, 38, 0.34) !important;
+  border-left: 5px solid var(--sel-vermilion) !important;
+}
+yt-live-chat-text-message-renderer[author-type="owner"][is-highlighted] #author-name {
+  color: #FFFFFF !important;
+}
+
+/* ---------- 9. NOTIFIKASI MEMBERSHIP (35mm REEL CARD) ---------- */
+yt-live-chat-membership-item-renderer {
+  background: rgba(14, 13, 11, 0.86) !important;
+  border-top: 2px solid var(--sel-brass) !important;
+  border-bottom: 2px solid var(--sel-brass) !important;
+  border-left: 4px solid var(--sel-brass) !important;
+  border-radius: 0 !important;
+  margin: 6px 0 !important;
+  padding: 6px 10px !important;
+  box-shadow: none !important;
+  animation: seluloidCutIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+yt-live-chat-membership-item-renderer #card,
+yt-live-chat-membership-item-renderer #header {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 4px 2px !important;
+}
+
+yt-live-chat-membership-item-renderer #author-name {
+  font-family: var(--sel-font-mono) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--sel-brass) !important;
+}
+
+yt-live-chat-membership-item-renderer #header-subtext,
+yt-live-chat-membership-item-renderer #header-primary-text,
+yt-live-chat-membership-item-renderer #message {
+  font-family: var(--sel-font-body) !important;
+  font-size: 13px !important;
+  color: var(--sel-ink) !important;
+}
+
+yt-live-chat-membership-item-renderer #author-photo {
+  border-radius: 0 !important;
+  border: 1px solid var(--sel-brass) !important;
+}
+
+/* ---------- 10. BONUS: SUPER CHAT (POLISH SELULOID) ---------- */
+yt-live-chat-paid-message-renderer {
+  border-radius: 0 !important;
+  border-left: 4px solid var(--sel-vermilion) !important;
+  border-top: 1px solid var(--sel-vermilion) !important;
+  border-bottom: 1px solid var(--sel-vermilion) !important;
+  margin: 6px 0 !important;
+  box-shadow: none !important;
+  background: rgba(228, 62, 38, 0.2) !important;
+}
+
+yt-live-chat-paid-message-renderer #card,
+yt-live-chat-paid-message-renderer #header,
+yt-live-chat-paid-message-renderer #content {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+yt-live-chat-paid-message-renderer #author-name,
+yt-live-chat-paid-message-renderer #purchase-amount {
+  font-family: var(--sel-font-mono) !important;
+  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  text-transform: uppercase !important;
+}
+
+yt-live-chat-paid-message-renderer #message {
+  color: var(--sel-ink) !important;
+}
+
+/* ---------- 11. BADGES & EMOTE ---------- */
+yt-live-chat-author-badge-renderer {
+  margin-right: 4px !important;
+  vertical-align: middle !important;
+}
+
+yt-live-chat-text-message-renderer #message img.emoji {
+  width: 18px !important;
+  height: 18px !important;
+  vertical-align: middle !important;
+}

@@ -6,6 +6,24 @@
 
 const TOKEN = /\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g
 
+// Nilai JSON dan angka ditempel mentah karena template memakainya di luar
+// string literal (mis. `const steps = {{steps}};` atau `const endAt = {{timerEndAt}};`).
+const RAW_JSON_TOKENS = new Set(['queue', 'steps', 'rankings'])
+const RAW_NUMBER_TOKENS = new Set([
+  'timerEndAt',
+  'timerAddedMs',
+  'overallPercentage',
+  'stepIndex',
+  'stepCount',
+  'percentage'
+])
+
+function rawTokenValue(key: string, value: string): string | null {
+  if (RAW_JSON_TOKENS.has(key)) return value
+  if (RAW_NUMBER_TOKENS.has(key) && /^-?\d+(?:\.\d+)?$/.test(value.trim())) return value.trim()
+  return null
+}
+
 export function escapeHtml(value: unknown): string {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -32,8 +50,8 @@ export function replaceTokens(
 ): string {
   return text.replace(TOKEN, (_match, key: string) => {
     if (!Object.hasOwn(values, key)) return ''
-    // `queue` sengaja JSON mentah: template memakai JSON.parse("{{queue}}").
-    return key === 'queue' ? values[key] : escape(values[key])
+    const raw = rawTokenValue(key, values[key])
+    return raw ?? escape(values[key])
   })
 }
 
@@ -89,6 +107,18 @@ export interface TakoQueueItem {
   formattedDuration: string
 }
 
+export interface TakoStep {
+  title: string
+  percentage: number
+  isActive: boolean
+}
+
+export interface TakoRanking {
+  name: string
+  badges?: string
+  formattedAmount: string
+}
+
 export const TAKO_DUMMY = {
   gifterName: 'Budi Santoso',
   gifterPicture: 'https://i.pravatar.cc/160?img=12',
@@ -112,7 +142,32 @@ export const TAKO_DUMMY = {
     { title: 'Levitating', artist: 'Dua Lipa', senderName: 'Rina', senderBadges: 'VTuber', duration: 203, formattedDuration: '03:23' },
     { title: 'Blinding Lights', artist: 'The Weeknd', senderName: 'Asep', duration: 200, formattedDuration: '03:20' },
     { title: 'Sunflower', artist: 'Post Malone', senderName: 'Tami', senderBadges: 'Tako Verified Creator', duration: 158, formattedDuration: '02:38' }
-  ] satisfies TakoQueueItem[]
+  ] satisfies TakoQueueItem[],
+  title: 'Target Bulanan',
+  stepIndex: '2',
+  stepCount: '4',
+  stepTitle: 'Lighting Setup',
+  formattedCurrentAmount: 'Rp 1.700.000',
+  formattedTargetAmount: 'Rp 5.000.000',
+  formattedStepProgress: 'Rp 170.000',
+  formattedStepTarget: 'Rp 500.000',
+  overallPercentage: '34',
+  steps: [
+    { title: 'Mic Upgrade', percentage: 100, isActive: false },
+    { title: 'Lighting Setup', percentage: 34, isActive: true },
+    { title: 'Kursi Ergonomis', percentage: 0, isActive: false },
+    { title: 'Kamera Kedua', percentage: 0, isActive: false }
+  ] satisfies TakoStep[],
+  rankings: [
+    { name: 'Rina Kartika', badges: 'Tako Verified Creator, VTuber', formattedAmount: 'Rp 1.500.000' },
+    { name: 'Asep Sunandar', badges: 'Rich Rich Club', formattedAmount: 'Rp 1.000.000' },
+    { name: 'Tami Lestari', badges: 'Tako Verified Creator', formattedAmount: 'Rp 750.000' },
+    { name: 'Dewi Anggraini', badges: 'VTuber', formattedAmount: 'Rp 500.000' }
+  ] satisfies TakoRanking[],
+  timerMinutes: '45',
+  timerAdded: '+10:00',
+  timerAddedMs: '600000',
+  isEnabled: 'true'
 }
 
 /** Nilai mentah dari form builder (semua string, boleh kosong). */
@@ -126,9 +181,26 @@ export interface TakoRaw {
   songRequester?: string
   songDuration?: string
   songProgress?: string
+  title?: string
+  stepTitle?: string
+  stepIndex?: string
+  stepCount?: string
+  overallPercentage?: string
+  timerMinutes?: string
 }
 
-export function takoValuesFromRaw(raw: TakoRaw | null | undefined): Record<string, string> {
+function defaultTakoTitle(file: string | null | undefined): string {
+  const name = String(file ?? '').toLowerCase()
+  if (name.includes('leaderboard')) return 'Top Supporters'
+  if (name.includes('timer')) return 'Timer Stream'
+  if (name.includes('milestone')) return 'Target Bulanan'
+  return TAKO_DUMMY.title
+}
+
+export function takoValuesFromRaw(
+  raw: TakoRaw | null | undefined,
+  file?: string | null
+): Record<string, string> {
   const source = raw ?? {}
   const name = String(source.name ?? '').trim()
   const amountText = String(source.amount ?? '').trim()
@@ -153,6 +225,44 @@ export function takoValuesFromRaw(raw: TakoRaw | null | undefined): Record<strin
       : Math.min(100, Math.max(0, Number.parseFloat(rawProgress) || 0))
 
   const elapsed = Math.round((songDuration * progress) / 100)
+
+  const title = String(source.title ?? '').trim() || defaultTakoTitle(file)
+  const stepTitle = String(source.stepTitle ?? '').trim() || TAKO_DUMMY.stepTitle
+  const rawStepCount = String(source.stepCount ?? '').trim()
+  const stepCount =
+    rawStepCount === ''
+      ? Number(TAKO_DUMMY.stepCount)
+      : Math.min(12, Math.max(1, Math.round(Number.parseFloat(rawStepCount) || 1)))
+  const rawStepIndex = String(source.stepIndex ?? '').trim()
+  const stepIndex =
+    rawStepIndex === ''
+      ? Math.max(1, Math.min(stepCount, Number(TAKO_DUMMY.stepIndex) || 1))
+      : Math.min(stepCount, Math.max(1, Math.round(Number.parseFloat(rawStepIndex) || 1)))
+  const rawOverall = String(source.overallPercentage ?? '').trim()
+  const overallPercentage =
+    rawOverall === ''
+      ? Number(TAKO_DUMMY.overallPercentage)
+      : Math.min(100, Math.max(0, Number.parseFloat(rawOverall) || 0))
+  const activeStepPercentage = Math.round(overallPercentage)
+  const steps = Array.from({ length: stepCount }, (_, index) => {
+    const position = index + 1
+    const fallback = TAKO_DUMMY.steps[index]
+    return {
+      title:
+        position === stepIndex ? stepTitle : fallback?.title ?? 'Langkah ' + position,
+      percentage:
+        position < stepIndex ? 100 : position === stepIndex ? activeStepPercentage : 0,
+      isActive: position === stepIndex
+    }
+  })
+
+  const rawTimer = String(source.timerMinutes ?? '').trim()
+  const timerMinutes =
+    rawTimer === ''
+      ? Number(TAKO_DUMMY.timerMinutes)
+      : Math.min(1440, Math.max(1, Number.parseFloat(rawTimer) || 1))
+  const timerEndAt = Date.now() + Math.round(timerMinutes * 60 * 1000)
+  const milestone = /milestone/i.test(String(file ?? ''))
 
   return {
     gifterName: name || TAKO_DUMMY.gifterName,
@@ -184,8 +294,25 @@ export function takoValuesFromRaw(raw: TakoRaw | null | undefined): Record<strin
     formattedElapsed: formatClock(elapsed),
     formattedDuration: formatClock(songDuration),
     progressPercent: String(progress),
-    percentage: String(progress),
-    queue: JSON.stringify(TAKO_DUMMY.queue)
+    percentage: milestone ? String(activeStepPercentage) : String(progress),
+    queue: JSON.stringify(TAKO_DUMMY.queue),
+
+    title,
+    stepTitle,
+    stepIndex: String(stepIndex),
+    stepCount: String(stepCount),
+    formattedCurrentAmount: TAKO_DUMMY.formattedCurrentAmount,
+    formattedTargetAmount: TAKO_DUMMY.formattedTargetAmount,
+    formattedStepProgress: TAKO_DUMMY.formattedStepProgress,
+    formattedStepTarget: TAKO_DUMMY.formattedStepTarget,
+    overallPercentage: String(activeStepPercentage),
+    steps: JSON.stringify(steps),
+
+    rankings: JSON.stringify(TAKO_DUMMY.rankings),
+    timerEndAt: String(timerEndAt),
+    timerAddedMs: TAKO_DUMMY.timerAddedMs,
+    timerAdded: TAKO_DUMMY.timerAdded,
+    isEnabled: TAKO_DUMMY.isEnabled
   }
 }
 

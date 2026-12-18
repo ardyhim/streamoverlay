@@ -13,8 +13,10 @@ import {
   findTheme,
   firstChatTheme,
   firstTakoTheme,
+  isTakoOverlayFile,
   itemsOf,
   overlayThemeOptions,
+  takoOverlayLabel,
   themeChatStyles,
   themeHasChat,
   themeHasTako,
@@ -124,7 +126,15 @@ describe('themeChatStyles', () => {
 describe('Tako', () => {
   it('mendeteksi overlay Tako per tema', () => {
     const files = themeTakoOverlays(findTheme('Postmodern')).map((overlay) => overlay.file)
-    expect(files).toEqual(['tako/alert.html', 'tako/songshare.html'])
+    expect(files).toEqual(['tako/alert.html', 'tako/songshare.html', 'tako/milestone.html'])
+    const seluloid = themeTakoOverlays(findTheme('Seluloid')).map((overlay) => overlay.file)
+    expect(seluloid).toEqual([
+      'tako/alert.html',
+      'tako/songshare.html',
+      'tako/milestone.html',
+      'tako/timer.html',
+      'tako/leaderboard.html'
+    ])
   })
 
   it('tema tanpa folder tako tidak dianggap punya overlay Tako', () => {
@@ -132,11 +142,27 @@ describe('Tako', () => {
     expect(firstTakoTheme()).not.toBeNull()
   })
 
+  it('mengenali semua jenis overlay Tako untuk preview', () => {
+    expect(isTakoOverlayFile('tako/alert.html')).toBe(true)
+    expect(isTakoOverlayFile('tako/songshare.html')).toBe(true)
+    expect(isTakoOverlayFile('tako/milestone.html')).toBe(true)
+    expect(isTakoOverlayFile('tako/timer.html')).toBe(true)
+    expect(isTakoOverlayFile('tako/leaderboard.html')).toBe(true)
+    expect(isTakoOverlayFile('starting.html')).toBe(false)
+    expect(takoOverlayLabel('tako/leaderboard.html')).toBe('Leaderboard')
+  })
+
   it('hanya menawarkan file Tako yang dikenal saat memilih sumber kanvas', () => {
     const options = canvasPickerOptions('tako')
     expect(options.length).toBeGreaterThan(0)
     for (const option of options) {
-      expect(['tako/alert.html', 'tako/songshare.html']).toContain(option.file)
+      expect([
+        'tako/alert.html',
+        'tako/songshare.html',
+        'tako/milestone.html',
+        'tako/timer.html',
+        'tako/leaderboard.html'
+      ]).toContain(option.file)
     }
   })
 

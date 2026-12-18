@@ -1,0 +1,388 @@
+<html>
+<head>
+<style>
+  body { margin: 0; background: none; font-family: "Segoe UI", Arial, sans-serif; color: #F3ECDC; overflow: hidden; }
+  img[src=""], img[src*="{"] { display: none !important; }
+  .reel {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #0E0D0B;
+    border: 2px solid #F3ECDC;
+    border-left: 0;
+    padding: 0.7rem 0.9rem 0.7rem 1.35rem;
+    box-shadow: 0.2rem 0.2rem 0 #E43E26;
+  }
+  .strip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0.6rem;
+    background: #E43E26;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  .hole { width: 0.24rem; height: 0.36rem; background: #0E0D0B; display: block; }
+  .error-banner {
+    background: #E43E26;
+    color: #F3ECDC;
+    font-family: "Consolas", monospace;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.45rem;
+    margin-bottom: 0.45rem;
+    display: none;
+  }
+  .gap-banner {
+    font-family: "Consolas", monospace;
+    font-size: 0.85rem;
+    color: #D4A942;
+    padding: 0.5rem 0;
+    display: none;
+  }
+  .now-playing {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-wrap: nowrap;
+    height: 4.1rem;
+  }
+  .cover {
+    position: relative;
+    width: 3.8rem;
+    height: 3.8rem;
+    flex-shrink: 0;
+    background: #1C1A16;
+    border: 2px solid #D4A942;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Consolas", monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #D4A942;
+    overflow: hidden;
+  }
+  .cover img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3.8rem;
+    height: 3.8rem;
+    object-fit: cover;
+    display: block;
+  }
+  .info {
+    flex: 1;
+    min-width: 0;
+    height: 4.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: nowrap;
+    height: 1.25rem;
+  }
+  .song-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #F3ECDC;
+  }
+  .status {
+    flex-shrink: 0;
+    font-family: "Consolas", monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.08rem 0.34rem;
+    background: #E43E26;
+    color: #F3ECDC;
+  }
+  .artist {
+    font-size: 0.8rem;
+    color: #B5AEA0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    height: 1.05rem;
+    line-height: 1.05rem;
+  }
+  .requester {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: nowrap;
+    height: 1rem;
+    font-family: "Consolas", monospace;
+    font-size: 0.68rem;
+    color: #D4A942;
+    overflow: hidden;
+  }
+  .req-pic {
+    width: 0.95rem;
+    height: 0.95rem;
+    object-fit: cover;
+    border: 1px solid #D4A942;
+    flex-shrink: 0;
+    display: block;
+  }
+  .req-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .req-verified {
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #D4A942;
+  }
+  .req-verified.is-false { display: none; }
+  .req-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+  }
+  .badge-icon { height: 0.85rem; width: 0.85rem; object-fit: contain; display: block; }
+  .badge-tag {
+    font-size: 0.58rem;
+    border: 1px solid #B5AEA0;
+    color: #B5AEA0;
+    padding: 0 0.22rem;
+  }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+    height: 0.85rem;
+  }
+  .bar-bg {
+    flex: 1;
+    height: 0.34rem;
+    background: #24211D;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: #E43E26;
+  }
+  .time {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.68rem;
+    color: #B5AEA0;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .setlist-wrap {
+    margin-top: 0.55rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid rgba(243, 236, 220, 0.16);
+    display: none;
+  }
+  .setlist-label {
+    font-family: "Consolas", monospace;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #D4A942;
+    margin-bottom: 0.25rem;
+  }
+  .setlist-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+    height: 1.35rem;
+    font-size: 0.78rem;
+  }
+  .setlist-name {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #F3ECDC;
+  }
+  .setlist-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.18rem;
+    flex-shrink: 0;
+  }
+  .setlist-badge-icon { height: 0.8rem; width: 0.8rem; object-fit: contain; display: block; }
+  .setlist-time {
+    font-family: "Consolas", monospace;
+    font-size: 0.68rem;
+    color: #B5AEA0;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="reel">
+    <div class="strip"><span class="hole"></span><span class="hole"></span><span class="hole"></span></div>
+    <div class="error-banner" id="error-banner"></div>
+    <div class="gap-banner" id="gap-banner"></div>
+
+    <div id="player-body">
+      <div class="now-playing">
+        <div class="cover">
+          <span>LP</span>
+          <img id="cover-img" src="{{songCoverArtUrl}}" alt="">
+        </div>
+        <div class="info">
+          <div class="title-row">
+            <div class="song-title" id="title-el">{{songTitle}}</div>
+            <span class="status" id="status-el">PLAY</span>
+          </div>
+          <div class="artist" id="artist-el">{{songArtist}}</div>
+          <div class="requester" id="requester-row">
+            <img class="req-pic" id="requester-pic" src="{{requesterPicture}}" alt="">
+            <span class="req-name" id="requester-name">{{requesterName}}</span>
+            <span class="req-verified is-{{isRequesterVerified}}">[V]</span>
+            <span class="req-badges" id="requester-badges"></span>
+          </div>
+          <div class="progress-row" id="progress-row">
+            <div class="bar-bg">
+              <div class="bar-fill" style="width: {{progressPercent}}%"></div>
+            </div>
+            <div class="time" id="time-el" data-elapsed="{{elapsed}}" data-duration="{{duration}}">{{formattedElapsed}} / {{formattedDuration}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setlist-wrap" id="setlist-wrap">
+      <div class="setlist-label" id="setlist-label">UP NEXT</div>
+      <div id="setlist-body"></div>
+    </div>
+  </div>
+  <script>
+    const isPlaying = "{{isPlaying}}" === "true";
+    const isPaused = "{{isPaused}}" === "true";
+    const isInGap = "{{isInGap}}" === "true";
+    const gapText = "{{gapText}}";
+    const errorText = "{{error}}";
+    const requesterBadges = "{{requesterBadges}}".trim();
+
+    const BADGE_ICON_URLS = {
+      "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+      "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+      "Rich Rich Club": "https://tako.id/images/badges/king.png",
+      "Charity": "https://tako.id/images/badges/charity.png",
+      "VTuber": "https://tako.id/images/badges/vtuber.png",
+      "Tako Team": "https://tako.id/images/badges/admin.png"
+    };
+
+    const titleEl = document.getElementById("title-el");
+    const artistEl = document.getElementById("artist-el");
+    const statusEl = document.getElementById("status-el");
+    const errorBanner = document.getElementById("error-banner");
+    const gapBanner = document.getElementById("gap-banner");
+    const playerBody = document.getElementById("player-body");
+    const requesterRow = document.getElementById("requester-row");
+    const requesterBadgesEl = document.getElementById("requester-badges");
+    const progressRow = document.getElementById("progress-row");
+    const coverImg = document.getElementById("cover-img");
+    const reqPic = document.getElementById("requester-pic");
+
+    coverImg.onerror = function () { coverImg.style.display = "none"; };
+    reqPic.onerror = function () { reqPic.style.display = "none"; };
+
+    if (errorText && errorText.indexOf("{") === -1) {
+      errorBanner.textContent = "ERR: " + errorText;
+      errorBanner.style.display = "block";
+    }
+
+    const titleText = titleEl.textContent.trim();
+    const isIdle = !titleText || titleText.indexOf("{") !== -1;
+
+    if (isInGap) {
+      playerBody.style.display = "none";
+      gapBanner.textContent = gapText && gapText.indexOf("{") === -1 ? gapText : "MENYIAPKAN LAGU BERIKUTNYA...";
+      gapBanner.style.display = "block";
+    } else if (isIdle) {
+      titleEl.textContent = "STANDBY";
+      artistEl.textContent = "Kirim hadiah untuk request lagu";
+      statusEl.textContent = "IDLE";
+      requesterRow.style.display = "none";
+      progressRow.style.display = "none";
+    } else {
+      statusEl.textContent = isPaused ? "PAUSE" : isPlaying ? "PLAY" : "LOAD";
+      if (requesterBadges && requesterBadges.indexOf("{") === -1) {
+        requesterBadges.split(",").forEach(function (raw) {
+          const clean = raw.trim();
+          if (!clean) return;
+          const isUrl = clean.indexOf("https://") === 0 || clean.indexOf("http://") === 0 || clean.indexOf("/") === 0;
+          const iconUrl = isUrl ? clean : BADGE_ICON_URLS[clean];
+          if (iconUrl) {
+            const icon = document.createElement("img");
+            icon.className = "badge-icon";
+            icon.src = iconUrl;
+            icon.alt = isUrl ? "badge" : clean;
+            icon.onerror = function () { icon.style.display = "none"; };
+            requesterBadgesEl.appendChild(icon);
+          } else {
+            const tag = document.createElement("span");
+            tag.className = "badge-tag";
+            tag.textContent = clean;
+            requesterBadgesEl.appendChild(tag);
+          }
+        });
+      }
+    }
+
+    try {
+      const queueData = {{queue}};
+      if (Array.isArray(queueData) && queueData.length > 0) {
+        const wrap = document.getElementById("setlist-wrap");
+        const label = document.getElementById("setlist-label");
+        const body = document.getElementById("setlist-body");
+        wrap.style.display = "block";
+        label.textContent = "UP NEXT (" + queueData.length + ")";
+        queueData.slice(0, 3).forEach(function (song, i) {
+          const row = document.createElement("div");
+          row.className = "setlist-row";
+          const name = document.createElement("span");
+          name.className = "setlist-name";
+          name.textContent = (i + 1) + ". " + song.title + " — " + song.artist;
+          const badges = document.createElement("div");
+          badges.className = "setlist-badges";
+          (song.senderBadgeItems || []).forEach(function (b) {
+            if (!b.url) return;
+            const icon = document.createElement("img");
+            icon.className = "setlist-badge-icon";
+            icon.src = b.url;
+            icon.alt = b.title || "";
+            icon.onerror = function () { icon.style.display = "none"; };
+            badges.appendChild(icon);
+          });
+          const dur = document.createElement("span");
+          dur.className = "setlist-time";
+          dur.textContent = song.formattedDuration || "";
+          row.appendChild(name);
+          row.appendChild(badges);
+          row.appendChild(dur);
+          body.appendChild(row);
+        });
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
