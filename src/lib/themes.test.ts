@@ -27,13 +27,9 @@ import {
 import { PARAMS } from './params.ts'
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url))
-const gitignore = fs.readFileSync(new URL('../../.gitignore', import.meta.url), 'utf8')
-const ignoredPublicDirs = new Set(
-  [...gitignore.matchAll(/^\s*public\/([^/\s#]+)\/?\s*$/gm)].map((match) => match[1] ?? '')
-)
 const publicDirs = fs
   .readdirSync(PUBLIC_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && !ignoredPublicDirs.has(entry.name))
+  .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
   .sort()
 const themeIds = THEMES.map((theme) => theme.id).sort()
@@ -90,11 +86,13 @@ describe('registry tema', () => {
     }
   })
 
-  it('setiap tema punya label dan deskripsi scene yang terisi', () => {
+  it('setiap scene punya label; tema kurasi punya deskripsi', () => {
     for (const theme of THEMES) {
       for (const scene of theme.scenes) {
         expect(scene.label.trim(), theme.id + '/' + scene.file).not.toBe('')
-        expect(scene.desc?.trim(), theme.id + '/' + scene.file).not.toBe('')
+        if (!theme.generated) {
+          expect(scene.desc?.trim(), theme.id + '/' + scene.file).not.toBe('')
+        }
       }
     }
   })

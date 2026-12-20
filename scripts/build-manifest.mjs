@@ -20,7 +20,6 @@ import { detectParamSupport, detectThemeOptions } from '../src/lib/param-support
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC_DIR = path.join(root, 'public')
 const CURATED_FILE = path.join(root, 'scripts', 'themes.curated.json')
-const GITIGNORE_FILE = path.join(root, '.gitignore')
 const OUT_FILE = path.join(root, 'src', 'generated', 'themes.json')
 
 const KNOWN_TAKO = {
@@ -57,16 +56,6 @@ const listDir = (p) => {
   } catch {
     return []
   }
-}
-
-function ignoredPublicDirs() {
-  const ignored = new Set()
-  if (!fs.existsSync(GITIGNORE_FILE)) return ignored
-  for (const line of fs.readFileSync(GITIGNORE_FILE, 'utf8').split(/\r?\n/)) {
-    const match = /^\s*public\/([^/\s#]+)\/?\s*$/.exec(line)
-    if (match?.[1]) ignored.add(match[1])
-  }
-  return ignored
 }
 
 function titleCase(name) {
@@ -220,9 +209,10 @@ function main() {
     : { themes: [] }
   const curatedById = new Map(curated.themes.map((theme) => [theme.id, theme]))
 
-  const ignoredDirs = ignoredPublicDirs()
+  // Semua folder di public/ dipindai. `.gitignore` hanya mengatur Git, bukan manifest,
+  // supaya folder lokal seperti public/test/ tetap muncul di builder saat build/dev.
   const dirs = listDir(PUBLIC_DIR)
-    .filter((entry) => entry.isDirectory() && !ignoredDirs.has(entry.name))
+    .filter((entry) => entry.isDirectory())
     .map((entry) => path.join(PUBLIC_DIR, entry.name))
     .sort((a, b) => path.basename(a).localeCompare(path.basename(b)))
 

@@ -47,10 +47,13 @@ Sumber kebenaran dibagi dua:
 - **`scripts/themes.curated.json`** menentukan label, deskripsi, urutan tampil, dan penanda
   seperti `preview: false` untuk stylesheet yang bukan halaman live chat.
 
-`scripts/build-manifest.mjs` memindai `public/*/` (folder yang di-ignore `.gitignore`, mis.
-`public/test/`, dilewati), menghitung parameter yang benar-benar dibaca tiap scene dan
-opsi nilai `theme` tiap overlay lewat `src/lib/param-support.ts`, lalu menulis
-`src/generated/themes.json`. Opsi tema dideteksi dari peta/daftar tema di `<script>`
+`scripts/build-manifest.mjs` memindai **semua** `public/*/`, termasuk folder yang
+di-ignore `.gitignore` (mis. `public/test/`), menghitung parameter yang benar-benar
+dibaca tiap scene dan opsi nilai `theme` tiap overlay lewat
+`src/lib/param-support.ts`, lalu menulis `src/generated/themes.json`. `.gitignore` hanya
+mengatur Git; manifest dan build tetap membaca folder lokal selama ada di disk.
+
+Opsi tema dideteksi dari peta/daftar tema di `<script>`
 (`THEMES`, `THEME_CONFIGS`, `validThemes`, ...), selector CSS `data-theme`/`data-palette`,
 atribut default di `<html>`/`<body>`, dan perbandingan literal di sekitar pembacaan
 parameter `theme`. Nilai default selalu berada di urutan pertama; alias tidak ditawarkan;
